@@ -288,6 +288,61 @@
   .fighter .elo{display:inline-block;margin-top:7px;padding:2px 7px;background:var(--ink);
     color:var(--bg);font-family:var(--pix);font-size:8px;letter-spacing:.5px}
   .vsmark{align-self:center;font-family:var(--pix);font-size:16px;color:var(--muted)}
+  /* the fighter tile IS the picker now */
+  .fighter.pick{cursor:pointer}
+  .fighter.pick:hover{background:#e0dff7}
+  .pickhint{margin:10px 0 0;font-size:15px;color:var(--muted);text-align:center}
+  /* The selects stay in the DOM as the source of truth — everything else still
+     reads their value — but the roster is what people actually touch.
+     The label rules need the extra class to outrank `label.fld{display:block}`,
+     which is declared further down. */
+  label.fld[for=redSel],label.fld[for=blackSel],label.fld[for=oppSel],
+  #redSel,#blackSel,#oppSel{display:none}
+
+  /* ───────── roster ───────── */
+  .roster{position:fixed;inset:0;z-index:70;display:none;align-items:center;
+    justify-content:center;padding:20px;background:rgba(27,27,43,.55)}
+  .roster.show{display:flex}
+  .rostercard{width:100%;max-width:730px;max-height:86vh;overflow:auto;
+    background:var(--panel);border:var(--bd) solid var(--line);
+    box-shadow:var(--sh-lg);padding:16px}
+  .rosterhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .rosterhead .ptitle{margin:0}
+  .rosterx{border:var(--bd-sm) solid var(--line);background:var(--panel2);cursor:pointer;
+    font:inherit;font-size:16px;padding:3px 10px;color:var(--ink)}
+  .rosterx:hover{background:var(--red);color:#fff}
+  .rostergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
+  .rcard{display:flex;gap:9px;align-items:flex-start;text-align:left;
+    background:var(--panel2);border:var(--bd-sm) solid var(--line);padding:10px;
+    cursor:pointer;font:inherit;color:var(--ink)}
+  .rcard:hover{background:#e0dff7}
+  .rcard.on{outline:3px solid var(--gold);outline-offset:-3px}
+  .rcard svg{width:32px;height:32px;flex:none}
+  .rcard .nm,.rcard .ag,.rcard .wy,.rcard .el{display:block}
+  .rcard .nm{font-weight:700;font-size:16px;line-height:1.2}
+  .rcard .ag{font-size:14px;color:var(--muted)}
+  .rcard .wy{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.3}
+  .rcard .el{width:max-content;margin-top:6px;padding:1px 6px;background:var(--ink);
+    color:var(--bg);font-family:var(--pix);font-size:8px}
+
+  /* ───────── move list ─────────
+     ICCS coordinate notation — the same dialect the training corpus uses, so a
+     move here reads straight across to the dataset. */
+  .movelist{max-height:186px;overflow:auto;display:grid;
+    grid-template-columns:auto 1fr 1fr;gap:1px 6px;align-content:start;font-size:15px}
+  .movelist .n{color:var(--muted);text-align:right;padding:2px 0}
+  .movelist .empty{grid-column:1/-1;color:var(--muted)}
+  .movelist button{border:0;background:none;font:inherit;text-align:left;
+    cursor:pointer;padding:2px 5px;color:var(--ink)}
+  .movelist button.r{color:var(--red)} .movelist button.b{color:var(--blue)}
+  .movelist button:hover{background:var(--panel2)}
+  .movelist button.on{background:var(--ink);color:var(--bg)}
+
+  /* optional CRT look, drawn by a single fixed layer over everything */
+  body.crt::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;
+    background:repeating-linear-gradient(to bottom,
+      rgba(27,27,43,.10) 0 1px,rgba(27,27,43,0) 1px 3px);
+    mix-blend-mode:multiply}
 
   label.fld{display:block;font-family:var(--pix);font-size:8px;color:var(--muted);
     margin:14px 0 6px;letter-spacing:1px}
@@ -422,10 +477,11 @@
       <div class="panel">
         <p class="ptitle">TODAY'S MATCH</p>
         <div class="versus">
-          <div class="fighter red" id="fighterRed"></div>
+          <div class="fighter red" id="fighterRed" tabindex="0" role="button"></div>
           <div class="vsmark">VS</div>
-          <div class="fighter black" id="fighterBlack"></div>
+          <div class="fighter black" id="fighterBlack" tabindex="0" role="button"></div>
         </div>
+        <p class="pickhint" id="pickHint">Click a fighter to swap it.</p>
       </div>
 
       <div class="panel">
@@ -460,7 +516,14 @@
       <div class="soundrow">
         <label class="toggle"><input type="checkbox" id="sound" checked /> Sound effects</label>
         <input type="range" id="vol" min="0" max="100" value="70" aria-label="Sound volume" />
+        <label class="toggle"><input type="checkbox" id="retro" checked /> Retro motion</label>
+        <label class="toggle"><input type="checkbox" id="crt" /> CRT scanlines</label>
       </div>
+      </div>
+
+      <div class="panel">
+        <p class="ptitle">MOVES</p>
+        <div class="movelist" id="moveList"><span class="empty">No moves yet.</span></div>
       </div>
     </div>
   </div>
@@ -480,6 +543,17 @@
       <span><span class="sw" style="background:var(--blue)"></span>Black ahead</span>
       <span>Height = size of the lead, read by the engine after every move</span>
     </div>
+  </div>
+</div>
+
+<!-- the roster: the dropdowns said "Minimax d2", this says who that is -->
+<div class="roster" id="roster" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
+  <div class="rostercard">
+    <div class="rosterhead">
+      <span class="ptitle" id="rosterTitle">CHOOSE RED</span>
+      <button class="rosterx" id="rosterClose" aria-label="Close">&#10005;</button>
+    </div>
+    <div class="rostergrid" id="rosterGrid"></div>
   </div>
 </div>
 </section>
@@ -616,6 +690,29 @@ document.addEventListener('click',e=>{
 const fx=$('fx'), fxc=fx.getContext('2d');
 let gw=0, gh=0, gridOffX=0, gridOffY=0, curFrame=null;
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ───────── look preferences ─────────
+   Retro motion makes a piece jump pixel by pixel the way an 8-bit game would;
+   smooth is the modern reading of the same move. Both are defensible, so it is
+   a switch rather than a decision taken for the viewer. */
+const LOOK_KEY='xqm.look';
+function applyLook(){
+  document.body.classList.toggle('crt',$('crt').checked);
+  try{ localStorage.setItem(LOOK_KEY,
+    JSON.stringify({retro:$('retro').checked,crt:$('crt').checked})); }catch(e){}
+}
+(function restoreLook(){
+  try{ const p=JSON.parse(localStorage.getItem(LOOK_KEY)||'null');
+    if(p){ if(typeof p.retro==='boolean') $('retro').checked=p.retro;
+           if(typeof p.crt==='boolean') $('crt').checked=p.crt; }
+  }catch(e){}
+  applyLook();
+})();
+$('retro').addEventListener('change',applyLook);
+$('crt').addEventListener('change',applyLook);
+const moveEase=()=> $('retro').checked
+  ? 'transform .22s steps(6)'                      // stepped, like a sprite
+  : 'transform .2s cubic-bezier(.2,.9,.25,1)';
 function pxOf(c,r){ return [ c/(COLS-1)*gw, (ROWS-1-r)/(ROWS-1)*gh ]; }
 function setPos(el,c,r){
   const [x,y]=pxOf(c,r);
@@ -648,7 +745,7 @@ function renderPieces(frame,animate){
       pieceLayer.appendChild(el);
       pieceEls.set(p.id,el);
     }else{
-      el.style.transition=animate?'transform .2s cubic-bezier(.2,.9,.25,1)':'none';
+      el.style.transition=animate?moveEase():'none';
       setPos(el,p.c,p.r);
     }
   }
@@ -916,10 +1013,42 @@ $('goAgain').addEventListener('click',()=>{
 function say(msg,warn){ const el=$('plyLine'); el.textContent=msg;
   el.classList.toggle('warn',!!warn); }
 
+/* ───────── move list ─────────
+   ICCS coordinate notation, the dialect the project's own corpus is written
+   in, so a move in the demo reads straight across to the dataset. */
+const FILES='ABCDEFGHI';
+function notate(m,f){
+  return FILES[m.fc]+m.fr+(f.capture?'x':'-')+FILES[m.tc]+m.tr
+    +(f.over?'#':f.check?'+':'');
+}
+function moveListClear(){ $('moveList').innerHTML='<span class="empty">No moves yet.</span>'; }
+function moveListAdd(k){
+  const f=game.frames[k]; if(!f||!f.move) return;
+  const list=$('moveList');
+  const first=list.firstElementChild;
+  if(first&&first.classList.contains('empty')) list.innerHTML='';
+  const isRed=(k%2)===1;                           // ply 1 is Red's
+  if(isRed){
+    const n=document.createElement('span');
+    n.className='n'; n.textContent=Math.ceil(k/2)+'.'; list.appendChild(n);
+  }
+  const b=document.createElement('button');
+  b.className=isRed?'r':'b'; b.dataset.k=k; b.textContent=notate(f.move,f);
+  b.addEventListener('click',()=>{ stop(); resetGameOver(); showFrame(k,false); });
+  list.appendChild(b);
+}
+function moveListMark(k){
+  const list=$('moveList');
+  const prev=list.querySelector('button.on'); if(prev) prev.classList.remove('on');
+  const cur=list.querySelector('button[data-k="'+k+'"]');
+  if(cur){ cur.classList.add('on'); cur.scrollIntoView({block:'nearest'}); }
+}
+
 /* playback */
 function showFrame(k,withSound){ idx=k; const f=game.frames[k];
   renderPieces(f,withSound); updateEval(f); drawCurve(k);
   $('plyCount').textContent=`${k} / ${game.plies}`;
+  moveListMark(k);
   if(withSound&&k>0){
     f.capture?soundCapture():soundMove();
     // a big shift in the evaluation gets its own cue, so the curve is felt
@@ -929,9 +1058,21 @@ function showFrame(k,withSound){ idx=k; const f=game.frames[k];
   }
   if(f.over && k===game.frames.length-1) showGameOver(f);
   else $('gover').classList.remove('show'); }
-function step(){ if(idx>=game.frames.length-1){ stop(true); return; } showFrame(idx+1,true); timer=setTimeout(step,delayMs()); }
-function start(){ playing=true;$('ppBtn').textContent='⏸ Pause';$('ppBtn').disabled=false;
-  if(idx>=game.frames.length-1){ resetGameOver(); idx=0; showFrame(0,false); } step(); }
+/* Playback is decoupled from generation: frames arrive from the stream at the
+   engine's pace, and this consumes them at the viewer's. If the viewer catches
+   up with the engine it waits rather than ending the game early. */
+function step(){
+  if(!game) return;
+  if(idx>=game.frames.length-1){
+    if(streaming){ timer=setTimeout(step,120); return; }
+    stop(); return;
+  }
+  showFrame(idx+1,true); timer=setTimeout(step,delayMs());
+}
+function start(){ if(!game) return;
+  playing=true;$('ppBtn').textContent='⏸ Pause';$('ppBtn').disabled=false;
+  if(idx>=game.frames.length-1 && !streaming){ resetGameOver(); idx=0; showFrame(0,false); }
+  step(); }
 // the end-of-game fanfare is played by showGameOver, so that the sound and the
 // banner land together rather than one playback tick apart
 function stop(){ playing=false;clearTimeout(timer);$('ppBtn').textContent='▶ Resume'; }
@@ -955,6 +1096,7 @@ document.addEventListener('keydown',(e)=>{
   if(e.ctrlKey||e.metaKey||e.altKey) return;
   const tag=(e.target.tagName||'').toLowerCase();
   if(tag==='input'||tag==='select'||tag==='textarea') return;
+  if(rosterOpen() && e.key!=='Escape') return;   // the roster owns the keyboard
   const atEnd=()=>game&&idx>=game.frames.length-1;
   switch(e.key){
     case ' ': case 'Spacebar':
@@ -968,7 +1110,8 @@ document.addEventListener('keydown',(e)=>{
     case '1': setMode(false); break;
     case '2': setMode(true); break;
     case 'Escape':
-      if($('gover').classList.contains('show')){ $('goClose').click(); }
+      if(rosterOpen()) closeRoster();
+      else if($('gover').classList.contains('show')) $('goClose').click();
       else $('backBtn').click();
       break;
   }
@@ -1030,7 +1173,58 @@ function renderVersus(){
   } else { redName=$('redSel').value; blackName=$('blackSel').value; }
   $('fighterRed').innerHTML=fighterHtml(redName,true,redIsYou);
   $('fighterBlack').innerHTML=fighterHtml(blackName,false,blackIsYou);
+  // only an AI tile can be swapped; the "You" tile is not a picker
+  $('fighterRed').classList.toggle('pick',!redIsYou);
+  $('fighterBlack').classList.toggle('pick',!blackIsYou);
+  $('pickHint').textContent=humanMode
+    ? 'Click your opponent to swap it.' : 'Click a fighter to swap it.';
 }
+
+/* ───────── the roster ─────────
+   The dropdowns said "Minimax d2"; this says who that is and why it exists.
+   The <select> elements stay as the source of truth — everything else still
+   reads their value — but the roster is what anyone actually touches. */
+function openRoster(selectId,title){
+  const sel=$(selectId), grid=$('rosterGrid');
+  $('rosterTitle').textContent=title;
+  grid.innerHTML='';
+  [...sel.options].forEach(o=>{
+    const name=o.value, c=agentChars[name]||{};
+    const b=document.createElement('button');
+    b.className='rcard'+(name===sel.value?' on':'');
+    b.innerHTML=(sigilSvg(c.persona,'#1b1b2b')||'')
+      +'<span class="tx">'
+      +`<span class="nm">${c.persona||name}</span>`
+      +(c.persona?`<span class="ag">${name}</span>`:'')
+      +(c.why?`<span class="wy">${c.why}</span>`:'')
+      +(c.elo?`<span class="el">ELO ${c.elo}</span>`:'')
+      +'</span>';
+    b.addEventListener('click',()=>{
+      sel.value=name; sel.dispatchEvent(new Event('change')); closeRoster(); });
+    grid.appendChild(b);
+  });
+  $('roster').classList.add('show');
+  (grid.querySelector('.rcard.on')||grid.firstElementChild||$('rosterClose')).focus();
+}
+function closeRoster(){ $('roster').classList.remove('show'); }
+const rosterOpen=()=>$('roster').classList.contains('show');
+$('rosterClose').addEventListener('click',closeRoster);
+$('roster').addEventListener('click',e=>{ if(e.target===$('roster')) closeRoster(); });
+function pickFor(side){
+  if(humanMode){
+    if(humanSide===side) return;                 // that tile is you
+    openRoster('oppSel','CHOOSE YOUR OPPONENT');
+  } else {
+    openRoster(side==='red'?'redSel':'blackSel',
+      side==='red'?'CHOOSE RED':'CHOOSE BLACK');
+  }
+}
+['red','black'].forEach(side=>{
+  const tile=$(side==='red'?'fighterRed':'fighterBlack');
+  tile.addEventListener('click',()=>pickFor(side));
+  tile.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pickFor(side); } });
+});
 ['oppSel','redSel','blackSel'].forEach(id=>$(id).addEventListener('change',renderVersus));
 $('sideSel').addEventListener('change',()=>{ humanSide=$('sideSel').value; renderVersus(); });
 
@@ -1038,7 +1232,7 @@ $('sideSel').addEventListener('change',()=>{ humanSide=$('sideSel').value; rende
 function sleep(ms){ return new Promise(r=>setTimeout(r,ms)); }
 function clearSel(){ selFrom=null; ringSel.classList.remove('show'); }
 function setMode(human){
-  humanMode=human; stop(false); clearSel();
+  humanMode=human; stop(); abortStream(); clearSel(); closeRoster(); moveListClear();
   humanSessionId=null; humanTurn=false; awaitingMove=false;
   $('modeWatchBtn').classList.toggle('on',!human);
   $('modePlayBtn').classList.toggle('on',human);
@@ -1070,10 +1264,11 @@ $('humanStartBtn').addEventListener('click', async()=>{
     if(d.error){ say('Error: '+d.error,true); return; }
     humanSessionId=d.sessionId;
     game={red:humanSide==='red'?'You':aiAgent, black:humanSide==='black'?'You':aiAgent, frames:[], plies:0};
-    lastDurationS=null; resetGameOver(); clearBoard();
+    lastDurationS=null; resetGameOver(); clearBoard(); moveListClear();
     $('graphPanel').classList.remove('empty');
     idx=-1;
-    for(const f of d.frames){ game.frames.push(f); idx=game.frames.length-1; game.plies=idx; showFrame(idx,false); }
+    for(const f of d.frames){ game.frames.push(f); idx=game.frames.length-1; game.plies=idx;
+      moveListAdd(idx); showFrame(idx,false); }
     humanTurn=!d.gameOver;
     $('restartBtn').disabled=true;
     say(d.gameOver?'Game over.':'Your move — click a piece, then where to move it.');
@@ -1110,7 +1305,8 @@ grid.addEventListener('click', async(e)=>{
       body:JSON.stringify({action:'move',sessionId:humanSessionId,fr:from.r,fc:from.c,tr:cell.r,tc:cell.c})});
     const d=await res.json();
     if(d.error){ say(d.error,true); soundIllegal(); humanTurn=true; return; }
-    for(const f of d.frames){ game.frames.push(f); idx=game.frames.length-1; game.plies=idx; showFrame(idx,true); await sleep(380); }
+    for(const f of d.frames){ game.frames.push(f); idx=game.frames.length-1; game.plies=idx;
+      moveListAdd(idx); showFrame(idx,true); await sleep(380); }
     humanTurn=!d.gameOver;
     say(d.gameOver?'Game over.':'Your move.');
   }catch(err){ say('Request failed: '+err,true); humanTurn=true; }
@@ -1121,20 +1317,61 @@ function showLoading(on,red,black){ const el=$('loading');
     t0=Date.now(); clearInterval(loadTimer); loadTimer=setInterval(()=>{ $('elapsed').textContent=((Date.now()-t0)/1000).toFixed(1)+'s  ·  MCTS/Pikafish are really searching'; },100); }
   else { el.classList.remove('show'); clearInterval(loadTimer); } }
 
-$('playBtn').addEventListener('click',async()=>{
-  audio(); stop(false); $('playBtn').disabled=true;
+/* ───────── watching a game ─────────
+   The board used to sit blank behind a spinner while the server played the
+   whole game and scored every position — tens of seconds for a slow pairing.
+   Now each ply is streamed as it happens, so the match starts at once and the
+   viewer watches it unfold instead of waiting for a recording. */
+let es=null, streaming=false;
+function abortStream(){ if(es){ es.close(); es=null; } streaming=false; }
+
+$('playBtn').addEventListener('click',()=>{
+  audio(); stop(); abortStream();
   const red=$('redSel').value, black=$('blackSel').value;
-  showLoading(true,red,black); say('Thinking…'); $('plyCount').textContent='—';
-  try{
-    const d=await (await fetch('/api/play',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({red,black})})).json();
-    if(d.error){ say('Error: '+d.error,true); return; }
-    game=d; idx=0; $('srcTxt').textContent='eval: '+d.source;
+  $('playBtn').disabled=true; $('restartBtn').disabled=true;
+  resetGameOver(); clearBoard(); moveListClear();
+  $('graphPanel').classList.remove('empty');
+  $('plyCount').textContent='—';
+  game={red,black,frames:[],plies:0}; idx=-1; lastDurationS=null;
+  t0=Date.now(); streaming=true;
+  showLoading(true,red,black);        // only until the first frame lands
+
+  es=new EventSource('/api/play/stream?red='+encodeURIComponent(red)
+    +'&black='+encodeURIComponent(black));
+
+  es.addEventListener('meta',e=>{
+    $('srcTxt').textContent='eval: '+JSON.parse(e.data).source; });
+
+  es.addEventListener('frame',e=>{
+    const f=JSON.parse(e.data);
+    game.frames.push(f);
+    if(f.move) game.plies++;
+    moveListAdd(game.frames.length-1);
+    if(idx<0){ showLoading(false); showFrame(0,false); start(); }
+    else if(!playing) drawCurve(idx);         // keep the curve growing while paused
+    if(streaming) say(`live — ${game.plies} move${game.plies===1?'':'s'} played`);
+  });
+
+  es.addEventListener('done',e=>{
+    const d=JSON.parse(e.data);
+    abortStream();
     lastDurationS=((Date.now()-t0)/1000).toFixed(1);
     say(`${d.plies} moves played in ${lastDurationS}s.`);
-    $('graphPanel').classList.remove('empty'); resetGameOver(); clearBoard();
-    $('restartBtn').disabled=false; showFrame(0,false); start();
-  }catch(e){ say('Request failed: '+e,true); }
-  finally{ showLoading(false); $('playBtn').disabled=false; }
+    $('playBtn').disabled=false; $('restartBtn').disabled=false;
+  });
+
+  es.addEventListener('fail',e=>{
+    abortStream(); showLoading(false);
+    say('Error: '+JSON.parse(e.data).error,true);
+    $('playBtn').disabled=false;
+  });
+
+  es.onerror=()=>{                     // only fires while we still expect data
+    if(!streaming) return;
+    abortStream(); showLoading(false); stop();
+    say('The stream stopped unexpectedly.',true);
+    $('playBtn').disabled=false; $('restartBtn').disabled=game.frames.length<2;
+  };
 });
 
 /* ───────── intro flow: landing → loading → board ───────── */
@@ -1183,7 +1420,7 @@ $('startBtn').addEventListener('click',()=>{
   }, 380);
 });
 $('backBtn').addEventListener('click',()=>{
-  stop(false); clearSel();
+  stop(); abortStream(); clearSel(); closeRoster();
   humanSessionId=null; humanTurn=false; awaitingMove=false;
   $('app').classList.remove('show');
   $('landing').classList.add('show');

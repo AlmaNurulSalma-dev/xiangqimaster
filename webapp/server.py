@@ -8,13 +8,14 @@ Endpoints
 ---------
 GET  /                 → the single-page app (index.html)
 GET  /api/agents       → {"agents": [...display names...], "characters": {...}}
-POST /api/play         → body {"red": name, "black": name} →
-                         the whole game as frames (pieces + advantage per ply)
+GET  /api/play/stream  → Server-Sent Events: one frame per ply, as it is played
+POST /api/play         → the same game, but only once it is finished
 POST /api/move         → human-vs-AI, one move at a time (see _handle_move)
 
-The heavy work (playing the agents, scoring every position with Pikafish or the
-value head) happens once per request; the browser then animates the returned
-frames with speed control, sound, and a live advantage chart.
+The heavy work is playing the agents and scoring every position with Pikafish
+or the value head. The streaming endpoint interleaves the two so the board
+starts moving at once; the POST endpoint does the whole game first and is kept
+as a fallback for clients without EventSource.
 """
 
 from __future__ import annotations
@@ -25,6 +26,7 @@ import sys
 import threading
 import uuid
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import parse_qs, urlsplit
 
 _HERE = os.path.dirname(os.path.abspath(__file__))
 _ROOT = os.path.abspath(os.path.join(_HERE, ".."))
@@ -32,7 +34,7 @@ sys.path.insert(0, _ROOT)
 
 from dashboard.components.advantage import evaluate_snapshots  # noqa: E402
 from dashboard.components.agents_ui import AGENT_NAMES, make_agent  # noqa: E402
-from dashboard.components.game_playback import record_game  # noqa: E402
+from dashboard.components.game_playback import iter_game, record_game  # noqa: E402
 from src.environment import action_space, rules  # noqa: E402
 from src.environment.board import Board  # noqa: E402
 from src.environment.move_generator import generate_legal_moves  # noqa: E402
@@ -58,14 +60,38 @@ _SESSIONS_LOCK = threading.Lock()
 # Section VIII); only agents actually available on this machine are exposed
 # to the frontend (filtered against AGENT_NAMES below).
 _CHARACTERS = {
-    "Random": {"persona": "The Rookie", "elo": "~1300"},
-    "Minimax d1": {"persona": "The Calculator", "elo": "~1460"},
-    "Minimax d2": {"persona": "The Calculator", "elo": "~1460"},
-    "Minimax d3": {"persona": "The Calculator", "elo": "~1460"},
-    "IL (human)": {"persona": "The Student", "elo": "~1600"},
-    "MCTS v2": {"persona": "The Strategist", "elo": "~1690"},
-    "Distill (Pikafish)": {"persona": "The Apprentice", "elo": "~1500-1570"},
-    "Pikafish MAX": {"persona": "The Grandmaster", "elo": "2000+"},
+    "Random": {
+        "persona": "The Rookie", "elo": "~1300",
+        "why": "Learns nothing at all. The floor every other agent is measured against.",
+    },
+    "Minimax d1": {
+        "persona": "The Calculator", "elo": "~1460",
+        "why": "Classical alpha-beta search, one ply deep. No learning of any kind.",
+    },
+    "Minimax d2": {
+        "persona": "The Calculator", "elo": "~1460",
+        "why": "Classical alpha-beta search with a hand-written evaluation, two plies deep.",
+    },
+    "Minimax d3": {
+        "persona": "The Calculator", "elo": "~1460",
+        "why": "The same classical search, three plies deep — slower, and harder to beat.",
+    },
+    "IL (human)": {
+        "persona": "The Student", "elo": "~1600",
+        "why": "Trained on 141,356 human games to predict the move a person would play.",
+    },
+    "MCTS v2": {
+        "persona": "The Strategist", "elo": "~1690",
+        "why": "AlphaZero-style: searches ahead, guided by the network. The strongest agent here.",
+    },
+    "Distill (Pikafish)": {
+        "persona": "The Apprentice", "elo": "~1500-1570",
+        "why": "Taught by the engine instead of by humans, to test whether a machine teacher wins.",
+    },
+    "Pikafish MAX": {
+        "persona": "The Grandmaster", "elo": "2000+",
+        "why": "Not one of the four paradigms — an outside engine, included as the ceiling.",
+    },
 }
 
 
@@ -316,8 +342,67 @@ class Handler(BaseHTTPRequestHandler):
     def _json(self, obj, code: int = 200) -> None:
         self._send(code, json.dumps(obj).encode("utf-8"), "application/json")
 
+    def _sse(self, event: str, payload) -> None:
+        body = f"event: {event}\ndata: {json.dumps(payload)}\n\n"
+        self.wfile.write(body.encode("utf-8"))
+        self.wfile.flush()
+
+    def _handle_stream(self) -> None:
+        """Stream one game to the browser as it is played (Server-Sent Events).
+
+        ``/api/play`` plays the whole game and scores every position before the
+        browser sees anything, which for a slow pairing is tens of seconds of
+        blank board. Here each ply is evaluated and sent the moment it exists,
+        so the match starts moving immediately and the viewer watches it happen
+        rather than waiting for a recording.
+        """
+        query = parse_qs(urlsplit(self.path).query)
+        red = (query.get("red") or [AGENT_NAMES[-1]])[0]
+        black = (query.get("black") or [AGENT_NAMES[0]])[0]
+
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Accel-Buffering", "no")   # tell any proxy not to buffer
+        self.end_headers()
+
+        try:
+            with _PLAY_LOCK:
+                tracker = None
+                plies = 0
+                source = "n/a"
+                for move, board in iter_game(
+                    make_agent(red, mcts_sims=_MCTS_SIMS),
+                    make_agent(black, mcts_sims=_MCTS_SIMS),
+                    max_plies=_MAX_PLIES,
+                ):
+                    if tracker is None:
+                        tracker = PieceTracker(board)
+                    ev = evaluate_snapshots([board])[0]
+                    frame = _frame_for(board, move, tracker, ev)
+                    if move is not None:
+                        plies += 1
+                        # iter_game stops once it has played _MAX_PLIES, so this
+                        # is the last frame and nobody was checkmated: a draw.
+                        if plies >= _MAX_PLIES and not frame["over"]:
+                            frame.update(over=True, result="draw", reason="move limit")
+                    else:
+                        source = ev["source"]
+                        self._sse("meta", {"red": red, "black": black, "source": source})
+                    self._sse("frame", frame)
+                self._sse("done", {"plies": plies, "source": source})
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            return                      # the viewer navigated away mid-game
+        except Exception as exc:        # report to the UI instead of dying silently
+            try:
+                self._sse("fail", {"error": str(exc)})
+            except OSError:
+                pass
+
     def do_GET(self) -> None:  # noqa: N802
-        if self.path in ("/", "/index.html"):
+        if self.path.startswith("/api/play/stream"):
+            self._handle_stream()
+        elif self.path in ("/", "/index.html"):
             try:
                 with open(os.path.join(_HERE, "index.html"), "rb") as fh:
                     self._send(200, fh.read(), "text/html; charset=utf-8")
