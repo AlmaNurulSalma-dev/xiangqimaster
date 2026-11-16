@@ -11,6 +11,9 @@ GET  /api/agents       → {"agents": [...display names...], "characters": {...}
 GET  /api/play/stream  → Server-Sent Events: one frame per ply, as it is played
 POST /api/play         → the same game, but only once it is finished
 POST /api/move         → human-vs-AI, one move at a time (see _handle_move)
+POST /api/compare      → several agents' answers to ONE position, with the
+                         engine's verdict on each and, where the agent has a
+                         network, what that network wanted before search
 
 The heavy work is playing the agents and scoring every position with Pikafish
 or the value head. The streaming endpoint interleaves the two so the board
@@ -199,6 +202,122 @@ def play_game(red: str, black: str) -> dict:
         "plies": len(moves),
         "source": evals[0]["source"] if evals else "n/a",
         "frames": frames,
+    }
+
+
+# Agents are stateless between games, so the compare screen reuses them rather
+# than reloading a checkpoint on every click.
+_COMPARE_AGENTS: dict[str, object] = {}
+
+
+def _compare_agent(name: str):
+    if name not in _COMPARE_AGENTS:
+        _COMPARE_AGENTS[name] = make_agent(name, mcts_sims=_MCTS_SIMS)
+    return _COMPARE_AGENTS[name]
+
+
+def _notate(move) -> str:
+    """ICCS coordinate notation (``B2-B9``) — the dialect the corpus uses."""
+    fr, fc, tr, tc = move
+    return f"{'ABCDEFGHI'[fc]}{fr}-{'ABCDEFGHI'[tc]}{tr}"
+
+
+def _network_opinion(agent, board, top_k: int = 3) -> dict | None:
+    """What the agent's *network* thinks, before any search refines it.
+
+    Returns the policy head's top legal moves with their probabilities and the
+    value head's assessment, or ``None`` for an agent that has no network
+    (Minimax, Random, the engine). Contrasting this with the move the agent
+    actually plays is the point of the compare screen: for the MCTS agent the
+    two can differ, and that difference IS the search doing its work.
+    """
+    network = getattr(agent, "network", None)
+    if network is None:
+        return None
+
+    import numpy as np
+    import torch
+
+    from src.environment import encoder
+
+    observation = encoder.encode(board)
+    with torch.no_grad():
+        logits, value = network(torch.from_numpy(observation).unsqueeze(0))
+    logits = logits.squeeze(0).cpu().numpy()
+
+    mask = action_space.legal_mask(board)
+    masked = np.where(mask, logits, -np.inf)
+    finite = masked[np.isfinite(masked)]
+    if finite.size == 0:
+        return None
+    probs = np.exp(masked - finite.max())
+    probs[~mask] = 0.0
+    probs /= probs.sum()
+
+    order = np.argsort(probs)[::-1][:top_k]
+    return {
+        "top": [
+            {"notation": _notate(action_space.index_to_move(int(i))),
+             "p": round(float(probs[i]), 4)}
+            for i in order if probs[i] > 0
+        ],
+        # the value head speaks from the side to move's point of view
+        "value": round(float(value.squeeze().item()), 3),
+    }
+
+
+def compare_position(moves: list, names: list[str]) -> dict:
+    """Ask several agents what they would play in the SAME position.
+
+    This is the screen the thesis is actually about: hold the position fixed,
+    vary only the paradigm, and show that they disagree — and, via the engine's
+    score for each answer, which disagreement was the costly one.
+    """
+    board = Board()
+    for move in moves:
+        board.apply_move(*move)
+    if not generate_legal_moves(board):
+        raise HumanMoveError("this position is already over — nothing to compare")
+
+    results = []
+    # Two agents picking the same move must be shown the same score. Pikafish
+    # keeps a transposition table between calls, so searching the identical
+    # position twice can come back a few centipawns apart — scoring each
+    # distinct move once removes that distraction (and the duplicate work).
+    scored: dict = {}
+    for name in names:
+        if name not in AGENT_NAMES:
+            continue
+        agent = _compare_agent(name)
+        mask = action_space.legal_mask(board)
+        move = action_space.index_to_move(agent.select_move(board, mask))
+
+        if move not in scored:
+            after = board.clone()
+            after.apply_move(*move)
+            scored[move] = evaluate_snapshots([after])[0]
+        ev = scored[move]
+
+        opinion = _network_opinion(agent, board)
+        chosen = _notate(move)
+        results.append({
+            "agent": name,
+            "move": {"fr": move[0], "fc": move[1], "tr": move[2], "tc": move[3]},
+            "notation": chosen,
+            "redCp": ev["red_cp"],
+            "label": ev["label"],
+            "opinion": opinion,
+            # did search end up somewhere its own network would not have gone?
+            "followedInstinct": (
+                None if not opinion or not opinion["top"]
+                else opinion["top"][0]["notation"] == chosen
+            ),
+        })
+
+    return {
+        "turn": "red" if board.to_move == RED else "black",
+        "agents": results,
+        "distinct": len({r["notation"] for r in results}),
     }
 
 
@@ -426,6 +545,8 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_play()
         elif self.path == "/api/move":
             self._handle_move()
+        elif self.path == "/api/compare":
+            self._handle_compare()
         else:
             self._send(404, b"not found", "text/plain")
 
@@ -467,6 +588,23 @@ class Handler(BaseHTTPRequestHandler):
                 else:
                     raise HumanMoveError("action must be 'start' or 'move'")
             self._json(result)
+        except HumanMoveError as exc:
+            self._json({"error": str(exc)}, code=400)
+        except (KeyError, TypeError, ValueError) as exc:
+            self._json({"error": f"bad request: {exc}"}, code=400)
+        except Exception as exc:  # report the error to the UI instead of 500-crashing
+            self._json({"error": str(exc)}, code=400)
+
+    def _handle_compare(self) -> None:
+        """Several agents, one position: ``{moves: [...], agents: [...]}``."""
+        try:
+            req = self._read_json()
+            moves = [tuple(int(v) for v in m) for m in req.get("moves", [])]
+            names = req.get("agents") or []
+            if not names:
+                raise HumanMoveError("no agents to compare")
+            with _PLAY_LOCK:
+                self._json(compare_position(moves, names))
         except HumanMoveError as exc:
             self._json({"error": str(exc)}, code=400)
         except (KeyError, TypeError, ValueError) as exc:
