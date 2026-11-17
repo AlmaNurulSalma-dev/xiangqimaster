@@ -58,41 +58,74 @@ _MCTS_SIMS = 48    # fewer sims = much faster, strength barely changes (ablation
 _SESSIONS: dict[str, dict] = {}
 _SESSIONS_LOCK = threading.Lock()
 
-# Character metadata for the opponent-select screen. Elo values are the
+# Character metadata for the opponent-select screen.
+#
+# Each agent is a person as well as a paradigm. "name" is who they are at the
+# board — a courier who must get going, a retiree with all afternoon — "nick"
+# is what the park would call them (every street player has one), "blurb" is
+# their story — two sentences of who that person is, which is also the brief
+# the portrait was drawn from — and "persona" names the PARADIGM.
+#
+# "persona" used to read "The Calculator", "The Rookie" and so on. Two "The X"
+# labels on one card, one a person and one an abstraction, competed instead of
+# complementing: a reader could not tell which was the character's name. It is
+# now the thing the thesis actually compares — random play, classical search,
+# imitation learning, self-play, distillation, an outside engine — printed in
+# the pixel font as a category, which no one will mistake for a name. Three agents share the persona "The Calculator";
+# the names are what tell them apart, and together they read as a ladder of how
+# much time a life allows for thinking, which is exactly what search depth is.
+# The AGENT NAME is never replaced by it — that is what the thesis measured,
+# and every card still prints it. Elo values are the
 # project's own measured results (see research/13_advisor_consultation.md,
 # Section VIII); only agents actually available on this machine are exposed
 # to the frontend (filtered against AGENT_NAMES below).
 _CHARACTERS = {
     "Random": {
-        "persona": "The Rookie", "elo": "~1300",
+        "name": "The Nephew", "nick": "Flip-Flops",
+        "blurb": "A teenager in flip-flops, playing one-handed while he scrolls his phone. He has not looked at the board once.",
+        "persona": "Random play", "elo": "~1300",
         "why": "Learns nothing at all. The floor every other agent is measured against.",
     },
     "Minimax d1": {
-        "persona": "The Calculator", "elo": "~1460",
+        "name": "The Courier", "nick": "Quick Hand",
+        "blurb": "A delivery rider, helmet still on, engine still running. He slaps the piece down and he is gone — one glance is all the time his day allows.",
+        "persona": "Classical search", "elo": "~1460",
         "why": "Classical alpha-beta search, one ply deep. No learning of any kind.",
     },
     "Minimax d2": {
-        "persona": "The Calculator", "elo": "~1460",
+        "name": "The Shopkeeper", "nick": "Second Thoughts",
+        "blurb": "A shop owner in his apron, stool carried out onto the pavement. He lifts the piece, puts it back, lifts it again, one eye on his shop the whole time.",
+        "persona": "Classical search", "elo": "~1460",
         "why": "Classical alpha-beta search with a hand-written evaluation, two plies deep.",
     },
     "Minimax d3": {
-        "persona": "The Calculator", "elo": "~1460",
+        "name": "The Retiree", "nick": "Cold Tea",
+        "blurb": "A retiree with a big thermos and nowhere else to be. He has not moved in five minutes; his tea went cold and he does not care.",
+        "persona": "Classical search", "elo": "~1460",
         "why": "The same classical search, three plies deep — slower, and harder to beat.",
     },
     "IL (human)": {
-        "persona": "The Student", "elo": "~1600",
+        "name": "The Copyist", "nick": "The Notebook",
+        "blurb": "A man with a worn notebook full of other people's games. Every move he plays is a move he once watched somebody else make.",
+        "persona": "Imitation learning", "elo": "~1600",
         "why": "Trained on 141,356 human games to predict the move a person would play.",
     },
     "MCTS v2": {
-        "persona": "The Strategist", "elo": "~1690",
+        "name": "The Seer", "nick": "Crouching Dragon",
+        "blurb": "Every park has one, and everybody knows his nickname. Fan folded, eyes closed — he is already six moves further down the road than you.",
+        "persona": "Self-play + search", "elo": "~1690",
         "why": "AlphaZero-style: searches ahead, guided by the network. The strongest agent here.",
     },
     "Distill (Pikafish)": {
-        "persona": "The Apprentice", "elo": "~1500-1570",
+        "name": "The Understudy", "nick": "The Shadow",
+        "blurb": "The boy who sits behind the legend every single day and copies his hands. He plays like the old man, and not yet like himself.",
+        "persona": "Engine distillation", "elo": "~1500-1570",
         "why": "Taught by the engine instead of by humans, to test whether a machine teacher wins.",
     },
     "Pikafish MAX": {
-        "persona": "The Grandmaster", "elo": "2000+",
+        "name": "The Old Man", "nick": "The Statue",
+        "blurb": "The old man who never speaks, never moves and never loses. People have forgotten his name; they just point at him.",
+        "persona": "Outside engine", "elo": "2000+",
         "why": "Not one of the four paradigms — an outside engine, included as the ceiling.",
     },
 }

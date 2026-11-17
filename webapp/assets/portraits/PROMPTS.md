@@ -1,0 +1,306 @@
+# Portraits for the opponent roster — the park bench, not the imperial court
+
+Eight opponents, one pixel bust each.
+
+Xiangqi does not live in a palace. It lives on the pavement, in the park, under
+a tree, surrounded by people telling you what you should have played. That is
+the register for all eight portraits: **ordinary people at a street board, in
+China, today.** A delivery rider with his helmet still on reads instantly; a
+Three Kingdoms military advisor in a bagua cloak needs you to have read the
+novel first.
+
+Each agent carries three labels, and the card prints all three:
+
+- **name** — who they are at the board (`The Retiree`). This is what the player
+  picks and what the status line says: "The Retiree is thinking…".
+- **nick** — what the park would call them (`Cold Tea`). Every street player has
+  one. It is the plate under the portrait on the matchup card.
+- **blurb** — that person in one sentence, printed under the portrait.
+- **persona** — the paradigm (`Classical search`), printed in the pixel font
+  as a category. It is deliberately NOT a "The X" label any more: two of those
+  on one card compete to be read as the name.
+- **agent** — what the thesis measured (`Minimax d3`). Never replaced.
+
+| Agent | Name | Nick | File | Elo |
+|---|---|---|---|---|
+| `Random` | The Nephew | Flip-Flops | `nephew.png` ✔ | ~1300 |
+| `Minimax d1` | The Courier | Quick Hand | `courier.png` ✔ | ~1460 |
+| `Minimax d2` | The Shopkeeper | Second Thoughts | `shopkeeper.png` ✔ | ~1460 |
+| `Minimax d3` | The Retiree | Cold Tea | `retiree.png` | ~1460 |
+| `IL (human)` | The Copyist | The Notebook | `copyist.png` | ~1600 |
+| `MCTS v2` | The Seer | Crouching Dragon | `seer.png` | ~1690 |
+| `Distill (Pikafish)` | The Understudy | The Shadow | `understudy.png` | ~1500–1570 |
+| `Pikafish MAX` | The Old Man | The Statue | `oldman.png` | 2000+ |
+
+**Why these three for Minimax.** Search depth, translated into a human, is
+*how much time your life allows you to think*. A courier has seconds; a
+shopkeeper has a minute between customers; a retiree has the whole afternoon.
+Read the names top to bottom and the ladder is already there — no numbers, no
+jargon, and for the first time the three cards that share one paradigm
+("Classical search") tell three different stories.
+
+**Two anchors keep the roster from flattening into eight uncles.** The Seer
+sells fortunes at a folding table — the one person at a street board whose job
+is literally to say what happens next, which is what a search tree does. The
+Statue is the undefeated old man nobody can remember the name of; he keeps the
+"no face" idea from the earlier concept, only he has come down from the museum
+and sat on a park bench.
+
+---
+
+## How to use these prompts
+
+1. Paste **the style block** first, then one character block. One image per
+   request — never a sheet of eight, the palette drifts.
+2. Image models do not produce a true 32×32 grid. Ask for the *look* of pixel
+   art at large size (these prompts do), then downscale to 32×32 with
+   nearest-neighbour yourself. `scripts/make_piece_sprites.py` already has the
+   Pillow pipeline — add a resize with `Image.NEAREST` and quantise to the
+   palette below.
+3. Never ask for text or Chinese characters inside the image. Models render
+   them as plausible-looking nonsense, which in a defence is worse than
+   nothing. Signage is requested as abstract coloured blocks only.
+4. Draw **The Nephew** and **The Seer** first. They are the two extremes; if
+   those two read as "has no idea" and "knows what you will do" with no caption
+   at all, the system is proven and the other six just follow it.
+
+### What the first three taught us (Nephew, Courier, Shopkeeper — drawn)
+
+They work, and they are recognisably one family. Three things drifted, and they
+are worth locking before the remaining five are drawn, because a roster is seen
+as a grid of eight at once and the eye catches inconsistency before it reads
+any single picture:
+
+1. **Background.** The Nephew got flat cream and the Courier flat grey — right.
+   The Shopkeeper came back with a fully drawn shop interior (shelves, awning,
+   boxes), which pulls the eye off his face and makes his card look busier than
+   the rest. Rule: **flat background, no scenery, for all of them except The
+   Seer**, whose floating fortune slips are the whole point of his portrait.
+   Say "completely flat single-colour background, no objects, no scenery, no
+   furniture" explicitly — the model fills space if you let it.
+2. **Crop.** The Shopkeeper is drawn much closer than the Nephew: his head
+   fills nearly half the frame while the Nephew's fills a third. In a grid that
+   reads as a mistake. Rule: **eyes on the horizontal line about 40% down from
+   the top, head about one third of the frame width**, shoulders cut by the
+   bottom edge. State it in the prompt. Note the two sizes these are actually
+   seen at: **63px** in the roster tile and **112px** in the matchup card.
+   The matchup card draws it at **168px** while you choose, which is where the
+   detail pays off; the roster tile is 63px, and anything smaller than a hand
+   has to be bold and high-contrast to survive that — the Courier's helmet reads, the phone clipped to his chest does
+   not. Put the storytelling prop where it is big: in the hand, on the chest,
+   or beside the head.
+3. **Border.** All three came back different (red keyline, dark grey, light
+   grey) and the strength ladder never showed. Honest recommendation: **drop
+   the ladder idea and give all eight the same plain thin border**. The ladder
+   was a nice idea on paper, but eight different frames fight the portraits,
+   and strength is already said twice on the card — persona and Elo. Let the
+   person in the picture carry the rank.
+
+Also worth knowing: the palette in the style block is a guide, not a cage — the
+first three used oranges and greens outside it and still look like a set. The
+quantising step below pulls them together afterwards anyway.
+
+### Turning a generated image into a portrait file
+
+The generator returns roughly 1250×1250. The app wants a small file it can draw
+at 42px with `image-rendering:pixelated`, so the art's own pixel grid has to
+survive the downscale — `LANCZOS` blurs it, `BOX` (area average) keeps the
+blocks square:
+
+```python
+from PIL import Image
+im = Image.open("generated.webp").convert("RGB")
+im.resize((128, 128), Image.BOX).quantize(colors=96).save("webapp/assets/portraits/<slug>.png", optimize=True)
+```
+
+About 10 KB each. The file name is the character name without the article,
+lowercased: `The Shopkeeper` → `shopkeeper.png`. The front end builds that path
+itself and falls back to the 8×8 sigil when the file is missing, so **dropping
+a new PNG into this folder is the whole job of adding a portrait** — there is
+no list anywhere to keep in sync.
+
+### The style block (prepend to every prompt)
+
+> Pixel art character portrait in the style of a 16-bit JRPG character select
+> screen. Rendered as if drawn on a 32×32 pixel grid and then upscaled with
+> nearest-neighbour: hard square pixels clearly visible, absolutely no
+> anti-aliasing, no gradients, no blur, no soft shadows. Head-and-shoulders
+> bust only, facing slightly to the viewer's left, centred, filling most of the
+> frame. Strictly limited palette — use only these colours: ink black #1b1b2b,
+> obsidian #12121c, rice-paper cream #f4ecd8, cinnabar red #e23b2e, deep blue
+> #3b5bdb, jade green #2f9e6b, brass #c08a3e, gold #e8c25a, straw #d9b96a,
+> copper #b06a3b, white #ffffff. Flat lighting. Background is a single flat
+> colour with no scenery unless the prompt says otherwise. A square decorative
+> border frames the portrait; in the bottom-right corner a small solid red
+> rectangular stamp with an abstract blocky pattern inside it, suggesting a
+> carved seal — abstract geometry only, NOT real characters and NOT readable
+> text. No lettering, no numbers, no signature, no watermark anywhere in the
+> image. Setting: an ordinary Chinese city park or pavement xiangqi board,
+> present day. Warm, affectionate, never a caricature.
+
+**Border = strength.** Keep this ladder consistent, it is how someone reads the
+roster before they read a word: plastic stool rim (Nephew) → painted steel
+(Courier) → shop aluminium (Shopkeeper) → worn park-bench wood (Retiree) →
+notebook cardboard (Copyist) → folding-table red cloth with gold trim (Seer) →
+brass with the plating worn through (Shadow) → heavy weathered stone with a
+gold inlay (Statue).
+
+---
+
+## 1. The Nephew “Flip-Flops” — `Random` · ~1300
+
+> A bored teenage boy of about fourteen, dragged along by his uncle and seated
+> at the board because someone told him to. Cheap oversized t-shirt, mismatched
+> plastic flip-flops visible at the bottom edge of the frame where his knee
+> comes up, hair flattened on one side. His whole head is turned AWAY from the
+> board and down toward a phone he holds in his left hand, its screen casting a
+> small flat blue #3b5bdb rectangle of light on his chin — the only cool colour
+> on him. His right hand has dropped a round wooden xiangqi piece onto the
+> board without looking, and the piece is caught mid-bounce, slightly tilted,
+> landing in the wrong place. A half-finished bottle of orange soda beside his
+> elbow. Earphone in one ear, the cord swinging. Background: flat pale concrete
+> grey-cream. Border: the thin rim of a red plastic stool, cheap and moulded.
+> The corner seal stamp is crooked and smudged, as if pressed by someone not
+> paying attention. Mood: harmless, uninterested, playing entirely by accident.
+
+## 2. The Courier “Quick Hand” — `Minimax d1` · ~1460
+
+> A food-delivery rider in his late twenties, stopped for exactly one move.
+> He still wears his helmet, chin strap undone and dangling, and a bright
+> delivery jacket — use cinnabar red #e23b2e for the jacket and straw #d9b96a
+> for its reflective bands, with a big insulated square delivery backpack
+> rising behind his shoulders, its surface plain with simple abstract coloured
+> blocks for a logo, no text and no readable characters. He is already half
+> standing, body angled away from the board toward the street, weight on his
+> back foot. His right hand is SLAPPING a xiangqi piece down flat and hard, the
+> piece shown mid-impact with three or four small motion dashes around it. His
+> eyes are on the board but his face says he is leaving in two seconds. A phone
+> clipped to his chest strap shows a tiny flat glowing screen. Background: flat
+> warm asphalt grey. Border: painted steel, scratched, like a scooter's frame.
+> Mood: decisive, instant, no second thought available — he genuinely does not
+> have time to look further ahead.
+
+## 3. The Shopkeeper “Second Thoughts” — `Minimax d2` · ~1460
+
+> A shop owner in his forties who has carried a stool out onto the pavement in
+> front of his own shop. He wears a plain white sleeveless undershirt and a
+> faded apron over it, a pencil behind one ear, a cloth over one shoulder. He
+> is caught in the exact moment of doubt: his hand is lifting a xiangqi piece
+> off the board and hovering it a few pixels above its square, fingers pinched,
+> and a faint ghost outline of the same piece remains on the square below it —
+> showing he has already put it back once. His head is turned about twenty
+> degrees to the side, one eye flicking toward his shop doorway behind him
+> rather than at the board. Behind his shoulder, out of focus and suggested
+> with flat blocks of jade green #2f9e6b and brass #c08a3e, the edge of a shop
+> entrance and a hanging awning — shapes only, no signage text. Background:
+> flat shaded shopfront tone. Border: brushed aluminium shop trim. Mood:
+> competent, divided, thinking exactly one move further than he has time for.
+
+## 4. The Retiree “Cold Tea” — `Minimax d3` · ~1460
+
+> A retired man of about seventy-five with absolutely nowhere else to be. Thin
+> white sleeveless undershirt, a towel folded over one shoulder, sparse white
+> hair, deep squint lines, a hand fan resting unused in his lap. He has not
+> moved in a long time: both hands are flat on his knees, shoulders completely
+> still, mouth closed, eyes narrowed to two horizontal lines and fixed on the
+> board with total patience. The storytelling detail, and it must be clearly
+> readable: a large glass tea thermos stands beside the board with tea leaves
+> settled at the bottom and NO steam rising from it at all — it has gone
+> completely cold while he thought. A single moth or small fly sits on the rim
+> of the thermos, undisturbed. One xiangqi piece is held loosely between his
+> fingers but not placed. Background: flat dappled park-shade green-grey.
+> Border: worn park-bench wood, grain visible, paint flaking at the corners.
+> Mood: immovable, unhurried, quietly exhausting to play against — he will
+> still be thinking when you have given up.
+
+## 5. The Copyist “The Notebook” — `IL (human)` · ~1600
+
+> A thin, studious young man of about twenty-four who comes to the park to
+> record other people's games rather than to play his own. Plain buttoned shirt
+> with the sleeves rolled, cheap glasses, hair that has not been thought about.
+> He holds a battered spiral notebook open against his forearm, its cover
+> softened and furred at the corners from years of use, its visible page filled
+> with neat hand-drawn grids and tally dots — abstract marks only, no readable
+> characters and no digits. Three or four more identical worn notebooks are
+> stacked beside him, held together with a rubber band. A cheap ballpoint pen
+> is clipped to the notebook and a second one is tucked behind his ear. The key
+> detail: he is not looking at his own board — his eyes are turned sharply to
+> the side, watching a game happening off-frame, and his pen hand is already
+> writing while he watches. Ink smudge on the side of his writing hand.
+> Background: flat ink black #1b1b2b so the cream notebook pages glow. Border:
+> grey cardboard, like a notebook cover, with one strip of cloth tape along the
+> spine edge. Mood: attentive, second-hand, excellent at playing the move
+> someone else would have played.
+
+## 6. The Seer “Crouching Dragon” — `MCTS v2` · ~1690
+
+> A street fortune teller of about fifty-five who has set up a folding table
+> beside the xiangqi boards and plays between customers. A long dark robe-like
+> coat worn over ordinary modern clothes, a thin moustache, a folding paper fan
+> held half open beside his cheek — the fan is the hero prop, large, clean, with
+> individually visible pixel ribs, jade green #2f9e6b with a gold #e8c25a edge.
+> His eyes are CLOSED and his brows are relaxed: he is not reading the board,
+> he is reading what comes next. This is the one portrait with scenery: behind
+> and above him, against a flat dark obsidian #12121c background, roughly a
+> dozen small glowing gold #e8c25a rectangles float upward and outward — paper
+> fortune slips caught in the air, arranged so they branch from one slip at his
+> shoulder into many near the top edge, like a tree of possibilities spreading.
+> One slip, the highest and most central, is distinctly larger and brighter
+> white than all the others. Faint gold rim light on his cheekbone and fan.
+> On the table edge at the bottom of the frame, a small stack of bamboo fortune
+> sticks in a cup. Border: red folding-table cloth with a gold trim and small
+> gold corner motifs. Mood: calm, amused, already knows what you will play.
+
+## 7. The Understudy “The Shadow” — `Distill (Pikafish)` · ~1500–1570
+
+> A young man of about nineteen who has sat behind the same undefeated old
+> master every single day for two years and learned the game entirely from
+> watching him. Plain dark t-shirt, close-cropped hair, a canvas bag strap
+> across his chest. He sits on a low stool and is leaning forward intently, and
+> the storytelling comes from what is around him: an enormous grey-black stone
+> shoulder and upper arm — clearly the same weathered stone figure as The
+> Statue — occupies the left third of the frame, towering over him, cropped so
+> its head is above the top edge and never visible. The old master's huge stone
+> hand reaches down and rests on the young man's wrist, correcting the angle of
+> the move he is making. The young man's own posture copies the stone figure's
+> exactly: same shoulder line, same tilt of the head, which should be readable
+> at a glance. Copper #b06a3b and dull gold #e8c25a dominate his half of the
+> palette, borrowed from the stone. His expression is tense, determined, trying
+> very hard. Background: flat dark copper-brown. Border: brass with the gold
+> plating visibly worn through to bare metal along the bottom edge. Mood:
+> obedient, improving quickly, not yet his own player — taught by something
+> that is not a person.
+
+## 8. The Old Man “The Statue” — `Pikafish MAX` · 2000+
+
+> No visible face anywhere in this image — that rule overrides everything else
+> in this prompt. An enormous old man seated at a park board, shown from behind
+> and slightly to one side, filling the frame: broad motionless shoulders, a
+> plain dark jacket whose folds are rendered as hard carved planes so that the
+> man and the stone bench he sits on read as one single weathered grey-black
+> mass, with pale mineral staining and shallow moss-green in the creases. He
+> has been there so long he has become furniture. Where his head turns just far
+> enough to suggest a profile there is no face at all — only smooth unworked
+> stone, with two small cinnabar red #e23b2e glowing points where the eyes
+> would be, seen almost edge-on. One enormous hand, reaching in from the lower
+> left, holds a single round xiangqi piece between two fingers: small,
+> polished, perfectly intact, the one clean smooth object in the picture.
+> Dead leaves have gathered on his shoulder and nobody has brushed them off.
+> Thin shafts of dim gold #e8c25a late-afternoon light rake across him from the
+> upper right. Background: obsidian #12121c, nearly black. Border: the heaviest
+> of the set — thick weathered grey stone with a continuous gold #e8c25a inlaid
+> scroll motif running all the way around, rendered as chunky repeating pixel
+> curls. The corner seal is not a stamped red rectangle here but a deep carved
+> recess cut into the stone frame itself, cinnabar red pigment sunk into the
+> cuts. Mood: silent, immovable, not really a participant — the ceiling of the
+> project, and not one of its four paradigms.
+
+---
+
+## If a ninth is ever added
+
+The `The Gambler` sigil already exists in `index.html` and is unused. The park
+has an obvious candidate: **The Hustler** — a cheerful man of about fifty with
+one gold tooth, cap pushed back, fanning three xiangqi pieces like playing
+cards, a leaning stack of coins at his elbow and a cricket gourd hanging at his
+hip, one eye squinting at your wallet rather than at your position.

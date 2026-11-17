@@ -135,7 +135,62 @@ browser at 1920×1080; 43 tests still pass):
   draws every agent as a card (sigil, persona, agent name · Elo) with its
   one-line `why` under the grid on hover. The `<select id="oppSel">` is still
   the source of truth every handler reads; it is just visually hidden. Three
-  agents share the persona "The Calculator", so the card names the agent too.
+  agents share one paradigm, so the card names the agent too.
+- **Every agent is a person, not just a paradigm** (`name` in `_CHARACTERS`):
+  The Nephew, The Courier, The Shopkeeper, The Retiree, The Copyist, The Seer,
+  The Shadow, The Statue. The name leads on the roster card, the versus card,
+  the compare rows and the status line ("The Retiree is thinking…"); `persona`
+  sits under it, and the AGENT name is still
+  printed on every card because that is what the thesis measured. The three
+  Minimax depths finally read as three different opponents: search depth as
+  how much time a life allows for thinking — a courier has seconds, a
+  shopkeeper a minute, a retiree the whole afternoon. No numbers in the names,
+  deliberately. An earlier draft used Chinese names (小雀, 卧龙); dropped,
+  because a name a player cannot pronounce is not a name they will ever use.
+  The culture lives in the portraits instead: `webapp/assets/portraits/` holds
+  one 128×128 PNG per character (present-day park and pavement xiangqi, not the
+  imperial court). **Three of eight are drawn** — nephew, courier, shopkeeper.
+  The card builds the path from the name (`The Shopkeeper` →
+  `shopkeeper.png`) and the `<img>` falls back to the 8×8 sigil on error, so
+  dropping a PNG into that folder is the whole job of adding one; there is no
+  list to keep in sync. `PROMPTS.md` in that folder holds the concept, the
+  prompt for each of the eight, what drifted in the first three, and the
+  Pillow one-liner that turns a 1250px generation into the 10 KB file.
+- **The roster is a wall of faces** (4 across, 2 rows). The portraits were
+  drawn with real detail — a delivery jacket, a cold thermos — and at 42px in
+  a two-column list none of it could be seen, while persona + agent + Elo
+  crammed beside each face turned every card into a paragraph. Now the tile is
+  the portrait (63px) with the name under it, and persona / agent / Elo live
+  in the one line below the grid, for whichever one you point at. The grid got
+  SHORTER doing this (322 → 188px), which went back to the advantage curve.
+  No hover pop-up: picking an opponent is one click, and the matchup card is
+  where the art is actually looked at.
+- **The matchup card keeps its two equal tiles; the picture is what grew.**
+  Both sides of a board are the same kind of thing, so both get the same tile:
+  picture (46 → 95px), side, name, the nickname the park would use on a gold
+  plate (`nick`: Flip-Flops, Quick Hand, Second Thoughts, Cold Tea, The
+  Notebook, Crouching Dragon, The Shadow, The Statue), persona · agent, Elo.
+  `blurb` is the character's STORY — two sentences of who that person is, and
+  the same brief the portrait was drawn from. It goes UNDER both tiles, not
+  inside one (a 128px tile has room for about three words), and it is also the
+  first thing in the line under the roster, above the paradigm and the
+  technical note. Four fields, four jobs: `name` who they are, `nick` what the
+  park calls them, `blurb` their story, `persona` which paradigm they belong
+  to — only the last one is thesis vocabulary, and it now sits last.
+- **`persona` is the paradigm now, not an archetype.** It used to read "The
+  Rookie" / "The Calculator" / "The Grandmaster", which collided with the
+  character name: two "The X" labels on one card, one a person and one an
+  abstraction, and no way to tell which was the name. It now reads **Random
+  play · Classical search · Imitation learning · Self-play + search · Engine
+  distillation · Outside engine**, set in the pixel font as a category — which
+  is also what the thesis actually compares, so the matchup card says the
+  paradigm out loud during a defence. `SIGILS` is keyed on persona, so its
+  keys moved with it. In Watch mode the
+  sentence follows whichever tile you point at (Red by default); in Play mode
+  it is always your opponent's. The card still folds to a 34px line once the
+  game starts (`#app.inplay`). Two agents were renamed so name and nick would
+  not collide: Distill is **The Understudy** “The Shadow”, Pikafish MAX is
+  **The Old Man** “The Statue” (files `understudy.png`, `oldman.png`).
 - **The setup is frozen while a game runs** (`lockSetup()`). Changing side
   mid-game used to flip the board and re-letter the cards while the session
   carried on from the old position — the board said one thing and the server
@@ -189,3 +244,23 @@ browser at 1920×1080; 43 tests still pass):
 - **The advantage curve is capped at 330px** and the rail's spare height sits
   between the controls and it. If that gap starts to look like dead space,
   the compare overlay's trigger or a per-agent stat block could fill it.
+
+## Layout: the board no longer floats in a moat
+
+The board is sized from the HEIGHT it can have, so on a wide screen the middle
+grid track was ~360px wider than the board sitting in it — empty paper on both
+sides. `sizeBoard()` now writes `--boardtrack` (board width + the 56px of
+coordinate gutters) onto `.top`, and the two side columns are
+`minmax(320px,470px)` / `minmax(362px,512px)`, so the slack buys bigger
+portraits and a wider move list instead. Measured at 1900x1000: board 743 in a
+799 column, roster faces 100px, matchup portraits 136px, no overflow anywhere.
+
+Also fixed: `.row{display:flex}` outranked the UA's `[hidden]` rule, so Take
+back / Resign were on screen before the game started; and a character's name
+could break mid-word ("The Shopkeepe / r") because `.fighter .persona` carried
+`overflow-wrap:anywhere`.
+
+All eight portraits are drawn now (nephew, courier, shopkeeper, retiree,
+copyist, seer, understudy, oldman) — 128x128, BOX downscale + 96 colours,
+~9-12 KB each. No card falls back to a sigil any more; the fallback stays in
+`faceHtml` for a file that goes missing.

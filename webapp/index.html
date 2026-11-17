@@ -137,7 +137,15 @@
      cost the board ~150px of the height it wants on a 1080p laptop while the
      page had 400px of empty gutter on either side. Moving it sideways spends
      width, which there is plenty of, instead of height, which there is not. */
-  .top{display:grid;grid-template-columns:320px minmax(0,1fr) 362px;gap:18px;
+  /* The board is sized by the HEIGHT it can have, so on a wide screen the
+     middle track was ~360px wider than the board that sat in it: a moat of
+     empty paper on either side. The track is now set to the board's own
+     width (sizeBoard writes --boardtrack) and the slack goes to the two
+     side columns, up to a cap, so it buys bigger portraits and a wider move
+     list instead of sitting there as whitespace. */
+  .top{display:grid;
+    grid-template-columns:minmax(320px,470px) var(--boardtrack,minmax(0,1fr)) minmax(362px,512px);
+    justify-content:center;gap:18px;
     grid-template-areas:"left board rail";
     align-items:stretch;
     height:calc(100vh - 92px);min-height:540px}
@@ -444,6 +452,8 @@
   /* ───────── the versus card: who is actually playing ─────────
      Replaces the old "two Model dropdowns" form. Each side is a fighter
      tile: pixel sigil, side, agent name, persona and the measured Elo.  */
+  /* Two equal tiles, side by side: both sides of a board are the same kind of
+     thing, so they get the same kind of tile. The picture is what grew. */
   .versus{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch}
   .fighter{background:var(--panel2);border:3px solid var(--line);padding:10px 8px;
     text-align:center;min-width:0}
@@ -451,13 +461,25 @@
   .fighter.black{border-color:var(--blue)}
   /* 48px, not 46: the sigil is an 8x8 grid, so only a multiple of 8 puts a
      whole number of screen pixels in each block and keeps the edges hard */
-  .fighter .sigil{width:48px;height:48px;margin:0 auto 7px;display:block;image-rendering:pixelated}
+  /* Both tiles carry the same 112px box — a multiple of 8, so the 8x8 sigil
+     still lands a whole number of screen pixels per block, and the drawn
+     portrait finally gets a size where the jacket, the thermos and the phone
+     can actually be seen. This card is on screen the entire game. */
+  .fighter .sigil{width:100%;max-width:136px;height:auto;aspect-ratio:1/1;
+    margin:0 auto 7px;display:block;image-rendering:pixelated}
   .fighter .who{font-family:var(--pix);font-size:8px;letter-spacing:1px;margin-bottom:5px}
   .fighter.red .who{color:var(--red)} .fighter.black .who{color:var(--blue)}
+  /* a person's name never breaks mid-word ("The Shopkeepe / r"): it wraps
+     between words or it shrinks, but it stays readable */
   .fighter .persona{font-size:17px;font-weight:700;line-height:1.15;
-    overflow-wrap:anywhere}
+    overflow-wrap:normal;word-break:normal;hyphens:none}
   .fighter .model{font-size:15px;color:var(--muted);line-height:1.2;margin-top:2px;
     overflow-wrap:anywhere}
+  /* The paradigm, in the pixel font: a category, not a second name. Two "The
+     X" labels on one tile read as rivals — this one cannot be mistaken for
+     who the character is, and it is what the thesis is actually comparing. */
+  .fighter .para{font-family:var(--pix);font-size:8px;line-height:1.5;
+    letter-spacing:.5px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
   .fighter .elo{display:inline-block;margin-top:7px;padding:2px 7px;background:var(--ink);
     color:var(--bg);font-family:var(--pix);font-size:8px;letter-spacing:.5px}
   .vsmark{align-self:center;font-family:var(--pix);font-size:16px;color:var(--muted)}
@@ -465,7 +487,9 @@
   /* Once the game is running the matchup is a reminder, not a control, so it
      folds to one line per side and hands the height to the move list. It can
      still be read from the back of a room — it just stops being a poster. */
-  #app.inplay .matchup .sigil{width:26px;height:26px;margin:0 6px 0 0}
+  #app.inplay .matchup .sigil,#app.inplay .matchup .face{width:34px;height:34px;
+    max-width:34px;margin:0 7px 0 0;flex:none}
+  #app.inplay .matchup .fighter .nick,#app.inplay .matchup .vsblurb{display:none}
   #app.inplay .matchup .fighter{display:flex;align-items:center;gap:2px;
     padding:6px 8px;text-align:left}
   #app.inplay .matchup .fighter .tx{min-width:0}
@@ -476,6 +500,9 @@
   #app.inplay .matchup .pickhint{display:none}
   #app.inplay .matchup .versus{grid-template-columns:1fr;gap:5px}
   #app.inplay .matchup .vsmark{font-size:8px;text-align:center}
+  /* `.row{display:flex}` outranks the UA's [hidden] rule, so the take-back
+     and resign buttons were on screen before the game had started */
+  #humanLiveRow[hidden]{display:none}
   .fighter.pick{cursor:pointer}
   .fighter.pick:hover{background:#e0dff7}
   .pickhint{margin:10px 0 0;font-size:15px;color:var(--muted);text-align:center}
@@ -519,22 +546,56 @@
      by looking rather than by remembering that a menu exists. */
   .sronly{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);
     white-space:nowrap;border:0;padding:0;margin:-1px}
-  .oppgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:4px 0 8px}
-  .oppcard{display:flex;gap:7px;align-items:center;text-align:left;padding:7px 8px;
+  /* Eight faces, four across. The portraits are the point — at 42px in a
+     two-column list nobody could see that the Courier is wearing a delivery
+     jacket, and the persona/agent/Elo crammed next to them made every card a
+     paragraph. The detail now lives in one line under the grid, for whichever
+     one you are pointing at, which is the only one you are reading anyway. */
+  .oppgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}
+  .oppcard{display:flex;flex-direction:column;gap:4px;align-items:stretch;
+    text-align:center;padding:4px;
     background:var(--panel2);border:var(--bd-sm) solid var(--line);cursor:pointer;
     font:inherit;color:var(--ink);min-width:0}
   .oppcard:hover{background:#e0dff7}
-  .oppcard svg{width:22px;height:22px;flex:none}
+  /* The sigil box matches the portrait box, so a half-drawn roster still
+     lines up: same square, same border, same place on the card. */
+  .oppcard svg{width:100%;height:auto;aspect-ratio:1/1;padding:18%;
+    box-sizing:border-box;display:block;
+    border:var(--bd-sm) solid var(--line);background:var(--panel)}
+  /* A drawn portrait replaces the 8×8 sigil where one exists; the sigil stays
+     the fallback, so the roster works with any number of them drawn. */
+  .oppcard .face{width:100%;height:auto;aspect-ratio:1/1;image-rendering:pixelated;
+    border:var(--bd-sm) solid var(--line);background:var(--panel);display:block}
+  .fighter .face{width:100%;max-width:136px;height:auto;aspect-ratio:1/1;
+    margin:0 auto 7px;display:block;image-rendering:pixelated;
+    border:var(--bd-sm) solid var(--line)}
+  /* the nickname plate: every street player has one, and it is the thing the
+     portrait is actually a portrait of */
+  .fighter .nick{display:inline-block;font-size:12px;font-weight:700;
+    color:var(--gold);background:var(--ink);padding:2px 6px;margin-top:5px;
+    line-height:1.25;overflow-wrap:anywhere}
+  /* who that person is, in one sentence — under both tiles, where a sentence
+     fits; a 128px tile has room for about three words */
+  .vsblurb{font-size:13px;color:var(--muted);line-height:1.35;margin:9px 0 0;
+    text-align:center}
+  .vsblurb:empty{display:none}
   .oppcard .tx{min-width:0}
-  .oppcard .nm{display:block;font-weight:700;font-size:14px;line-height:1.15;
-    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .oppcard .el{display:block;font-family:var(--pix);font-size:8px;color:var(--muted);
-    margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* Who they are leads (The Retiree), how they play sits under it (The
+     Calculator), and the agent name never goes away — that is what the thesis
+     measured. */
+  .oppcard .nm{display:block;font-weight:700;font-size:10px;line-height:1.1;
+    letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* persona, agent and Elo are read one at a time, under the grid */
+  .oppcard .pr,.oppcard .el{display:none}
+  .oppwhy b{color:var(--ink)}
+  .oppwhy i{font-style:normal;color:var(--gold);font-weight:700}
+  .oppwhy .story{display:block;color:var(--ink);font-size:13px;margin:2px 0 5px}
+  .oppwhy .ag{font-family:var(--pix);font-size:8px;color:var(--muted);
+    display:block;margin-bottom:3px;letter-spacing:.5px}
   .oppcard.on{outline:3px solid var(--gold);outline-offset:-3px;background:var(--panel)}
-  .oppcard.on .el{color:var(--gold)}
   .oppcard[disabled]{opacity:.45;cursor:not-allowed}
-  .oppwhy{font-size:14px;color:var(--muted);line-height:1.35;margin:0 0 10px;
-    min-height:2.7em}
+  .oppwhy{font-size:12px;color:var(--muted);line-height:1.35;margin:0 0 8px;
+    min-height:5em}
   /* while a game is on, the setup is history: it says so instead of pretending
      it can still be changed */
   .setuplock{font-size:14px;color:var(--muted);margin:0 0 8px;line-height:1.35}
@@ -747,6 +808,7 @@
           <div class="vsmark">VS</div>
           <div class="fighter black" id="fighterBlack" tabindex="0" role="button"></div>
         </div>
+        <p class="vsblurb" id="vsBlurb"></p>
         <p class="pickhint" id="pickHint">Click a fighter to swap it.</p>
       </div>
 
@@ -1392,7 +1454,7 @@ function showGameOver(f){
   const ch=name?(agentChars[name]||{}):{};
   $('goWho').innerHTML = name
     ? (sigilSvg(ch.persona, winner==='red'?'#e23b2e':'#3b5bdb')||'')
-      + `<span>${ch.persona?ch.persona+' · ':''}${name}</span>`
+      + `<span>${ch.name?ch.name+' · ':''}${ch.persona?ch.persona+' · ':''}${name}</span>`
     : '';
   const sw=biggestSwing();
   $('goStats').innerHTML=`${game.plies} moves`
@@ -1513,7 +1575,7 @@ function renderCompare(d){
     row.className='cmprow'+(isBest?' best':'');
     row.innerHTML=(sigilSvg(c.persona,'#1b1b2b')||'')
       +'<span class="tx">'
-      +`<span class="who">${c.persona||a.agent}`
+      +`<span class="who">${c.name||c.persona||a.agent}`
       +(isBest?'<span class="tag">BEST</span>':'')+'</span>'
       +`<span class="ag">${a.agent}</span>`
       +`<span class="note">${note}</span></span>`
@@ -1657,14 +1719,30 @@ async function loadAgents(){
    Each persona gets its own 8x8 pixel mark, drawn inline as solid blocks so
    the roster has a visual identity without shipping any image assets. */
 const SIGILS={
-  'The Rookie':      {blocks:'3,1 4,1 2,2 5,2 3,3 4,3 3,4 4,4 3,5 4,5 2,6 5,6 1,7 2,7 5,7 6,7'},
-  'The Calculator':  {blocks:'1,1 2,1 3,1 4,1 5,1 6,1 1,2 6,2 1,3 2,3 3,3 4,3 5,3 6,3 1,4 2,4 5,4 6,4 1,5 3,5 4,5 6,5 1,6 2,6 5,6 6,6 1,7 2,7 3,7 4,7 5,7 6,7'},
-  'The Student':     {blocks:'1,1 2,1 5,1 6,1 1,2 3,2 4,2 6,2 1,3 3,3 4,3 6,3 1,4 3,4 4,4 6,4 1,5 3,5 4,5 6,5 1,6 3,6 4,6 6,6 1,7 2,7 3,7 4,7 5,7 6,7'},
+  'Random play':         {blocks:'3,1 4,1 2,2 5,2 3,3 4,3 3,4 4,4 3,5 4,5 2,6 5,6 1,7 2,7 5,7 6,7'},
+  'Classical search':    {blocks:'1,1 2,1 3,1 4,1 5,1 6,1 1,2 6,2 1,3 2,3 3,3 4,3 5,3 6,3 1,4 2,4 5,4 6,4 1,5 3,5 4,5 6,5 1,6 2,6 5,6 6,6 1,7 2,7 3,7 4,7 5,7 6,7'},
+  'Imitation learning':  {blocks:'1,1 2,1 5,1 6,1 1,2 3,2 4,2 6,2 1,3 3,3 4,3 6,3 1,4 3,4 4,4 6,4 1,5 3,5 4,5 6,5 1,6 3,6 4,6 6,6 1,7 2,7 3,7 4,7 5,7 6,7'},
   'The Gambler':     {blocks:'3,0 4,0 2,1 5,1 1,2 6,2 0,3 7,3 0,4 7,4 1,5 6,5 2,6 5,6 3,7 4,7 3,3 4,4'},
-  'The Strategist':  {blocks:'3,0 4,0 3,1 4,1 0,3 1,3 6,3 7,3 0,4 1,4 6,4 7,4 3,7 4,7 3,6 4,6 2,2 5,2 2,5 5,5 3,3 4,3 3,4 4,4'},
-  'The Apprentice':  {blocks:'3,0 4,0 2,1 3,1 4,1 5,1 0,2 1,2 6,2 7,2 0,3 7,3 0,4 7,4 0,5 1,5 6,5 7,5 2,6 3,6 4,6 5,6 3,7 4,7 3,3 4,3 3,4 4,4'},
-  'The Grandmaster': {blocks:'0,2 1,3 2,4 3,2 4,2 5,4 6,3 7,2 0,5 1,5 2,5 3,5 4,5 5,5 6,5 7,5 0,6 1,6 2,6 3,6 4,6 5,6 6,6 7,6'},
+  'Self-play + search':  {blocks:'3,0 4,0 3,1 4,1 0,3 1,3 6,3 7,3 0,4 1,4 6,4 7,4 3,7 4,7 3,6 4,6 2,2 5,2 2,5 5,5 3,3 4,3 3,4 4,4'},
+  'Engine distillation': {blocks:'3,0 4,0 2,1 3,1 4,1 5,1 0,2 1,2 6,2 7,2 0,3 7,3 0,4 7,4 0,5 1,5 6,5 7,5 2,6 3,6 4,6 5,6 3,7 4,7 3,3 4,3 3,4 4,4'},
+  'Outside engine':      {blocks:'0,2 1,3 2,4 3,2 4,2 5,4 6,3 7,2 0,5 1,5 2,5 3,5 4,5 5,5 6,5 7,5 0,6 1,6 2,6 3,6 4,6 5,6 6,6 7,6'},
 };
+/* Portrait file for a character, or '' when it has not been drawn yet:
+   "The Shopkeeper" → assets/portraits/shopkeeper.png. The <img> falls back to
+   the sigil on error, so dropping a new PNG into that folder is the whole
+   job of adding one — no list to keep in sync. */
+function faceHtml(c,color){
+  const sig=sigilSvg(c.persona,color)||'';
+  const slug=(c.name||'').replace(/^The /,'').toLowerCase().replace(/[^a-z]/g,'');
+  if(!slug) return sig;
+  const alt=(c.name||'').replace(/"/g,'');
+  // NOT loading="lazy": the roster is built while #app is still hidden behind
+  // the opening screen, so a lazy image never loads, never errors, and every
+  // card sits there as an empty box — including the ones whose only job is to
+  // fall back to the sigil. Eight 10 KB files; load them.
+  return `<img class="face" src="assets/portraits/${slug}.png" alt="${alt}"`
+    + ` onerror="this.outerHTML=${JSON.stringify(sig).replace(/"/g,'&quot;')}">`;
+}
 function sigilSvg(persona,color){
   const spec=SIGILS[persona];
   if(!spec) return '';
@@ -1675,19 +1753,25 @@ function sigilSvg(persona,color){
 }
 
 /* The versus card: who is on the board right now, on both sides. */
+/* The matchup card: two tiles of the same shape, one per side. Each carries
+   the picture, who that is, the nickname the park would use, the agent behind
+   it and its Elo. The one sentence about the person goes under both tiles
+   instead of inside one — a 128px tile has room for about three words. */
 function fighterHtml(agentName,isRedSide,isYou){
   const c=agentChars[agentName]||{};
   const colour=isRedSide?'#e23b2e':'#3b5bdb';
-  const persona=isYou?'You':(c.persona||agentName);
-  const sub=isYou?'human player':(c.persona?agentName:'');
-  return (isYou? `<svg class="sigil" viewBox="0 0 8 8" fill="${colour}" shape-rendering="crispEdges">
+  const pic=isYou
+    ? `<svg class="sigil" viewBox="0 0 8 8" fill="${colour}" shape-rendering="crispEdges">
       <rect x="3" y="1" width="2" height="2"/><rect x="2" y="3" width="4" height="1"/>
       <rect x="1" y="4" width="6" height="1"/><rect x="2" y="5" width="4" height="3"/></svg>`
-     : sigilSvg(c.persona,colour))
+    : faceHtml(c,colour);
+  return pic
     + '<div class="tx">'
     + `<div class="who">${isRedSide?'RED':'BLACK'}</div>`
-    + `<div class="persona">${persona}</div>`
-    + (sub?`<div class="model">${sub}</div>`:'')
+    + `<div class="persona">${isYou?'You':(c.name||c.persona||agentName)}</div>`
+    + (!isYou&&c.nick?`<div class="nick">&ldquo;${c.nick}&rdquo;</div>`:'')
+    + (!isYou&&c.persona?`<div class="para">${c.persona}</div>`:'')
+    + `<div class="model">${isYou?'human player':agentName}</div>`
     + (!isYou && c.elo?`<div class="elo">ELO ${c.elo}</div>`:'')
     + '</div>';
 }
@@ -1704,9 +1788,12 @@ function renderOppGrid(){
     b.setAttribute('role','radio');
     b.setAttribute('aria-checked',name===sel.value?'true':'false');
     b.title=c.why||name;
-    b.innerHTML=(sigilSvg(c.persona,'#1b1b2b')||'')
+    b.innerHTML=faceHtml(c,'#1b1b2b')
       +'<span class="tx">'
-      +`<span class="nm">${c.persona||name}</span>`
+      // the article buys nothing in a two-column grid and costs "The
+      // Shopkeeper" its last letters; it stays everywhere else
+      +`<span class="nm">${(c.name||c.persona||name).replace(/^The /,'')}</span>`
+      +(c.name&&c.persona?`<span class="pr">${c.persona}</span>`:'')
       // three agents share "The Calculator", so the card has to name the agent
       // too or the choice between them is a guess
       +`<span class="el">${name}${c.elo?(' · '+c.elo):''}</span>`
@@ -1722,9 +1809,36 @@ function renderOppGrid(){
   showOppWhy(sel.value);
 }
 /* one line on what this opponent actually is — the thesis in a sentence */
+/* Under the roster: the person first, then the paradigm. Who they are is what
+   makes someone want to play them; what they are is what the thesis measured,
+   and it is still printed, one line down. */
 function showOppWhy(name){
   const c=agentChars[name]||{};
-  $('oppWhy').textContent=c.why?(name+' — '+c.why):(name||'');
+  const head=c.name
+    ? `<b>${c.name}</b>${c.nick?` <i>&ldquo;${c.nick}&rdquo;</i>`:''}`
+    : name;
+  const story=c.blurb?`<span class="story">${c.blurb}</span>`:'';
+  const tag=`<span class="ag">${name}${c.persona?' · '+c.persona:''}`
+    + `${c.elo?' · ELO '+c.elo:''}</span>`;
+  $('oppWhy').innerHTML=head+story+tag+(c.why||'');
+}
+let vsBlurbFor=null, curFighters={};
+/* Who that person is, said once, under both tiles: your opponent in Play mode,
+   and in Watch mode whichever side you are pointing at — Red until you do. */
+function updateVsBlurb(){
+  const pick=vsBlurbFor
+    || (humanMode ? (curFighters.redIsYou?curFighters.black:curFighters.red)
+                  : curFighters.red);
+  $('vsBlurb').textContent=(agentChars[pick]||{}).blurb||'';
+}
+for(const id of ['fighterRed','fighterBlack']){
+  const el=document.getElementById(id);
+  el.addEventListener('mouseenter',()=>{
+    const side=id==='fighterRed'?'red':'black';
+    if(curFighters[side+'IsYou']) return;      // your own tile has no sentence
+    vsBlurbFor=curFighters[side]; updateVsBlurb();
+  });
+  el.addEventListener('mouseleave',()=>{ vsBlurbFor=null; updateVsBlurb(); });
 }
 function renderVersus(){
   let redName,blackName,redIsYou=false,blackIsYou=false;
@@ -1737,6 +1851,9 @@ function renderVersus(){
   // only an AI tile can be swapped; the "You" tile is not a picker
   $('fighterRed').classList.toggle('pick',!redIsYou);
   $('fighterBlack').classList.toggle('pick',!blackIsYou);
+  curFighters={red:redName,black:blackName,redIsYou,blackIsYou};
+  vsBlurbFor=null;
+  updateVsBlurb();
   $('pickHint').textContent=humanMode
     ? 'Click your opponent to swap it.' : 'Click a fighter to swap it.';
 }
@@ -2095,7 +2212,8 @@ function provisionalFrame(from,to){
 function aiName(){
   // before the game exists, the opponent is whatever the picker says
   const n=game ? (humanSide==='red'?game.black:game.red) : $('oppSel').value;
-  return (agentChars[n]&&agentChars[n].persona)||n||'The AI'; }
+  const c=agentChars[n]||{};
+  return c.name||c.persona||n||'The AI'; }
 function thinking(on){
   const card=$(humanSide==='red'?'fighterBlack':'fighterRed');
   card.classList.toggle('thinking',!!on);
@@ -2276,7 +2394,8 @@ const boardCol=document.querySelector('.boardcol');
 // FROM its content would just chase itself
 const stackedLayout=matchMedia('(max-width:1359px),(max-height:620px)');
 function sizeBoard(){
-  if(stackedLayout.matches){ boardCol.style.removeProperty('--boardw'); return; }
+  if(stackedLayout.matches){ boardCol.style.removeProperty('--boardw');
+    boardCol.parentElement.style.removeProperty('--boardtrack'); return; }
   const col=boardCol.getBoundingClientRect();
   if(!col.height) return;
   const style=getComputedStyle(boardCol);
@@ -2289,10 +2408,20 @@ function sizeBoard(){
   // the board track is now `minmax(0,1fr)`, so its width is set by the grid and
   // can be read back safely — it does not come FROM the board any more
   // -22 height / -56 width: the coordinate gutters live outside the board
-  const want=Math.floor(Math.min((available-22)*0.9,col.width-56,900));
+  // The width ceiling comes from the ROW, not from the board's own track:
+  // the track is what we are about to set, so measuring it would pin the
+  // board to whatever it happened to be and it could never grow back.
+  const top=boardCol.parentElement.getBoundingClientRect();
+  const room=top.width-320-362-36-56;   // both side columns at their minimum
+  const want=Math.floor(Math.min((available-22)*0.9,room,900));
   const now=parseFloat(style.getPropertyValue('--boardw'))||0;
   // only move for a real change, so a re-measure can never oscillate
-  if(Math.abs(want-now)>2) boardCol.style.setProperty('--boardw',Math.max(240,want)+'px');
+  if(Math.abs(want-now)>2){
+    boardCol.style.setProperty('--boardw',Math.max(240,want)+'px');
+    // hand the leftover width to the side columns instead of leaving it as
+    // empty paper around the board
+    boardCol.parentElement.style.setProperty('--boardtrack',(Math.max(240,want)+56)+'px');
+  }
 }
 // Watch the column AND the things stacked in it: the column's own box is
 // fixed by the grid, so it never reports a change when the status line wraps
