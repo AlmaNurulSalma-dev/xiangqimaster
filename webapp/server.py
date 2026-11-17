@@ -10,7 +10,7 @@ GET  /                 → the single-page app (index.html)
 GET  /api/agents       → {"agents": [...display names...], "characters": {...}}
 GET  /api/play/stream  → Server-Sent Events: one frame per ply, as it is played
 POST /api/play         → the same game, but only once it is finished
-POST /api/move         → human-vs-AI, one move at a time (see _handle_move)
+POST /api/move         → human-vs-AI: start / move / undo / resign (_handle_move)
 POST /api/compare      → several agents' answers to ONE position, with the
                          engine's verdict on each and, where the agent has a
                          network, what that network wanted before search
@@ -354,6 +354,24 @@ def _frame_for(board, move_tuple, tracker: PieceTracker, ev) -> dict:
     return frame
 
 
+def _legal_for_human(session_id: str) -> list[list[int]]:
+    """Every legal move the human may now play, as ``[fr, fc, tr, tc]`` rows.
+
+    The browser draws a dot on each destination when a piece is picked up: a
+    first-time player cannot be expected to know how a Cannon or an Elephant
+    moves, and "click and find out" teaches it by trial and rejection. Sent
+    once per reply rather than asked for per click, so selecting a piece costs
+    no round trip. Empty when it is not the human's turn (or the game is over).
+    """
+    sess = _SESSIONS.get(session_id)
+    if sess is None:
+        return []
+    board = sess["board"]
+    if board.to_move != sess["human_color"]:
+        return []
+    return [list(m) for m in generate_legal_moves(board)]
+
+
 def _play_ai_ply(session_id: str) -> tuple[dict | None, bool]:
     """Let a session's AI agent play one move. Returns ``(frame, game_over)``;
     ``frame`` is ``None`` only if the game was already over."""
@@ -364,6 +382,7 @@ def _play_ai_ply(session_id: str) -> tuple[dict | None, bool]:
     mask = action_space.legal_mask(board)
     move = action_space.index_to_move(sess["agent"].select_move(board, mask))
     board.apply_move(*move)
+    sess["moves"].append(tuple(int(v) for v in move))
     ev = evaluate_snapshots([board])[0]
     frame = _frame_for(board, move, sess["tracker"], ev)
     return frame, frame["over"]
@@ -395,6 +414,7 @@ def start_human_game(human_side: str, ai_agent_name: str) -> dict:
             "human_color": human_color,
             "ai_color": ai_color,
             "tracker": tracker,
+            "moves": [],
         }
 
     game_over = False
@@ -403,11 +423,13 @@ def start_human_game(human_side: str, ai_agent_name: str) -> dict:
         if ai_frame is not None:
             frames.append(ai_frame)
 
+    legal = [] if game_over else _legal_for_human(session_id)
     return {
         "sessionId": session_id,
         "humanColor": human_side,
         "frames": frames,
         "gameOver": game_over,
+        "legal": legal,
     }
 
 
@@ -432,6 +454,7 @@ def human_move(session_id: str, fr: int, fc: int, tr: int, tc: int) -> dict:
         raise HumanMoveError("illegal move")
 
     board.apply_move(fr, fc, tr, tc)
+    sess["moves"].append((fr, fc, tr, tc))
     ev = evaluate_snapshots([board])[0]
     frame = _frame_for(board, (fr, fc, tr, tc), sess["tracker"], ev)
     game_over = frame["over"]
@@ -442,11 +465,79 @@ def human_move(session_id: str, fr: int, fc: int, tr: int, tc: int) -> dict:
         if ai_frame is not None:
             frames.append(ai_frame)
 
+    legal = [] if game_over else _legal_for_human(session_id)
     if game_over:
         with _SESSIONS_LOCK:
             _SESSIONS.pop(session_id, None)
 
-    return {"sessionId": session_id, "frames": frames, "gameOver": game_over}
+    return {"sessionId": session_id, "frames": frames, "gameOver": game_over,
+            "legal": legal}
+
+
+def undo_move(session_id: str) -> dict:
+    """Take back the human's last move (and the AI's reply with it).
+
+    There is no undo on ``Board``, so the position is rebuilt by replaying the
+    session's move list from the opening position. ``PieceTracker`` assigns ids
+    deterministically from the starting board, so a replayed game hands the
+    browser the same piece ids it already has and the diffing renderer keeps
+    working. Returns the whole frame list, which the front end swaps in.
+    """
+    with _SESSIONS_LOCK:
+        sess = _SESSIONS.get(session_id)
+    if sess is None:
+        raise HumanMoveError("unknown or expired session")
+
+    moves = sess["moves"]
+    if not moves:
+        raise HumanMoveError("nothing to take back yet")
+
+    # Truncate to the most recent position that is the human's to play again.
+    human_is_red = sess["human_color"] == RED
+    keep = len(moves) - 1
+    while keep > 0 and ((keep % 2 == 0) != human_is_red):
+        keep -= 1
+    if keep == len(moves) or ((keep % 2 == 0) != human_is_red):
+        raise HumanMoveError("nothing to take back yet")
+
+    kept = [tuple(m) for m in moves[:keep]]
+    board = Board()
+    tracker = PieceTracker(board)
+    frames = [_frame_for(board, None, tracker, evaluate_snapshots([board])[0])]
+    for move in kept:
+        board.apply_move(*move)
+        frames.append(
+            _frame_for(board, move, tracker, evaluate_snapshots([board])[0])
+        )
+
+    with _SESSIONS_LOCK:
+        sess["board"] = board
+        sess["tracker"] = tracker
+        sess["moves"] = list(kept)
+
+    return {
+        "sessionId": session_id,
+        "frames": frames,
+        "gameOver": False,
+        "legal": _legal_for_human(session_id),
+    }
+
+
+def resign_game(session_id: str) -> dict:
+    """Give up: drop the session so its board and agent are not kept alive.
+
+    The result screen is the browser's business — the server only needs to
+    forget the game, and to say plainly that it is gone.
+    """
+    with _SESSIONS_LOCK:
+        existed = _SESSIONS.pop(session_id, None) is not None
+    if not existed:
+        raise HumanMoveError("unknown or expired session")
+    return {"sessionId": session_id, "resigned": True, "gameOver": True}
+
+
+# What may be served out of webapp/assets/ (the sprites and nothing else).
+_ASSET_TYPES = {".svg": "image/svg+xml", ".png": "image/png"}
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -519,15 +610,18 @@ class Handler(BaseHTTPRequestHandler):
                 pass
 
     def do_GET(self) -> None:  # noqa: N802
-        if self.path.startswith("/api/play/stream"):
+        # Route on the path alone: "/?x=1" is still the app, and a stale
+        # bookmark with a query on it should not land on a bare 404.
+        route = urlsplit(self.path).path
+        if route == "/api/play/stream":
             self._handle_stream()
-        elif self.path in ("/", "/index.html"):
+        elif route in ("/", "/index.html"):
             try:
                 with open(os.path.join(_HERE, "index.html"), "rb") as fh:
                     self._send(200, fh.read(), "text/html; charset=utf-8")
             except OSError:
                 self._send(404, b"index.html not found", "text/plain")
-        elif self.path == "/api/agents":
+        elif route == "/api/agents":
             board = Board()
             start = _frame_for(board, None, PieceTracker(board), {
                 "red_cp": 0, "fill": 0.5,
@@ -535,9 +629,31 @@ class Handler(BaseHTTPRequestHandler):
             })
             characters = {name: _CHARACTERS[name] for name in AGENT_NAMES if name in _CHARACTERS}
             self._json({"agents": AGENT_NAMES, "characters": characters, "start": start})
-        elif self.path == "/favicon.ico":
+        elif route.startswith("/assets/"):
+            self._send_asset(route)
+        elif route == "/favicon.ico":
             self._send(204, b"", "image/x-icon")
         else:
+            self._send(404, b"not found", "text/plain")
+
+    def _send_asset(self, path: str) -> None:
+        """Serve a file from webapp/assets/ — the generated piece sprites.
+
+        Resolves the path first and then checks the result really is inside the
+        assets directory, so '..' segments cannot walk out of it, and only
+        serves the handful of extensions that belong there.
+        """
+        relative = path.lstrip("/").split("?", 1)[0]
+        full = os.path.realpath(os.path.join(_HERE, relative))
+        root = os.path.realpath(os.path.join(_HERE, "assets"))
+        ctype = _ASSET_TYPES.get(os.path.splitext(full)[1].lower())
+        if ctype is None or not full.startswith(root + os.sep):
+            self._send(404, b"not found", "text/plain")
+            return
+        try:
+            with open(full, "rb") as fh:
+                self._send(200, fh.read(), ctype)
+        except OSError:
             self._send(404, b"not found", "text/plain")
 
     def do_POST(self) -> None:  # noqa: N802
@@ -567,7 +683,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def _handle_move(self) -> None:
         """One human-vs-AI step: either start a session (``action: "start"``)
-        or play the human's move and get the AI's reply (``action: "move"``).
+        play a move, take one back, or resign (``move`` / ``undo`` / ``resign``).
         A ``HumanMoveError`` (illegal move, bad session, bad request) is
         reported as a 400 with a clear message rather than a 500 crash;
         anything else is still caught, matching ``_handle_play``'s contract.
@@ -585,8 +701,14 @@ class Handler(BaseHTTPRequestHandler):
                         req["sessionId"], int(req["fr"]), int(req["fc"]),
                         int(req["tr"]), int(req["tc"]),
                     )
+                elif action == "undo":
+                    result = undo_move(req["sessionId"])
+                elif action == "resign":
+                    result = resign_game(req["sessionId"])
                 else:
-                    raise HumanMoveError("action must be 'start' or 'move'")
+                    raise HumanMoveError(
+                        "action must be 'start', 'move', 'undo' or 'resign'"
+                    )
             self._json(result)
         except HumanMoveError as exc:
             self._json({"error": str(exc)}, code=400)
