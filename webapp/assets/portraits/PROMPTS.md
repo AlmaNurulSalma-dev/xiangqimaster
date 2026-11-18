@@ -304,3 +304,81 @@ has an obvious candidate: **The Hustler** — a cheerful man of about fifty with
 one gold tooth, cap pushed back, fanning three xiangqi pieces like playing
 cards, a leaning stack of coins at his elbow and a cricket gourd hanging at his
 hip, one eye squinting at your wallet rather than at your position.
+
+---
+
+## 9. You — the player's own tile · `you.png`
+
+The one tile that is not an opponent. It sits on the matchup card for the whole
+game opposite whichever of the eight you picked, so it has to belong to the
+same family — same crop, same palette, same seal — while being instantly *not*
+one of them. A lion dance head does that in one move: it is the most
+recognisably Chinese-festival image there is, it is bright cinnabar and gold
+where the eight are muted browns and greys, and it is the only face on the
+screen that is a costume rather than a person. The player is the one who came
+to the park to have fun; the eight are there every day.
+
+The head is pushed back so the person's own face shows under the lion's jaw.
+That matters: a lion head alone is a mask, and a mask cannot be *you*. With a
+face under it, the tile reads "a person playing", which is exactly the claim
+the card makes.
+
+Drawn at 136px on the matchup card — the largest portrait in the app — so the
+teeth, the pom-poms and the mirror on the forehead all survive.
+
+**Prompt** (style block first, then this):
+
+> The subject is a cheerful young person at a street xiangqi board wearing a
+> Chinese lion dance head (barongsai) pushed back off their forehead like a
+> hood, so the lion's open mouth frames their face from above and their own
+> face is clearly visible underneath — bright eyes, a wide grin, slightly
+> messy black hair falling over the brow. The lion head is the dominant shape:
+> a big rounded cinnabar-red muzzle with a wide grinning mouth, large white
+> blocky teeth, a gold-rimmed round mirror disc on the forehead, a short
+> stubby horn above it, enormous round eyes with gold lids and white
+> highlights sitting above the person's own eyes, and a mane of chunky
+> square-cut fur in gold, white and jade green framing the whole silhouette in
+> thick pixel tufts. Two small pom-poms hang at the sides. The person wears a
+> plain cinnabar-red sleeveless training top; a white towel is slung over one
+> shoulder. One hand is raised near the chin holding a single round wooden
+> xiangqi disc between thumb and forefinger, the disc plain wood with a solid
+> red blob on it — no readable character. Their expression is delighted and a
+> little mischievous, mid-laugh, as if they have just played a move they are
+> pleased with. Completely flat single-colour background in deep ink blue-grey
+> #2a2a3e, no scenery, no objects, no furniture, no confetti, no pattern. The
+> eyes of the PERSON sit on a horizontal line about 40% down from the top of
+> the frame; the whole lion-head-plus-person shape fills about two thirds of
+> the frame width; shoulders are cut off by the bottom edge. Thin plain
+> rectangular border in gold #e8c25a, one colour, no ornament, no second
+> frame. Red cinnabar is the loudest colour in the image and the mane carries
+> the gold — this portrait should be the brightest of the set when placed
+> beside eight muted ones. Hard square pixels throughout, no anti-aliasing, no
+> gradient, no glow. No lettering anywhere.
+
+Then:
+
+```python
+from PIL import Image
+im = Image.open("generated.webp").convert("RGB")
+im.resize((128, 128), Image.BOX).quantize(colors=96).save("you.png", optimize=True)
+```
+
+**Drawn** (`you.png`). It came back with glasses and a peace sign instead of
+the xiangqi disc, and that is better than what was asked for: the eight
+opponents are all *at* the board, and the player is the only one mugging at
+the camera. It is also by some distance the brightest card in the set, which
+was the point.
+
+`fighterHtml()` already points your tile at `assets/portraits/you.png` and
+falls back to the red silhouette while the file is missing, so dropping it in
+this folder is the whole job.
+
+**If it comes back wrong**, two failures are likely and both have the same
+cause — the model wants to draw a parade, not a portrait:
+
+1. *A full lion with a body, or two dancers.* Add "bust only, one person,
+   no body of the lion, no second dancer, no parade" and say "the lion head is
+   worn like a hood, not held up on poles".
+2. *The person's face hidden inside the mouth.* Add "the lion's mouth is open
+   and empty, positioned above and behind the human face, not covering it;
+   the human face is unobstructed and is the focus".

@@ -31,32 +31,64 @@ from src.utils.config import MINIMAX_DEPTH, PIECE_VALUES, RED
 # A score that dwarfs any material total, used for checkmate/stalemate.
 MATE_SCORE: float = 1_000_000.0
 
+# How far the root window is opened when ties are being collected. Small
+# enough that it can never make a worse move look equal: evaluations are sums
+# of piece values, which are whole numbers.
+_TIE_EPS: float = 1e-6
+
 
 class MinimaxAgent(BaseAgent):
     """Alpha-beta search with material evaluation."""
 
-    def __init__(self, depth: int = MINIMAX_DEPTH, name: str | None = None) -> None:
+    def __init__(
+        self,
+        depth: int = MINIMAX_DEPTH,
+        name: str | None = None,
+        rng: np.random.Generator | None = None,
+    ) -> None:
         if depth < 1:
             raise ValueError("Minimax depth must be at least 1")
         self.depth = depth
         self.name = name or f"Minimax(d={depth})"
+        # Without an rng the agent is strictly deterministic: equal-scoring
+        # moves are settled by generation order, so the same position always
+        # gives the same move and every evaluation run reproduces exactly.
+        # With one, a tie is broken by coin toss instead — same strength (the
+        # moves score identically), different game. Evaluation never passes
+        # one; only the demo does, so two runs of the same pairing are not the
+        # same game.
+        self._rng = rng
 
     # ─── Public API ───────────────────────────────────────────────────────
     def select_move(self, board: Board, legal_mask: np.ndarray | None = None) -> int:
         best_move: FullMove | None = None
         best_score = -math.inf
+        tied: list[FullMove] = []
         alpha, beta = -math.inf, math.inf
 
         for move in self._ordered_moves(board):
             child = board.clone()
             child.apply_move(*move)
-            score = -self._negamax(child, self.depth - 1, -beta, -alpha)
+            if self._rng is None:
+                score = -self._negamax(child, self.depth - 1, -beta, -alpha)
+            else:
+                # The window is opened by a hair so that a move scoring exactly
+                # alpha still comes back with its true score instead of a
+                # cutoff — otherwise a move that merely failed low would look
+                # like a tie for the best and the coin toss could pick a worse
+                # one. Everything below the root still prunes normally.
+                score = -self._negamax(child, self.depth - 1, -beta, -(alpha - _TIE_EPS))
             if score > best_score:
                 best_score = score
                 best_move = move
+                tied = [move]
+            elif self._rng is not None and score == best_score:
+                tied.append(move)
             alpha = max(alpha, score)
 
         assert best_move is not None, "select_move called on a finished game"
+        if self._rng is not None and len(tied) > 1:
+            best_move = tied[int(self._rng.integers(len(tied)))]
         return action_space.move_to_index(best_move)
 
     # ─── Search ───────────────────────────────────────────────────────────

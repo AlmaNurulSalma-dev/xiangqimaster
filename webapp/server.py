@@ -11,6 +11,7 @@ GET  /api/agents       → {"agents": [...display names...], "characters": {...}
 GET  /api/play/stream  → Server-Sent Events: one frame per ply, as it is played
 POST /api/play         → the same game, but only once it is finished
 POST /api/move         → human-vs-AI: start / move / undo / resign (_handle_move)
+POST /api/review       → a finished game, judged move by move by the engine.
 POST /api/compare      → several agents' answers to ONE position, with the
                          engine's verdict on each and, where the agent has a
                          network, what that network wanted before search
@@ -41,7 +42,7 @@ from dashboard.components.game_playback import iter_game, record_game  # noqa: E
 from src.environment import action_space, rules  # noqa: E402
 from src.environment.board import Board  # noqa: E402
 from src.environment.move_generator import generate_legal_moves  # noqa: E402
-from src.utils.config import RED  # noqa: E402
+from src.utils.config import GENERAL, RED  # noqa: E402
 from src.utils.render import piece_label  # noqa: E402
 
 # One game at a time: the Pikafish engine singleton used for scoring is a single
@@ -210,11 +211,11 @@ def _status(board) -> dict:
     return status
 
 
-def play_game(red: str, black: str) -> dict:
+def play_game(red: str, black: str, varied: bool = False) -> dict:
     """Play ``red`` vs ``black`` and return every position + its advantage."""
     moves, snapshots = record_game(
-        make_agent(red, mcts_sims=_MCTS_SIMS),
-        make_agent(black, mcts_sims=_MCTS_SIMS),
+        make_agent(red, mcts_sims=_MCTS_SIMS, varied=varied),
+        make_agent(black, mcts_sims=_MCTS_SIMS, varied=varied),
         max_plies=_MAX_PLIES,
     )
     evals = evaluate_snapshots(snapshots)
@@ -387,6 +388,128 @@ def _frame_for(board, move_tuple, tracker: PieceTracker, ev) -> dict:
     return frame
 
 
+# ─── post-game review ──────────────────────────────────────────────────────
+# Depth for the review search. Higher than the advantage bar's: the bar is
+# redrawn after every ply while a game is being watched, the review runs once
+# at the end and is the thing the verdicts are argued from.
+_REVIEW_DEPTH = 10
+
+
+def _review_engine():
+    from dashboard.components.agents_ui import pikafish_available, pikafish_engine
+    return pikafish_available(), pikafish_engine
+
+
+def _mobility(board, color: int) -> int:
+    return len(generate_legal_moves(board, color))
+
+
+def _general_squares(board, color: int) -> int:
+    """How many squares that side's General can still step to.
+
+    A General with nowhere to go is the plainest statement of pressure there
+    is, and it is a property of the position rather than of the material.
+    """
+    spot = None
+    for row, col, piece_type in board.pieces_of(color):
+        if piece_type == GENERAL:
+            spot = (row, col)
+            break
+    if spot is None:
+        return 0
+    return sum(1 for m in generate_legal_moves(board, color)
+               if (m[0], m[1]) == spot)
+
+
+def review_game(moves: list[list[int]]) -> dict:
+    """Walk a finished game and say, for every move, what the engine thought.
+
+    The grade is the engine's own loss: the score of the position it would
+    have reached minus the score of the one that was actually reached. The
+    REASONS are read off the position rather than off the material — how much
+    the opponent can still do, whether their General still has squares,
+    whether the piece that moved can simply be taken, whether the move walked
+    into check. "You dropped a chariot" is a symptom; the review is after the
+    cause.
+    """
+    available, engine_factory = _review_engine()
+    if not available:
+        return {"engine": None, "plies": []}
+    engine = engine_factory()
+
+    board = Board()
+    positions = [board.clone()]
+    for mv in moves:
+        board.apply_move(*(int(v) for v in mv))
+        positions.append(board.clone())
+
+    # one search per position, reused for both its score and its best move
+    infos = []
+    for pos in positions:
+        if not generate_legal_moves(pos, pos.to_move):
+            infos.append((0, True, None))          # nothing to search
+            continue
+        try:
+            infos.append(engine.analyse(pos, depth=_REVIEW_DEPTH))
+        except Exception:
+            infos.append((0, False, None))
+
+    out = []
+    for k, mv in enumerate(moves, start=1):
+        before, after = positions[k - 1], positions[k]
+        mover = before.to_move
+        other = -mover
+        cp_before, mate_before, best = infos[k - 1]
+        cp_after, mate_after, opp_best = infos[k]
+
+        # Both scores are from the side to move at that position, so the value
+        # of the played move to its mover is -cp_after, and the engine's own
+        # line was worth cp_before. The difference is what the move cost.
+        loss = None
+        if not (mate_before or mate_after):
+            loss = int(cp_before + cp_after)
+
+        fr, fc, tr, tc = (int(v) for v in mv)
+        played_best = best is not None and tuple(int(v) for v in best) == (fr, fc, tr, tc)
+
+        # Can the piece that just moved simply be taken, with no answer?
+        hangs = False
+        if opp_best is not None and (int(opp_best[2]), int(opp_best[3])) == (tr, tc):
+            probe = after.clone()
+            probe.apply_move(*opp_best)
+            hangs = not any((int(m[2]), int(m[3])) == (tr, tc)
+                            for m in generate_legal_moves(probe, mover))
+
+        out.append({
+            "k": k,
+            "loss": loss,
+            "best": [int(v) for v in best] if best is not None else None,
+            "playedBest": played_best,
+            "check": rules.is_in_check(after, other),
+            "intoCheck": rules.is_in_check(after, mover),
+            "hangs": hangs,
+            "oppMovesBefore": _mobility(before, other),
+            "oppMovesAfter": _mobility(after, other),
+            "myMovesBefore": _mobility(before, mover),
+            "myMovesAfter": _mobility(after, mover),
+            "oppGeneralBefore": _general_squares(before, other),
+            "oppGeneralAfter": _general_squares(after, other),
+            "capture": _piece_at(before, tr, tc),
+            "moved": _piece_at(before, fr, fc),
+        })
+    return {"engine": "Pikafish", "depth": _REVIEW_DEPTH, "plies": out}
+
+
+def _piece_at(board, row: int, col: int):
+    for r, c, piece_type in board.pieces_of(RED):
+        if (r, c) == (row, col):
+            return piece_label(piece_type, RED)
+    for r, c, piece_type in board.pieces_of(-RED):
+        if (r, c) == (row, col):
+            return piece_label(piece_type, -RED)
+    return None
+
+
 def _legal_for_human(session_id: str) -> list[list[int]]:
     """Every legal move the human may now play, as ``[fr, fc, tr, tc]`` rows.
 
@@ -421,7 +544,7 @@ def _play_ai_ply(session_id: str) -> tuple[dict | None, bool]:
     return frame, frame["over"]
 
 
-def start_human_game(human_side: str, ai_agent_name: str) -> dict:
+def start_human_game(human_side: str, ai_agent_name: str, varied: bool = False) -> dict:
     """Start a new human-vs-AI session. If the AI plays Red, it moves first,
     since Red always moves first in Xiangqi."""
     if human_side not in ("red", "black"):
@@ -431,7 +554,7 @@ def start_human_game(human_side: str, ai_agent_name: str) -> dict:
 
     human_color = RED if human_side == "red" else -RED
     ai_color = -human_color
-    agent = make_agent(ai_agent_name, mcts_sims=_MCTS_SIMS)
+    agent = make_agent(ai_agent_name, mcts_sims=_MCTS_SIMS, varied=varied)
 
     board = Board()
     tracker = PieceTracker(board)
@@ -602,6 +725,8 @@ class Handler(BaseHTTPRequestHandler):
         query = parse_qs(urlsplit(self.path).query)
         red = (query.get("red") or [AGENT_NAMES[-1]])[0]
         black = (query.get("black") or [AGENT_NAMES[0]])[0]
+        # ?vary=1 — break ties by coin toss so a rematch is a different game
+        varied = (query.get("vary") or ["0"])[0] == "1"
 
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -615,8 +740,8 @@ class Handler(BaseHTTPRequestHandler):
                 plies = 0
                 source = "n/a"
                 for move, board in iter_game(
-                    make_agent(red, mcts_sims=_MCTS_SIMS),
-                    make_agent(black, mcts_sims=_MCTS_SIMS),
+                    make_agent(red, mcts_sims=_MCTS_SIMS, varied=varied),
+                    make_agent(black, mcts_sims=_MCTS_SIMS, varied=varied),
                     max_plies=_MAX_PLIES,
                 ):
                     if tracker is None:
@@ -696,6 +821,8 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_move()
         elif self.path == "/api/compare":
             self._handle_compare()
+        elif self.path == "/api/review":
+            self._handle_review()
         else:
             self._send(404, b"not found", "text/plain")
 
@@ -714,6 +841,20 @@ class Handler(BaseHTTPRequestHandler):
         except Exception as exc:  # report the error to the UI instead of 500-crashing
             self._json({"error": str(exc)}, code=400)
 
+    def _handle_review(self) -> None:
+        """Post-game review: every move judged against what the engine would
+        have played, with the facts each verdict is argued from."""
+        try:
+            req = self._read_json()
+            moves = [[int(v) for v in m] for m in (req.get("moves") or [])]
+            if not moves:
+                raise ValueError("no moves to review")
+            with _PLAY_LOCK:
+                result = review_game(moves)
+            self._json(result)
+        except Exception as exc:
+            self._json({"error": str(exc)}, code=400)
+
     def _handle_move(self) -> None:
         """One human-vs-AI step: either start a session (``action: "start"``)
         play a move, take one back, or resign (``move`` / ``undo`` / ``resign``).
@@ -728,6 +869,7 @@ class Handler(BaseHTTPRequestHandler):
                 if action == "start":
                     result = start_human_game(
                         req.get("humanSide", "red"), req.get("aiAgent", AGENT_NAMES[-1]),
+                        varied=bool(req.get("vary")),
                     )
                 elif action == "move":
                     result = human_move(

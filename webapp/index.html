@@ -64,6 +64,8 @@
   .pix-cta:hover{background:var(--accent);color:#fff}
   .pix-cta:active{transform:translate(6px,6px);box-shadow:0 0 0 rgba(0,0,0,0)}
   .land-foot{margin-top:40px;font-family:var(--mono);font-size:16px;color:var(--muted)}
+  .pix-title{text-shadow:0 0 18px var(--bg),0 0 34px var(--bg)}
+  .pix-body,.land-foot{text-shadow:0 0 14px var(--bg),0 0 22px var(--bg)}
 
   /* loading screen */
   .load-piece{font-family:var(--serif);font-weight:900;font-size:clamp(46px,11vw,96px);
@@ -197,8 +199,13 @@
   /* Capped, and pushed to the foot of the column so it lines up with the move
      list opposite. Uncapped it grew to ~600px, which is a lot of panel for a
      line that only ever says "who is ahead, roughly". */
-  .rail .graphpanel{flex:0 1 330px;max-height:330px;min-height:150px;
-    margin-top:auto;display:flex;flex-direction:column}
+  /* Sticky as a backstop only. The picker folding away is what actually keeps
+     the curve on screen; sticky alone covered the controls above it, which is
+     a worse trade than it sounds — it hid the thing it was standing on. */
+  .rail .graphpanel{flex:0 0 auto;max-height:330px;min-height:150px;
+    margin-top:auto;display:flex;flex-direction:column;
+    position:sticky;bottom:0;z-index:3;background:var(--bg);
+    box-shadow:0 -10px 0 var(--bg)}
   .rail .graphpanel > div:first-of-type{flex:1;min-height:0}
   .rail #chart{height:100%;min-height:110px}
   .boardcol{--boardw:min(calc((100vh - 190px) * .9),calc(100vw - 800px),900px);
@@ -325,6 +332,43 @@
   .ring.to{border-color:var(--ok)}
   .ring.sel{border-color:var(--gold);border-width:4px}
   .ring.show{opacity:1}
+  /* ───────── how good was that move? ─────────
+     The badge sits on the square the piece landed on, at its top-right
+     corner, the way a chess site marks the move it has just judged. It is a
+     verdict on a move, so it rides the board, not a panel somewhere else. */
+  .mbadge{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(25%,-75%);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-family:var(--pix);font-size:clamp(7px,1.1vw,11px);color:#fff;
+    border:2px solid var(--ink);pointer-events:none;opacity:0;z-index:5;
+    transition:opacity .15s;letter-spacing:0}
+  .mbadge.show{opacity:1}
+  .mbadge.g-brilliant{background:#17a2a2}
+  .mbadge.g-best{background:#2ea043}
+  .mbadge.g-good{background:#6a9b3f}
+  .mbadge.g-inaccuracy{background:#c9a227;color:var(--ink);border-color:var(--ink)}
+  .mbadge.g-mistake{background:#e08b2e}
+  .mbadge.g-blunder{background:#e23b2e}
+  /* the same verdict, in the move list */
+  .movelist .gr{font-family:var(--pix);font-size:8px;margin-left:4px}
+  .gr.g-brilliant{color:#17a2a2} .gr.g-best{color:#2ea043} .gr.g-good{color:#6a9b3f}
+  .gr.g-inaccuracy{color:#a9821a} .gr.g-mistake{color:#c2741f} .gr.g-blunder{color:#e23b2e}
+  /* and in words, under the board */
+  .reviewline{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.6}
+  .reviewline .rvttl{display:block;font-family:var(--pix);font-size:8px;
+    letter-spacing:1px;margin-bottom:4px}
+  .reviewline .rvside{display:block;color:var(--ink)}
+  .reviewline .rvside b{font-family:var(--pix);font-size:8px;letter-spacing:1px;
+    margin-right:6px}
+  .reviewline .rvside.red b{color:var(--red)} .reviewline .rvside.black b{color:var(--blue)}
+  .reviewline .gr{margin:0 2px 0 7px}
+  .movenote{margin:0;font-size:16px;line-height:1.45;color:var(--muted);
+    min-height:1.45em;text-align:center}
+  .movenote b{font-family:var(--pix);font-size:9px;letter-spacing:1px;
+    padding:2px 6px;color:#fff;margin-right:7px;white-space:nowrap}
+  .movenote b.g-brilliant{background:#17a2a2} .movenote b.g-best{background:#2ea043}
+  .movenote b.g-good{background:#6a9b3f}
+  .movenote b.g-inaccuracy{background:#c9a227;color:var(--ink)}
+  .movenote b.g-mistake{background:#e08b2e} .movenote b.g-blunder{background:#e23b2e}
   /* ───────── where this piece may go ─────────
      Nobody shows up to a defence knowing how a Cannon or an Elephant moves.
      Picking a piece up paints a dot on every square it can legally reach —
@@ -385,7 +429,11 @@
   .gocard{width:100%;max-width:330px;text-align:center;background:var(--panel);
     border:var(--bd) solid var(--line);box-shadow:var(--sh-lg);
     padding:18px 16px 16px}
-  .goban.won{color:var(--ok)} .goban.lost{color:var(--muted)}
+  /* The banner's background is the WINNER's colour, so the text on it has to
+     be white either way: slate on blue ("YOU LOSE" over the winner's blue)
+     was barely readable, and green on red is no better. The headline says
+     which it is; the colour behind it says who won. */
+  .goban.won,.goban.lost{color:#fff}
   .goban{font-family:var(--pix);font-size:16px;letter-spacing:1px;line-height:1.5;
     padding:10px 6px;border:3px solid var(--line);color:#fff;background:var(--ink)}
   .goban.red{background:var(--red)} .goban.black{background:var(--blue)}
@@ -482,22 +530,65 @@
     letter-spacing:.5px;color:var(--muted);margin-top:6px;overflow-wrap:anywhere}
   .fighter .elo{display:inline-block;margin-top:7px;padding:2px 7px;background:var(--ink);
     color:var(--bg);font-family:var(--pix);font-size:8px;letter-spacing:.5px}
+  /* the strength meter: five blocks, a word, and the figure underneath */
+  .str{margin-top:8px}
+  .pips{display:flex;gap:3px;justify-content:center}
+  .pip{width:14px;height:10px;background:var(--panel);border:2px solid var(--line);
+    display:block}
+  .pip.on{background:var(--gold);border-color:var(--ink)}
+  .fighter.red .pip.on{background:var(--red)}
+  .fighter.black .pip.on{background:var(--blue)}
+  .strtx{margin-top:4px;font-family:var(--pix);font-size:8px;letter-spacing:1px;
+    line-height:1.6}
+  .strtx b{display:block;color:var(--ink)}
+  .strtx span{color:var(--muted)}
   .vsmark{align-self:center;font-family:var(--pix);font-size:16px;color:var(--muted)}
   /* the fighter tile IS the picker now */
   /* Once the game is running the matchup is a reminder, not a control, so it
      folds to one line per side and hands the height to the move list. It can
      still be read from the back of a room — it just stops being a poster. */
-  #app.inplay .matchup .sigil,#app.inplay .matchup .face{width:34px;height:34px;
-    max-width:34px;margin:0 7px 0 0;flex:none}
-  #app.inplay .matchup .fighter .nick,#app.inplay .matchup .vsblurb{display:none}
+  /* 72px, not 34: the portrait was drawn so you could see the thermos, the
+     apron, the delivery jacket, and at 34px none of that survives. It is the
+     only picture of your opponent on the screen while the game is on. */
+  #app.inplay .matchup .sigil,#app.inplay .matchup .face{width:72px;height:72px;
+    max-width:72px;margin:0 10px 0 0;flex:none}
+  #app.inplay .matchup .vsblurb{display:none}
   #app.inplay .matchup .fighter{display:flex;align-items:center;gap:2px;
-    padding:6px 8px;text-align:left}
-  #app.inplay .matchup .fighter .tx{min-width:0}
-  #app.inplay .matchup .fighter .persona{font-size:15px;white-space:nowrap;
+    padding:8px 10px;text-align:left}
+  #app.inplay .matchup .fighter .tx{min-width:0;flex:1}
+  #app.inplay .matchup .fighter .persona{font-size:16px;white-space:nowrap;
     overflow:hidden;text-overflow:ellipsis}
+  /* the nickname survives the fold, the paradigm does not: mid-game you want
+     to know who you are playing, not which family of algorithm it belongs to
+     — that line is on the setup card and in the roster */
+  #app.inplay .matchup .fighter .nick{margin-top:3px;font-size:13px}
+  #app.inplay .matchup .fighter .para,
   #app.inplay .matchup .fighter .model{display:none}
-  #app.inplay .matchup .fighter .elo{margin-top:3px}
+  #app.inplay .matchup .fighter .str{margin-top:6px}
+  #app.inplay .matchup .fighter .pips{justify-content:flex-start}
+  #app.inplay .matchup .fighter .strtx{display:flex;gap:8px;margin-top:3px}
+  #app.inplay .matchup .fighter .strtx b{display:inline}
   #app.inplay .matchup .pickhint{display:none}
+  /* ───────── the control column during a game ─────────
+     You do not change opponent mid-game — lockSetup() already disables all of
+     it — so once the game is on, the picker folds away entirely instead of
+     sitting there greyed out holding half the column. That is what gives the
+     advantage curve its room back: the curve is read after every move, the
+     picker is read once. */
+  #app.inplay #humanControls .oppgrid,
+  #app.inplay #humanControls .oppwhy,
+  #app.inplay #humanControls label[for=sideSel],
+  #app.inplay #humanControls #sideSel,
+  #app.inplay #watchControls label[for=redSel],
+  #app.inplay #watchControls label[for=blackSel],
+  #app.inplay #watchControls #redSel,
+  #app.inplay #watchControls #blackSel,
+  #app.inplay .varyrow{display:none}
+  /* ...and the other half of the same trade: before a game there is no curve,
+     only a box saying so, which is a lot of column spent on a promise. The
+     two swap places — picker while you are choosing, curve while you are
+     playing — and New game swaps them back. */
+  #app:not(.inplay) .rail .graphpanel{display:none}
   #app.inplay .matchup .versus{grid-template-columns:1fr;gap:5px}
   #app.inplay .matchup .vsmark{font-size:8px;text-align:center}
   /* `.row{display:flex}` outranks the UA's [hidden] rule, so the take-back
@@ -531,7 +622,10 @@
     cursor:pointer;font:inherit;color:var(--ink)}
   .rcard:hover{background:#e0dff7}
   .rcard.on{outline:3px solid var(--gold);outline-offset:-3px}
-  .rcard svg{width:32px;height:32px;flex:none}
+  .rcard svg,.rcard .face{width:64px;height:64px;flex:none;image-rendering:pixelated;
+    border:var(--bd-sm) solid var(--line)}
+  .rcard svg{border:0}
+  .rcard .el{display:none}
   .rcard .nm,.rcard .ag,.rcard .wy,.rcard .el{display:block}
   .rcard .nm{font-weight:700;font-size:16px;line-height:1.2}
   .rcard .ag{font-size:14px;color:var(--muted)}
@@ -571,7 +665,8 @@
     border:var(--bd-sm) solid var(--line)}
   /* the nickname plate: every street player has one, and it is the thing the
      portrait is actually a portrait of */
-  .fighter .nick{display:inline-block;font-size:12px;font-weight:700;
+  .fighter .nick{display:inline-block;font-size:13px;font-weight:700;
+    letter-spacing:.3px;
     color:var(--gold);background:var(--ink);padding:2px 6px;margin-top:5px;
     line-height:1.25;overflow-wrap:anywhere}
   /* who that person is, in one sentence — under both tiles, where a sentence
@@ -583,8 +678,12 @@
   /* Who they are leads (The Retiree), how they play sits under it (The
      Calculator), and the agent name never goes away — that is what the thesis
      measured. */
-  .oppcard .nm{display:block;font-weight:700;font-size:10px;line-height:1.1;
-    letter-spacing:-.2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  /* 13px with POSITIVE tracking. At 10px and -.2px the letters of a pixel
+     face touch, and a C with its gap closed is a D — a reader actually read
+     "Copyist" as "Dopyist". Names are the one thing on this screen that must
+     survive a glance from across a room. */
+  .oppcard .nm{display:block;font-weight:700;font-size:13px;line-height:1.15;
+    letter-spacing:.3px;overflow-wrap:break-word;hyphens:none}
   /* persona, agent and Elo are read one at a time, under the grid */
   .oppcard .pr,.oppcard .el{display:none}
   .oppwhy b{color:var(--ink)}
@@ -594,7 +693,7 @@
     display:block;margin-bottom:3px;letter-spacing:.5px}
   .oppcard.on{outline:3px solid var(--gold);outline-offset:-3px;background:var(--panel)}
   .oppcard[disabled]{opacity:.45;cursor:not-allowed}
-  .oppwhy{font-size:12px;color:var(--muted);line-height:1.35;margin:0 0 8px;
+  .oppwhy{font-size:13px;color:var(--muted);line-height:1.35;margin:0 0 8px;
     min-height:5em}
   /* while a game is on, the setup is history: it says so instead of pretending
      it can still be changed */
@@ -661,29 +760,50 @@
   .ring.cmpf{border-color:var(--gold);border-style:dashed}
   .ring.cmpt{border-color:var(--gold);border-width:4px}
 
-  /* ───────── landing token ─────────
-     A little spectacle where attention is cheapest. Stepped rotation rather
-     than smooth, so it reads as a sprite rotating and not as a 3D render —
-     and it is CSS, so the demo still works with no network. */
-  .hero3d{perspective:620px;margin-bottom:20px}
-  .hero3d .spin{width:clamp(74px,15vw,116px);aspect-ratio:1;position:relative;
-    margin:0 auto;transform-style:preserve-3d;animation:spin3d 7s steps(20) infinite}
-  @keyframes spin3d{to{transform:rotateY(360deg)}}
-  .hero3d .face{position:absolute;inset:0;display:flex;align-items:center;
-    justify-content:center;clip-path:var(--oct);backface-visibility:hidden;
-    background:var(--red);filter:drop-shadow(4px 4px 0 rgba(27,27,43,.28))}
-  .hero3d .face::before{content:"";position:absolute;inset:11%;
-    background:var(--disc);clip-path:var(--oct)}
-  .hero3d .face span{position:relative;z-index:1;font-family:var(--serif);
-    font-weight:900;font-size:clamp(34px,7vw,56px);color:var(--red);line-height:1}
-  .hero3d .face.b{background:var(--blue);transform:rotateY(180deg)}
-  .hero3d .face.b span{color:var(--blue)}
+  /* ───────── the landing board ─────────
+     A spinning token is decoration: it says "pixel art" and nothing else, and
+     a smooth 3D rotation is the one motion a pixel UI cannot do without
+     looking cheap. What belongs here is the thing the thesis is about, so the
+     landing plays a REAL recorded game between two of the agents, behind the
+     text, one move a second, forever. No server call, no network, no library
+     — the move list is baked in, so it starts the instant the page does. */
+  #heroBoard{position:absolute;inset:0;width:100%;height:100%;
+    opacity:.2;pointer-events:none;z-index:0}
+  /* Only the TEXT is in the flow. Everything else on this screen positions
+     itself, and this rule would drag it back into the centre column — that is
+     twice now, so it names what it lifts rather than what it skips. */
+  #landing > h1,#landing > p,#landing > button,#landing > .land-foot{
+    position:relative;z-index:1}
+  /* The cast rails that used to run down both edges came out when the park
+     band went in. The band already shows people — nine faces drifting past as
+     well made three unrelated things move at once, and the screen stopped
+     being one picture. */
 
-  /* optional CRT look, drawn by a single fixed layer over everything */
-  body.crt::after{content:"";position:fixed;inset:0;z-index:95;pointer-events:none;
-    background:repeating-linear-gradient(to bottom,
-      rgba(27,27,43,.10) 0 1px,rgba(27,27,43,0) 1px 3px);
-    mix-blend-mode:multiply}
+  /* ───────── the park band ─────────
+     One very long picture, scrolling right to left, forever. Not a carousel:
+     there are no slides, so there is nothing to wait for and nothing to miss,
+     and a continuous pan is what an 8-bit game does with a background. Two
+     layers at different speeds give it depth for the price of one more file —
+     the far one crawls, the near one walks. Both are drawn with
+     `background-repeat:repeat-x`, so the art only has to tile; the strip is
+     built to tile by construction (see scripts below). */
+  .parkband{position:absolute;left:0;right:0;bottom:0;height:34vh;min-height:190px;
+    z-index:0;pointer-events:none;overflow:hidden;
+    -webkit-mask-image:linear-gradient(to bottom,transparent,#000 42%);
+    mask-image:linear-gradient(to bottom,transparent,#000 42%)}
+  .parklayer{position:absolute;inset:0;background-repeat:repeat-x;
+    background-position:0 bottom;image-rendering:pixelated}
+  .parklayer.back{background-size:auto 72%;opacity:.3;
+    animation:parkpan 150s linear infinite}
+  .parklayer.front{background-size:auto 100%;opacity:.5;
+    animation:parkpan 145s linear infinite}
+  /* one full strip per cycle, so the loop lands exactly where it started.
+     The strip's drawn width depends on the band's height, so the distance is
+     measured in JS and written here as --panw. */
+  @keyframes parkpan{to{background-position-x:calc(-1 * var(--panw,1024px))}}
+  @media (prefers-reduced-motion:reduce){ .parklayer{animation:none} }
+  @media (max-height:560px){ .parkband{display:none} }
+  @media (prefers-reduced-motion:reduce){ #heroBoard{opacity:.1} }
 
   label.fld{display:block;font-family:var(--pix);font-size:8px;color:var(--muted);
     margin:14px 0 6px;letter-spacing:1px}
@@ -705,6 +825,8 @@
      width:100% alone pushes it 4px past its panel */
   input[type=range]{width:100%;margin:0;accent-color:var(--accent)}
   .toggle{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:16px;color:var(--muted)}
+  .varyrow{border:var(--bd-sm) solid var(--line);background:var(--panel2);
+    padding:7px 9px;color:var(--ink);font-size:15px;cursor:pointer}
   .soundrow{margin-top:14px;padding-top:12px;border-top:2px solid var(--panel2)}
   .soundrow .toggle{margin-top:0}
   #vol{margin-top:8px}
@@ -764,11 +886,12 @@
 
 <!-- ───────── LANDING ───────── -->
 <section id="landing" class="show">
-  <div class="hero3d" aria-hidden="true">
-    <div class="spin">
-      <div class="face f"><span>帥</span></div>
-      <div class="face b"><span>將</span></div>
-    </div>
+  <canvas id="heroBoard" aria-hidden="true"></canvas>
+  <!-- the park, one long strip, scrolling. Absent until the art exists: the
+       band only appears once assets/landing/park.png loads. -->
+  <div class="parkband" id="parkBand" aria-hidden="true" hidden>
+    <div class="parklayer back" id="parkBack"></div>
+    <div class="parklayer front" id="parkFront"></div>
   </div>
   <h1 class="pix-title">XIANGQI<br><span class="gpt">MASTER</span></h1>
   <p class="pix-body">I hooked a <mark>neural net</mark> up to a <mark>Xiangqi board</mark>. With a bit of self-play and search, it learned to beat almost any human. Including you.</p>
@@ -808,13 +931,12 @@
           <div class="vsmark">VS</div>
           <div class="fighter black" id="fighterBlack" tabindex="0" role="button"></div>
         </div>
-        <p class="vsblurb" id="vsBlurb"></p>
-        <p class="pickhint" id="pickHint">Click a fighter to swap it.</p>
       </div>
 
       <div class="panel movespanel">
         <p class="ptitle">MOVES</p>
         <div class="movelist" id="moveList"><span class="hd"></span><span class="hd r">RED</span><span class="hd b">BLACK</span><span class="empty">No moves yet.</span></div>
+        <p class="reviewline" id="reviewLine"></p>
         <button class="gosec cmpbtn" id="compareBtn">&#9878; Compare this position</button>
       </div>
     </div>
@@ -856,6 +978,7 @@
         </div>
         </div>
       </div>
+      <p class="movenote" id="moveNote"></p>
       <div class="plyline" id="plyLine" role="status" aria-live="polite">Pick two models and press Play.</div>
     </div>
 
@@ -864,10 +987,11 @@
       <div class="panel">
       <!-- Watch AI vs AI (existing behaviour, untouched) -->
       <div id="watchControls">
-        <label class="fld" for="redSel">Red plays (moves first)</label>
-        <select id="redSel"></select>
-        <label class="fld" for="blackSel">Black plays</label>
-        <select id="blackSel"></select>
+        <!-- kept as the source of truth every handler reads; the fighter
+             tiles above are what anyone actually clicks, and they open the
+             picker. Three ways to choose one thing is two too many. -->
+        <select id="redSel" class="sronly" tabindex="-1" aria-hidden="true"></select>
+        <select id="blackSel" class="sronly" tabindex="-1" aria-hidden="true"></select>
         <button class="playbtn" id="playBtn">&#9654; PLAY GAME</button>
         <div class="row">
           <button id="ppBtn" disabled>&#9208; Pause</button>
@@ -877,7 +1001,7 @@
           <label class="fld" for="speed">Speed <span id="speedTxt" style="color:var(--ink)"></span></label>
           <input type="range" id="speed" min="1" max="11" value="6" />
         </div>
-        <div class="keyhint">Space pause · &#8592; &#8594; step · R restart · C compare</div>
+        <div class="keyhint">&#8592; &#8594; to step</div>
       </div>
 
       <!-- Play vs AI (new) -->
@@ -891,25 +1015,26 @@
         <div class="oppgrid" id="oppGrid" role="radiogroup" aria-label="Your opponent"></div>
         <p class="oppwhy" id="oppWhy"></p>
         <button class="playbtn" id="humanStartBtn">&#9654; START GAME</button>
-        <div class="keyhint">&#8592; &#8594; review · U take back · C compare · Esc leave</div>
-        <p class="pickhint" id="setupHint">…or just click one of your pieces on the board.</p>
         <div class="row" id="humanLiveRow" hidden>
           <button id="undoBtn">&#8630; Take back</button>
           <button id="resignBtn">&#9872; Resign</button>
         </div>
-        <p class="setuplock" id="setupLock" hidden>Side and opponent are set for
-          this game. Press New game to change them.</p>
       </div>
 
-      <!-- Set once, then forgotten: folded away so it does not hold rail
-           height for the whole game, but still reachable in either mode. -->
-      <details class="setup soundrow">
-        <summary>Display &amp; sound</summary>
-        <label class="toggle"><input type="checkbox" id="sound" checked /> Sound effects</label>
-        <input type="range" id="vol" min="0" max="100" value="70" aria-label="Sound volume" />
-        <label class="toggle"><input type="checkbox" id="retro" checked /> Retro motion</label>
-        <label class="toggle"><input type="checkbox" id="crt" /> CRT scanlines</label>
-      </details>
+      <!-- Not a display setting, so it does not go in the folded block: it is
+           a claim about the agents, and in a demo it is the switch you want to
+           be seen throwing. -->
+      <label class="toggle varyrow"
+             title="Each agent breaks ties by chance instead of always taking the first best move — same strength, different game">
+        <input type="checkbox" id="varyChk" /> Vary play — a different game each run
+      </label>
+
+      <!-- Sound effects, retro motion and CRT scanlines are not choices any
+           more: this is a pixel-art Xiangqi demo, so stepped motion and sound
+           ARE the thing, and scanlines are off because they cost legibility on
+           a projector. Three switches that nobody flips are three switches
+           that make the column look like a settings page. Volume stays: it is
+           the one thing a real room needs changed. -->
       </div>
 
       <div class="graphpanel empty" id="graphPanel"
@@ -918,12 +1043,10 @@
           <canvas id="chart" width="1100" height="150"></canvas>
           <div class="tip" id="tip"></div>
         </div>
-        <div class="legend">
-          <span class="title">ADVANTAGE</span>
-          <span><span class="sw" style="background:var(--red)"></span>Red</span>
-          <span><span class="sw" style="background:var(--blue)"></span>Black</span>
-          <span class="src" id="srcTxt"></span>
-        </div>
+        <!-- the title repeated "WHO IS AHEAD" above the board and the two
+             swatches repeated the colour code the whole page already uses;
+             only the provenance of the numbers is worth the line -->
+        <div class="legend"><span class="src" id="srcTxt"></span></div>
       </div>
     </div>
   </div>
@@ -1020,6 +1143,8 @@ const pieceLayer=document.createElement('div');
 pieceLayer.style.position='absolute';pieceLayer.style.inset='0';pieceLayer.style.zIndex=2;
 const ringFrom=mk('from'), ringTo=mk('to'), ringSel=mk('sel'), ringChk=mk('chk');
 const ringCmpF=mk('cmpf'), ringCmpT=mk('cmpt');
+const moveBadge=(()=>{const d=document.createElement('div');d.className='mbadge';
+  grid.appendChild(d);return d;})();
 // the move hints live in their own layer so clearing them is one assignment
 const hintLayer=document.createElement('div');
 hintLayer.className='hintlayer'; grid.appendChild(hintLayer);
@@ -1048,9 +1173,10 @@ const setSpeedTxt=()=>$('speedTxt').textContent='· '+SPEED_WORDS[$('speed').val
    Every voice goes through one master gain, so the volume control is real
    rather than a per-sound guess, and the setting survives a reload. */
 let actx=null, master=null;
-const SND_KEY='xqm.sound';
-const snd=()=>$('sound').checked;
-const volume=()=>(+$('vol').value||0)/100;
+const snd=()=>true;
+// One level, chosen once. A demo laptop has a volume key; a web page does not
+// need to grow its own mixer.
+const volume=()=>0.7;
 const audio=()=>{
   if(!actx){
     actx=new (window.AudioContext||window.webkitAudioContext)();
@@ -1059,17 +1185,6 @@ const audio=()=>{
   if(actx.state==='suspended') actx.resume();   // keep it alive so sounds never drop out
   return actx; };
 const out=()=>{ audio(); return master; };
-function saveSound(){
-  if(master) master.gain.value=volume();
-  try{ localStorage.setItem(SND_KEY,JSON.stringify({on:snd(),v:+$('vol').value})); }catch(e){}
-}
-(function restoreSound(){
-  try{ const p=JSON.parse(localStorage.getItem(SND_KEY)||'null');
-    if(p){ $('sound').checked=!!p.on; if(typeof p.v==='number') $('vol').value=p.v; }
-  }catch(e){}
-})();
-$('sound').addEventListener('change',saveSound);
-$('vol').addEventListener('input',saveSound);
 function blip(freq,dur,type,gain,when){const a=audio(),o=a.createOscillator(),g=a.createGain();
   o.type=type;o.frequency.value=freq;o.connect(g);g.connect(out());
   const t=a.currentTime+(when||0);g.gain.setValueAtTime(gain,t);
@@ -1137,24 +1252,10 @@ const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches
    Retro motion makes a piece jump pixel by pixel the way an 8-bit game would;
    smooth is the modern reading of the same move. Both are defensible, so it is
    a switch rather than a decision taken for the viewer. */
-const LOOK_KEY='xqm.look';
-function applyLook(){
-  document.body.classList.toggle('crt',$('crt').checked);
-  try{ localStorage.setItem(LOOK_KEY,
-    JSON.stringify({retro:$('retro').checked,crt:$('crt').checked})); }catch(e){}
-}
-(function restoreLook(){
-  try{ const p=JSON.parse(localStorage.getItem(LOOK_KEY)||'null');
-    if(p){ if(typeof p.retro==='boolean') $('retro').checked=p.retro;
-           if(typeof p.crt==='boolean') $('crt').checked=p.crt; }
-  }catch(e){}
-  applyLook();
-})();
-$('retro').addEventListener('change',applyLook);
-$('crt').addEventListener('change',applyLook);
-const moveEase=()=> $('retro').checked
-  ? 'transform .22s steps(6)'                      // stepped, like a sprite
-  : 'transform .2s cubic-bezier(.2,.9,.25,1)';
+// Stepped motion, always: a piece jumps pixel by pixel the way an 8-bit game
+// would, which is the whole look. Scanlines are gone rather than defaulted off
+// — they read as an effect on a laptop and as noise on a projector.
+const moveEase=()=>'transform .22s steps(6)';
 function pxOf(c,r){ return [ vcol(c)/(COLS-1)*gw, vrow(r)/(ROWS-1)*gh ]; }
 function setPos(el,c,r){
   const [x,y]=pxOf(c,r);
@@ -1501,6 +1602,10 @@ function moveListAdd(k){
   b.className=(isRed?'r':'b')+alt; b.dataset.k=k; b.textContent=notate(f.move,f);
   b.addEventListener('click',()=>{ stop(); resetGameOver(); showFrame(k,false); });
   list.appendChild(b);
+  moveListGrade(k);
+  // the previous ply can only be judged now: a sacrifice is proved by the
+  // capture that follows it
+  moveListGrade(k-1);
 }
 /* the provisional ply was notated without check/mate marks; restate it */
 function moveListRetitle(k){
@@ -1518,6 +1623,262 @@ function moveListDropFrom(k){
   }
   if(!list.querySelector('button'))
     list.insertAdjacentHTML('beforeend','<span class="empty">No moves yet.</span>');
+}
+/* ───────── how good was that move? ─────────
+   Chess.com stopped grading moves by how many centipawns they drop and now
+   scores them by how much WINNING CHANCE they drop, which is the honest
+   measure: giving away 100 centipawns when you are already two queens up
+   costs nothing, and giving away 100 in a level game can cost the game. The
+   bands below are theirs (0 / .02 / .05 / .10 / .20 expected points), applied
+   to this project's own evaluation instead of theirs.
+
+   Everything here is derived from numbers the app already has — the engine's
+   score before and after the move, and the pieces on the board — so no extra
+   search is run and nothing is invented. */
+const PV={'俥':9,'車':9,'炮':4.5,'砲':4.5,'傌':4,'馬':4,
+          '仕':2,'士':2,'相':2,'象':2,'兵':1,'卒':1};
+// a score in centipawns → the share of the point the side to move expects
+const winChance=cp=>1/(1+Math.pow(10,-cp/400));
+const materialOf=(f,red)=>f.pieces.reduce((s,p)=>s+(p.red===red?(PV[p.t]||0):0),0);
+// a position nobody has yet won or lost — where a sacrifice means something
+const g_live=w=>w>0.15&&w<0.97;
+const GRADES={
+  // the tags are the chess annotation marks, and they are ASCII on purpose:
+  // Press Start 2P has no star and no tick, so those fell back to another
+  // face and sat a different size in every badge
+  brilliant:{tag:'!!',word:'BRILLIANT'},
+  best:     {tag:'!', word:'BEST'},
+  good:     {tag:'+', word:'GOOD'},
+  inaccuracy:{tag:'?!',word:'INACCURACY'},
+  mistake:  {tag:'?', word:'MISTAKE'},
+  blunder:  {tag:'??',word:'BLUNDER'},
+};
+/* The review, once it has run: one entry per ply, straight from the engine */
+let review=null, reviewing=false;
+const reviewAt=k=>(review&&review.plies)?review.plies[k-1]||null:null;
+
+function gradeMove(k){
+  if(!game||k<1||!game.frames[k]||!game.frames[k].move) return null;
+  const before=game.frames[k-1], after=game.frames[k];
+  // a provisional frame carries the PREVIOUS position's score, because the
+  // server has not scored the new one yet — grading it would praise every
+  // move the instant it is played
+  if(after.provisional) return null;
+  if(before.mate||Math.abs(before.redCp)>=25000) return null;   // already decided
+  const red=(k%2)===1;                                   // ply 1 is Red's
+  const wBefore=red?winChance(before.redCp):1-winChance(before.redCp);
+  const wAfter =red?winChance(after.redCp) :1-winChance(after.redCp);
+  // Once a game is decided, nothing either side plays changes it and every
+  // move scores a loss of zero — left alone, a random agent collects a column
+  // of BEST marks for shuffling about in a lost position. Moves here are
+  // still graded, but the top two marks are withheld: there is no credit for
+  // playing well in a game that is already over.
+  const decided=wBefore<=0.05||wBefore>=0.95;
+  const lost=Math.max(0,wBefore-wAfter);
+  const cpLost=Math.abs(after.redCp-before.redCp)/100;
+
+  // A sacrifice only shows up on the NEXT ply, when the other side takes the
+  // piece — so a move can only be called brilliant once the reply is in.
+  const next=game.frames[k+1];
+  const sacrificed=next
+    ? materialOf(before,red)-materialOf(next,red)
+    : 0;
+
+  // Once the review has run, the measure is the engine's own loss: what the
+  // position was worth to this side before the move, minus what the move
+  // actually got. That is a comparison against the BEST move available, not
+  // against the position a moment ago — a move can hold the score steady and
+  // still have thrown away a win.
+  const r=reviewAt(k);
+  let lossUsed=lost;
+  if(r && r.loss!==null && r.loss!==undefined){
+    const cpBefore=red?before.redCp:-before.redCp;
+    lossUsed=Math.max(0,winChance(cpBefore)-winChance(cpBefore-Math.max(0,r.loss)));
+  }
+  const lossScore=lossUsed;
+
+  // Brilliant is a strong claim, so once the engine has read the game it has
+  // to agree: the move must be the one it would have played, and it must give
+  // material away in a position that is still live. Without that check a
+  // random agent collects "brilliant" every time it throws a piece away in an
+  // already-decided game.
+  const canBeBrilliant=sacrificed>=2 && lossScore<=0.02
+    && (!r || r.playedBest) && g_live(wAfter);
+  let key;
+  if(canBeBrilliant && !decided) key='brilliant';
+  else if(lossScore<=0.005) key=decided?'good':'best';
+  else if(lossScore<=0.05) key='good';
+  else if(lossScore<=0.10) key='inaccuracy';
+  else if(lossScore<=0.20) key='mistake';
+  else key='blunder';
+  return {key,lost:lossScore,cpLost,sacrificed,wAfter,r,decided,...GRADES[key]};
+}
+/* ───────── why ─────────
+   A verdict that only says "this cost 4.5 pawns" tells you the symptom. The
+   reasons here are read off the position the engine searched: can the piece
+   simply be taken, did the move give check, how much can the other side
+   still do, how many squares has their General left, did the move tie your
+   own pieces down — and, always, what the engine would have played instead.
+   Material never appears, because material is the consequence, not the
+   reason. */
+const FILES2='abcdefghi';
+const sq=(r,c)=>FILES2[c]+r;
+function engineLine(r){
+  return r && r.best ? `${sq(r.best[0],r.best[1])}-${sq(r.best[2],r.best[3])}` : null;
+}
+function gradeFacts(g,k){
+  const r=g.r; if(!r) return [];
+  const side=((k%2)===1)?'Red':'Black';
+  const other=((k%2)===1)?'Black':'Red';
+  const facts=[];
+  if(r.hangs)
+    facts.push(`the piece it moved can be taken for nothing — no one covers that square`);
+  if(r.check) facts.push(`it puts the General in check`);
+  const squeeze=r.oppMovesBefore-r.oppMovesAfter;
+  if(squeeze>=4)
+    facts.push(`it cuts ${other} from ${r.oppMovesBefore} replies to ${r.oppMovesAfter}`);
+  else if(squeeze<=-8)
+    facts.push(`it frees ${other}, from ${r.oppMovesBefore} replies to ${r.oppMovesAfter}`);
+  const gen=r.oppGeneralBefore-r.oppGeneralAfter;
+  if(gen>0)
+    facts.push(r.oppGeneralAfter===0
+      ? `${other}'s General is left without a square to step to`
+      : `${other}'s General loses ${gen===1?'a square':gen+' squares'}`);
+  const mine=r.myMovesBefore-r.myMovesAfter;
+  if(mine>=8) facts.push(`it ties ${side} down, from ${r.myMovesBefore} moves to ${r.myMovesAfter}`);
+  else if(mine<=-6) facts.push(`it opens ${side}'s own game up, ${r.myMovesBefore} moves to ${r.myMovesAfter}`);
+  return facts;
+}
+function gradeWhy(g,k){
+  const side=((k%2)===1)?'Red':'Black';
+  const other=((k%2)===1)?'Black':'Red';
+  const cp=g.cpLost.toFixed(1);
+  const standing=g.wAfter>=0.75?`${side} is winning.`
+    :g.wAfter<=0.25?`${other} is winning now.`
+    :g.wAfter>=0.55?`${side} is a little better.`
+    :g.wAfter<=0.45?`${other} is a little better.`:'The game is level.';
+  // with the review in hand, argue from the position
+  const r=g.r;
+  if(r){
+    const facts=gradeFacts(g,k);
+    const line=engineLine(r);
+    const wanted=r.playedBest
+      ? 'The engine would have played it too.'
+      : line
+        ? (g.key==='best'||g.key==='brilliant'
+            ? `The engine's own pick was ${line}, worth the same.`
+            : `The engine wanted ${line}.`)
+        : '';
+    const lead=({
+      brilliant:'Gives material away and the position holds:',
+      best:'Nothing better was on the board:',
+      good:'Sound:',
+      inaccuracy:'Playable, but loose:',
+      mistake:'This goes wrong because',
+      blunder:'This goes badly wrong because',
+    })[g.key];
+    const body=facts.length
+      ? `${lead} ${facts.slice(0,2).join(' — and ')}.`
+      : ({
+          best:'Nothing better was on the board.',
+          brilliant:'The position holds even so.',
+          good:'It keeps everything where it should be.',
+          inaccuracy:'It gives up a little of the initiative.',
+          mistake:'It gives up the initiative.',
+          blunder:'It gives up the initiative entirely.',
+        })[g.key];
+    const over=g.decided?' The game was decided before this move.':'';
+    return `${body} ${wanted}${over}`.trim();
+  }
+  switch(g.key){
+    case 'brilliant':
+      return `Gives up ${g.sacrificed} points of material and the lead holds anyway. ${standing}`;
+    case 'best':
+      return `Nothing on the board was better — the engine's score did not move. ${standing}`;
+    case 'good':
+      return `Sound. It costs about ${cp} pawns against the engine's choice. ${standing}`;
+    case 'inaccuracy':
+      return `Playable, but it hands over about ${cp} pawns. ${standing}`;
+    case 'mistake':
+      return `This costs about ${cp} pawns. ${standing}`;
+    default:
+      return `This hands ${other} about ${cp} pawns. ${standing}`;
+  }
+}
+/* ───────── the review ─────────
+   Run when the game ends, against the strongest evaluator the machine has.
+   Until it lands the verdicts come from the advantage curve, which is the
+   same engine but only looking at what happened, not at what could have. */
+async function runReview(){
+  if(!game||reviewing||review) return;
+  const moves=game.frames.filter(f=>f.move)
+    .map(f=>[f.move.fr,f.move.fc,f.move.tr,f.move.tc]);
+  if(!moves.length) return;
+  reviewing=true; $('reviewLine').textContent='Reading the game back through the engine…';
+  try{
+    const res=await fetch('/api/review',{method:'POST',
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({moves})});
+    const d=await res.json();
+    if(d.error||!d.engine){
+      $('reviewLine').textContent=d.error
+        ? 'Review failed: '+d.error
+        : 'No engine on this machine — the verdicts stay as they are.';
+      return;
+    }
+    review=d;
+    for(let k=1;k<game.frames.length;k++) moveListGrade(k);
+    showGrade(idx);
+    $('reviewLine').innerHTML=reviewTally();
+  }catch(e){ $('reviewLine').textContent='Review failed: '+e; }
+  finally{ reviewing=false; }
+}
+/* what each side did, counted — the end-of-game verdict on both players */
+function reviewTally(){
+  const order=['brilliant','best','good','inaccuracy','mistake','blunder'];
+  const tally={red:{},black:{}};
+  for(let k=1;k<game.frames.length;k++){
+    const g=gradeMove(k); if(!g) continue;
+    const side=((k%2)===1)?'red':'black';
+    tally[side][g.key]=(tally[side][g.key]||0)+1;
+  }
+  const label=side=>{
+    const you=humanMode&&humanSide===side;
+    const n=side==='red'?game.red:game.black;
+    const c=agentChars[n]||{};
+    return you?'You':(c.name||n||side);
+  };
+  const row=side=>`<span class="rvside ${side}"><b>${side.toUpperCase()}</b> ${label(side)}`
+    + order.filter(k=>tally[side][k]).map(k=>
+        `<i class="gr g-${k}">${GRADES[k].tag}</i>${tally[side][k]}`).join('')
+    + '</span>';
+  return `<span class="rvttl">ENGINE REVIEW · depth ${review.depth}</span>`
+    + row('red') + row('black');
+}
+
+/* the badge on the square the piece landed on, and the sentence underneath */
+function showGrade(k){
+  const g=(k>0&&game&&game.frames[k]&&game.frames[k].move)?gradeMove(k):null;
+  const note=$('moveNote');
+  if(!g){ moveBadge.classList.remove('show'); note.textContent=''; return; }
+  const m=game.frames[k].move;
+  place(moveBadge,m.tc,m.tr);
+  // top-right of the piece, except on the far file, where that would hang off
+  // the board — there it tucks in on the left instead
+  moveBadge.style.transform=(m.tc>=8?'translate(-85%,-75%)':'translate(25%,-75%)')
+    +(m.tr===0?' translateY(55%)':'');
+  moveBadge.className='mbadge show g-'+g.key;
+  moveBadge.textContent=g.tag;
+  note.innerHTML=`<b class="g-${g.key}">${g.word}</b>${gradeWhy(g,k)}`;
+}
+/* the same verdict in the list, once the reply that proves it has arrived */
+function moveListGrade(k){
+  const b=$('moveList').querySelector('button[data-k="'+k+'"]');
+  if(!b) return;
+  const g=gradeMove(k);
+  const old=b.querySelector('.gr'); if(old) old.remove();
+  if(!g) return;
+  const i=document.createElement('i');
+  i.className='gr g-'+g.key; i.textContent=g.tag; b.appendChild(i);
 }
 function moveListMark(k){
   const list=$('moveList');
@@ -1621,7 +1982,7 @@ addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('comparePanel').hidden) 
 function showFrame(k,withSound){ idx=k; const f=game.frames[k];
   renderPieces(f,withSound); updateEval(f); drawCurve(k);
   $('plyCount').textContent=`${k} / ${game.plies}`;
-  moveListMark(k);
+  moveListMark(k); showGrade(k);
   // the comparison belongs to one position; leaving it invalidates it
   if(!$('comparePanel').hidden && k!==compareAt) hideCompare();
   // at skip speed the plies go past faster than a sound can finish, so a cue
@@ -1633,7 +1994,7 @@ function showFrame(k,withSound){ idx=k; const f=game.frames[k];
     if(Math.abs(prev)<25000 && Math.abs(f.redCp)<25000 && Math.abs(f.redCp-prev)>=300)
       soundSwing(f.redCp>prev);
   }
-  if(f.over && k===game.frames.length-1) showGameOver(f);
+  if(f.over && k===game.frames.length-1){ showGameOver(f); runReview(); }
   else $('gover').classList.remove('show'); }
 /* Playback is decoupled from generation: frames arrive from the stream at the
    engine's pace, and this consumes them at the viewer's. If the viewer catches
@@ -1760,20 +2121,51 @@ function sigilSvg(persona,color){
 function fighterHtml(agentName,isRedSide,isYou){
   const c=agentChars[agentName]||{};
   const colour=isRedSide?'#e23b2e':'#3b5bdb';
+  // Your own tile reads `you.png` if it is there and falls back to the
+  // silhouette if it is not — exactly how the eight opponents work, so
+  // giving the player a face is still just dropping a file in the folder.
+  const youSig=`<svg class="sigil" viewBox="0 0 8 8" fill="${colour}" shape-rendering="crispEdges">`
+    + `<rect x="3" y="1" width="2" height="2"/><rect x="2" y="3" width="4" height="1"/>`
+    + `<rect x="1" y="4" width="6" height="1"/><rect x="2" y="5" width="4" height="3"/></svg>`;
   const pic=isYou
-    ? `<svg class="sigil" viewBox="0 0 8 8" fill="${colour}" shape-rendering="crispEdges">
-      <rect x="3" y="1" width="2" height="2"/><rect x="2" y="3" width="4" height="1"/>
-      <rect x="1" y="4" width="6" height="1"/><rect x="2" y="5" width="4" height="3"/></svg>`
+    ? `<img class="face" src="assets/portraits/you.png" alt="You"`
+      + ` onerror="this.outerHTML=${JSON.stringify(youSig).replace(/"/g,'&quot;')}">`
     : faceHtml(c,colour);
   return pic
     + '<div class="tx">'
     + `<div class="who">${isRedSide?'RED':'BLACK'}</div>`
     + `<div class="persona">${isYou?'You':(c.name||c.persona||agentName)}</div>`
     + (!isYou&&c.nick?`<div class="nick">&ldquo;${c.nick}&rdquo;</div>`:'')
-    + (!isYou&&c.persona?`<div class="para">${c.persona}</div>`:'')
-    + `<div class="model">${isYou?'human player':agentName}</div>`
-    + (!isYou && c.elo?`<div class="elo">ELO ${c.elo}</div>`:'')
+    // no paradigm here either: the card is a person, and "Self-play + search"
+    // is a line from the thesis. Compare mode is where the paradigms are the
+    // point, and that is where they stayed.
+
+    // the model's name ("Minimax d2", "MCTS v2") is a label for the thesis,
+    // not for whoever is playing: it stays in Compare and in the write-up,
+    // and the card says who this is instead
+    + (isYou?'<div class="model">human player</div>':'')
+    + (isYou?'':strengthHtml(c.elo))
     + '</div>';
+}
+/* ───────── strength, as something you can see ─────────
+   "ELO ~1460" is a number a chess player reads and nobody else does. The
+   same number is five blocks — four lit, one dark — so a glance says "this
+   one is stronger than the last one" without doing arithmetic, and the
+   figure stays underneath for the examiner who wants it. The tier is a
+   label, because that is the honest resolution of these numbers: they come
+   from a few hundred games, not from a rating pool. */
+const TIERS=[[1400,1,'LEARNING'],[1550,2,'STEADY'],[1650,3,'SHARP'],
+             [1800,4,'STRONG'],[Infinity,5,'MASTER']];
+function strengthHtml(elo){
+  if(!elo) return '';
+  const n=parseInt(String(elo).replace(/[^0-9]/g,'').slice(0,4),10);
+  if(!n) return '';
+  const [,lit,label]=TIERS.find(t=>n<t[0]);
+  let pips='';
+  for(let i=0;i<5;i++) pips+=`<i class="pip${i<lit?' on':''}"></i>`;
+  return `<div class="str" title="Elo ${elo}">`
+    + `<div class="pips" role="img" aria-label="strength ${lit} of 5">${pips}</div>`
+    + `<div class="strtx"><b>${label}</b><span>ELO ${elo}</span></div></div>`;
 }
 /* ───────── the opponent roster, always on screen ─────────
    Built from the same <select> every handler already reads, so nothing else
@@ -1818,28 +2210,14 @@ function showOppWhy(name){
     ? `<b>${c.name}</b>${c.nick?` <i>&ldquo;${c.nick}&rdquo;</i>`:''}`
     : name;
   const story=c.blurb?`<span class="story">${c.blurb}</span>`:'';
-  const tag=`<span class="ag">${name}${c.persona?' · '+c.persona:''}`
-    + `${c.elo?' · ELO '+c.elo:''}</span>`;
-  $('oppWhy').innerHTML=head+story+tag+(c.why||'');
+  // the Elo is on the tile's meter, two inches away
+  $('oppWhy').innerHTML=head+story+(c.why||'');
 }
-let vsBlurbFor=null, curFighters={};
-/* Who that person is, said once, under both tiles: your opponent in Play mode,
-   and in Watch mode whichever side you are pointing at — Red until you do. */
-function updateVsBlurb(){
-  const pick=vsBlurbFor
-    || (humanMode ? (curFighters.redIsYou?curFighters.black:curFighters.red)
-                  : curFighters.red);
-  $('vsBlurb').textContent=(agentChars[pick]||{}).blurb||'';
-}
-for(const id of ['fighterRed','fighterBlack']){
-  const el=document.getElementById(id);
-  el.addEventListener('mouseenter',()=>{
-    const side=id==='fighterRed'?'red':'black';
-    if(curFighters[side+'IsYou']) return;      // your own tile has no sentence
-    vsBlurbFor=curFighters[side]; updateVsBlurb();
-  });
-  el.addEventListener('mouseleave',()=>{ vsBlurbFor=null; updateVsBlurb(); });
-}
+/* The story used to be printed under the matchup as well as under the roster
+   — the same two sentences, twice, on the same screen. It is kept where it
+   reacts to what you point at: under the roster in Play, in the picker in
+   Watch. */
+let curFighters={};
 function renderVersus(){
   let redName,blackName,redIsYou=false,blackIsYou=false;
   if(humanMode){
@@ -1852,10 +2230,6 @@ function renderVersus(){
   $('fighterRed').classList.toggle('pick',!redIsYou);
   $('fighterBlack').classList.toggle('pick',!blackIsYou);
   curFighters={red:redName,black:blackName,redIsYou,blackIsYou};
-  vsBlurbFor=null;
-  updateVsBlurb();
-  $('pickHint').textContent=humanMode
-    ? 'Click your opponent to swap it.' : 'Click a fighter to swap it.';
 }
 
 /* ───────── the roster ─────────
@@ -1870,12 +2244,12 @@ function openRoster(selectId,title){
     const name=o.value, c=agentChars[name]||{};
     const b=document.createElement('button');
     b.className='rcard'+(name===sel.value?' on':'');
-    b.innerHTML=(sigilSvg(c.persona,'#1b1b2b')||'')
+    b.innerHTML=faceHtml(c,'#1b1b2b')
       +'<span class="tx">'
-      +`<span class="nm">${c.persona||name}</span>`
-      +(c.persona?`<span class="ag">${name}</span>`:'')
-      +(c.why?`<span class="wy">${c.why}</span>`:'')
-      +(c.elo?`<span class="el">ELO ${c.elo}</span>`:'')
+      +`<span class="nm">${c.name||name}</span>`
+      +(c.nick?`<span class="ag">&ldquo;${c.nick}&rdquo;</span>`:'')
+      +(c.blurb?`<span class="wy">${c.blurb}</span>`:'')
+      +strengthHtml(c.elo)
       +'</span>';
     b.addEventListener('click',()=>{
       sel.value=name; sel.dispatchEvent(new Event('change')); closeRoster(); });
@@ -1941,8 +2315,6 @@ function lockSetup(on){
   $('sideSel').disabled=!!on;
   for(const b of $('oppGrid').querySelectorAll('button')) b.disabled=!!on;
   $('humanStartBtn').innerHTML=on?'&#8635; NEW GAME':'&#9654; START GAME';
-  $('setupLock').hidden=!on;
-  $('setupHint').hidden=!!on;
   $('humanLiveRow').hidden=!on;
   resignArmed=0;
 }
@@ -1979,6 +2351,7 @@ function showHints(from){
 function setMode(human){
   humanMode=human; stop(); abortStream(); clearSel(); closeRoster();
   moveListClear(); hideCompare(); setInPlay(false); setMyTurn(false); thinking(false);
+  review=null; reviewing=false; $('reviewLine').textContent='';
   lockSetup(false);
   humanSessionId=null; humanTurn=false; awaitingMove=false; legalMoves=[];
   $('modeWatchBtn').classList.toggle('on',!human);
@@ -2014,7 +2387,7 @@ async function beginHumanGame(pick){
   say(humanSide==='black'?aiName()+' opens…':'Starting…');
   try{
     const res=await fetch('/api/move',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({action:'start',humanSide,aiAgent})});
+      body:JSON.stringify({action:'start',humanSide,aiAgent,vary:varyPlay()})});
     const d=await res.json();
     if(d.error){ say('Error: '+d.error,true); return; }
     humanSessionId=d.sessionId;
@@ -2228,7 +2601,7 @@ function buzz(pattern){ try{
   // refusal every time it is asked, so ask only where it means something.
   if(!matchMedia('(pointer:coarse)').matches) return;
   const act=navigator.userActivation;
-  if(navigator.vibrate && $('sound').checked && (!act||act.hasBeenActive))
+  if(navigator.vibrate && snd() && (!act||act.hasBeenActive))
     navigator.vibrate(pattern);
 }catch(e){} }
 function showLoading(on,red,black){ const el=$('loading');
@@ -2241,6 +2614,15 @@ function showLoading(on,red,black){ const el=$('loading');
    whole game and scored every position — tens of seconds for a slow pairing.
    Now each ply is streamed as it happens, so the match starts at once and the
    viewer watches it unfold instead of waiting for a recording. */
+/* Every agent here is a function of the position, so the same pairing replays
+   the same game — correct, and the reason the Elo table reproduces, but to an
+   audience it looks like a recording. This toggle lets each agent use the
+   choice it already has: the networks sample from their own policy instead of
+   taking the argmax, and Minimax tosses a coin between moves its search
+   scored exactly equal. The move is still the model's; only the tie-break
+   changes, so strength does not. Off by default: a demo should be repeatable
+   unless you ask for it not to be. */
+function varyPlay(){ return !!$('varyChk').checked; }
 let es=null, streaming=false;
 function abortStream(){ if(es){ es.close(); es=null; } streaming=false; }
 
@@ -2256,7 +2638,7 @@ $('playBtn').addEventListener('click',()=>{
   showLoading(true,red,black);        // only until the first frame lands
 
   es=new EventSource('/api/play/stream?red='+encodeURIComponent(red)
-    +'&black='+encodeURIComponent(black));
+    +'&black='+encodeURIComponent(black)+(varyPlay()?'&vary=1':''));
 
   es.addEventListener('meta',e=>{
     $('srcTxt').textContent='eval: '+JSON.parse(e.data).source; });
@@ -2268,7 +2650,9 @@ $('playBtn').addEventListener('click',()=>{
     moveListAdd(game.frames.length-1);
     if(idx<0){ showLoading(false); showFrame(0,false); start(); }
     else if(!playing) drawCurve(idx);         // keep the curve growing while paused
-    if(streaming) say(`live — ${game.plies} move${game.plies===1?'':'s'} played`);
+    // the count is above the board and the list is beside it; the status
+    // line does not need to be the third place it is written
+    if(streaming) say('live');
   });
 
   es.addEventListener('done',e=>{
@@ -2330,7 +2714,120 @@ function wipeToApp(){
     setTimeout(()=>{ wipe.classList.remove('reveal'); }, 480);
   }, 470);
 }
+/* ───────── the landing board ─────────
+   A real game, recorded from Minimax d1 against itself, replayed behind the
+   title one move a second. It is baked in as four digits per move (fr fc tr
+   tc) rather than fetched, so the landing needs no server, no network and no
+   wait — and so it is still a game that was actually played, not an
+   animation someone drew.
+
+   Pieces are drawn as the discs they are, without their characters: at 17%
+   opacity behind type, a glyph is mud, and the shapes alone read as a board
+   from the back of a room. */
+const HERO_MOVES='21919091279798970010605001225040304062520224524224426454031454443444665604035646364668580313584838487181062877870726817108187181102081711323718114258171051471811405817105147181';
+/* The band shows itself only if the art is there, the same deal the
+   portraits get: drop the file in, it appears; delete it, nothing breaks. */
+(function parkBand(){
+  const layers=[['parkFront','assets/landing/park.png',1],
+                ['parkBack','assets/landing/park-far.png',0.72]];
+  const sized=[];
+  const fit=()=>{
+    const bh=$('parkBand').clientHeight;
+    for(const [el,img,scale] of sized){
+      // the strip is drawn at the band's height, so its drawn WIDTH — which is
+      // how far one full cycle has to travel — follows from its aspect ratio
+      const w=img.naturalWidth*(bh*scale)/img.naturalHeight;
+      el.style.setProperty('--panw',Math.round(w)+'px');
+    }
+  };
+  for(const [id,src,scale] of layers){
+    const probe=new Image();
+    probe.onload=()=>{
+      $(id).style.backgroundImage=`url(${src})`;
+      $('parkBand').hidden=false;
+      sized.push([$(id),probe,scale]);
+      fit();
+    };
+    probe.src=src;
+  }
+  addEventListener('resize',fit);
+})();
+const heroCv=$('heroBoard'), heroCx=heroCv.getContext('2d');
+let heroPieces=[], heroAt=0, heroTimer=null, heroLast=null;
+function heroReset(){
+  // engine coordinates: Red on rows 0-3, Black on rows 6-9
+  heroPieces=[];
+  const back=[0,1,2,3,4,5,6,7,8];
+  for(const c of back){ heroPieces.push({r:0,c,red:true}); heroPieces.push({r:9,c,red:false}); }
+  for(const c of [1,7]){ heroPieces.push({r:2,c,red:true}); heroPieces.push({r:7,c,red:false}); }
+  for(const c of [0,2,4,6,8]){ heroPieces.push({r:3,c,red:true}); heroPieces.push({r:6,c,red:false}); }
+  heroAt=0; heroLast=null;
+}
+function heroStep(){
+  if(heroAt*4>=HERO_MOVES.length){ heroReset(); heroDraw(); return; }
+  const d=HERO_MOVES.slice(heroAt*4,heroAt*4+4).split('').map(Number);
+  heroAt++;
+  const from=heroPieces.find(p=>p.r===d[0]&&p.c===d[1]);
+  if(!from){ heroReset(); heroDraw(); return; }
+  heroPieces=heroPieces.filter(p=>!(p.r===d[2]&&p.c===d[3]));   // the capture
+  from.r=d[2]; from.c=d[3];
+  heroLast={r:d[2],c:d[3]};
+  heroDraw();
+}
+function heroDraw(){
+  const w=heroCv.clientWidth, h=heroCv.clientHeight, dpr=Math.min(devicePixelRatio||1,2);
+  if(!w||!h) return;
+  if(heroCv.width!==Math.round(w*dpr)){ heroCv.width=Math.round(w*dpr); heroCv.height=Math.round(h*dpr); }
+  const cx=heroCx; cx.setTransform(dpr,0,0,dpr,0,0); cx.clearRect(0,0,w,h);
+  // a 9x10 board, as big as fits, centred
+  const step=Math.min(w/10.5,h/11.5), bw=step*8, bh=step*9;
+  const ox=(w-bw)/2, oy=(h-bh)/2;
+  cx.strokeStyle='#1b1b2b'; cx.lineWidth=2; cx.lineCap='square';
+  for(let r=0;r<10;r++){ cx.beginPath(); cx.moveTo(ox,oy+r*step); cx.lineTo(ox+bw,oy+r*step); cx.stroke(); }
+  for(let c=0;c<9;c++){
+    // the river: the two long files break, every other file runs the full height
+    if(c===0||c===8){ cx.beginPath(); cx.moveTo(ox+c*step,oy); cx.lineTo(ox+c*step,oy+bh); cx.stroke(); }
+    else { cx.beginPath(); cx.moveTo(ox+c*step,oy); cx.lineTo(ox+c*step,oy+4*step);
+           cx.moveTo(ox+c*step,oy+5*step); cx.lineTo(ox+c*step,oy+bh); cx.stroke(); }
+  }
+  for(const [r0,r1] of [[0,2],[7,9]]){                        // the two palaces
+    cx.beginPath();
+    cx.moveTo(ox+3*step,oy+r0*step); cx.lineTo(ox+5*step,oy+r1*step);
+    cx.moveTo(ox+5*step,oy+r0*step); cx.lineTo(ox+3*step,oy+r1*step); cx.stroke();
+  }
+  const rad=step*0.42;
+  for(const p of heroPieces){
+    const x=ox+p.c*step, y=oy+p.r*step;
+    cx.beginPath();                                            // the octagon token
+    for(let i=0;i<8;i++){ const a=Math.PI/8+i*Math.PI/4;
+      const px=x+Math.cos(a)*rad, py=y+Math.sin(a)*rad;
+      i?cx.lineTo(px,py):cx.moveTo(px,py); }
+    cx.closePath();
+    cx.fillStyle=p.red?'#e23b2e':'#3b5bdb'; cx.fill();
+    cx.fillStyle='#fffdf7'; cx.beginPath();
+    for(let i=0;i<8;i++){ const a=Math.PI/8+i*Math.PI/4;
+      const px=x+Math.cos(a)*rad*0.55, py=y+Math.sin(a)*rad*0.55;
+      i?cx.lineTo(px,py):cx.moveTo(px,py); }
+    cx.closePath(); cx.fill();
+  }
+  if(heroLast){                                                // where it just landed
+    const x=ox+heroLast.c*step, y=oy+heroLast.r*step;
+    cx.strokeStyle='#c9a227'; cx.lineWidth=3;
+    cx.strokeRect(x-rad*1.15,y-rad*1.15,rad*2.3,rad*2.3);
+  }
+}
+function heroStart(){
+  if(heroTimer) return;
+  heroReset(); heroDraw();
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+  heroTimer=setInterval(heroStep,1000);
+}
+function heroStop(){ clearInterval(heroTimer); heroTimer=null; }
+addEventListener('resize',()=>{ if(heroTimer||$('landing').classList.contains('show')) heroDraw(); });
+heroStart();
+
 $('startBtn').addEventListener('click',()=>{
+  heroStop();
   audio(); soundStart();
   $('landing').classList.add('fade');
   setTimeout(()=>{
@@ -2345,6 +2842,7 @@ $('backBtn').addEventListener('click',()=>{
   setInPlay(false); hideCompare();
   $('app').classList.remove('show');
   $('landing').classList.add('show');
+  heroStart();                       // the landing board picks up where it left off
 });
 
 /* The piece sprites are one SVG of <symbol>s (scripts/make_piece_sprites.py).

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import os
 
+import numpy as np
+
 from src.agents.base_agent import BaseAgent
 from src.agents.minimax_agent import MinimaxAgent
 from src.agents.random_agent import RandomAgent
@@ -62,17 +64,27 @@ def available_agents() -> list[str]:
 AGENT_NAMES: list[str] = available_agents()
 
 
-def make_agent(name: str, *, mcts_sims: int = 100) -> BaseAgent:
+def make_agent(name: str, *, mcts_sims: int = 100, varied: bool = False) -> BaseAgent:
     """Instantiate an agent by its display name.
 
     ``mcts_sims`` sets the MCTS agent's search width; the simulation ablation
     showed strength is nearly flat in this count, so the demo can use fewer for
     a big speed-up without materially weakening the agent.
+
+    ``varied`` is for the demo, never for evaluation. Every agent here is a
+    function of the position — same position in, same move out — so the same
+    pairing replays the same game, which is correct and is what makes the Elo
+    table reproducible, but to an audience it can look like a recording. With
+    ``varied`` the agents use the choice they already carry: the networks
+    sample from their own policy instead of taking the argmax, and Minimax
+    tosses a coin between moves its search scored exactly equal. The move is
+    still the model's; only the tie-breaking changes.
     """
+    rng = np.random.default_rng() if varied else None
     if name == "Random":
         return RandomAgent()
     if name.startswith("Minimax d"):
-        return MinimaxAgent(depth=int(name.rsplit("d", 1)[1]))
+        return MinimaxAgent(depth=int(name.rsplit("d", 1)[1]), rng=rng)
     if name == "Pikafish MAX":
         from src.agents.engine_agent import EngineAgent
 
@@ -84,10 +96,15 @@ def make_agent(name: str, *, mcts_sims: int = 100) -> BaseAgent:
         if name == "MCTS v2":
             from src.agents.mcts_agent import MCTSAgent
 
-            return MCTSAgent(net, n_simulations=mcts_sims, name="MCTS v2")
+            return MCTSAgent(
+                net, n_simulations=mcts_sims, name="MCTS v2",
+                deterministic=not varied,
+            )
         from src.agents.neural_agent import NeuralAgent
 
-        return NeuralAgent(net, name=name, device="cpu")
+        return NeuralAgent(
+            net, name=name, device="cpu", deterministic=not varied,
+        )
     raise ValueError(f"unknown agent: {name!r}")
 
 

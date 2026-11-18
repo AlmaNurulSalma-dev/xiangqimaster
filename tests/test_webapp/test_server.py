@@ -16,6 +16,7 @@ from __future__ import annotations
 import pytest
 
 from src.environment.board import Board
+from src.environment.move_generator import generate_legal_moves
 from src.utils.config import BLACK, CHARIOT, GENERAL, RED
 from webapp import server
 
@@ -368,3 +369,31 @@ def test_assets_cannot_be_escaped(live_server):
 
 def test_unknown_paths_are_refused(live_server):
     assert _get(live_server, "/nonsense")[0] == 404
+
+
+# ─── post-game review ──────────────────────────────────────────────────────
+
+
+def test_review_says_so_when_no_engine_is_installed(monkeypatch):
+    """The review is argued by the engine; without one it declines rather than
+    inventing verdicts."""
+    monkeypatch.setattr(
+        server, "_review_engine", lambda: (False, lambda: None)
+    )
+    out = server.review_game([[2, 1, 2, 4]])
+    assert out["engine"] is None
+    assert out["plies"] == []
+
+
+def test_general_squares_counts_only_the_generals_own_moves():
+    """Pressure is read off the position: a General with nowhere to step is the
+    plainest statement of it there is."""
+    board = Board()
+    # from the opening both Generals have exactly one square to step to
+    assert server._general_squares(board, RED) == 1
+    assert server._general_squares(board, -RED) == 1
+
+
+def test_mobility_matches_the_move_generator():
+    board = Board()
+    assert server._mobility(board, RED) == len(generate_legal_moves(board, RED))

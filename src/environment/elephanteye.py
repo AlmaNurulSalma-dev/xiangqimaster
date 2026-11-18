@@ -168,6 +168,49 @@ class ElephantEyeEngine:
                 break
         return score_cp, is_mate
 
+    def analyse(
+        self, board: Board, *, depth: int | None = None
+    ) -> tuple[int, bool, FullMove | None]:
+        """One search, three answers: ``(score_cp, is_mate, best_move)``.
+
+        ``evaluate()`` throws the engine's move away and ``bestmove()`` throws
+        its score away, so asking for both costs two searches. A post-game
+        review wants both at every position, which doubles the wait for no
+        reason — this reads them out of the same search.
+        """
+        assert self.proc is not None and self.proc.stdout is not None
+        self._send(f"position fen {board_to_fen(board)}")
+        self._send(f"go depth {depth or self.depth}")
+        score_cp = 0
+        is_mate = False
+        best: FullMove | None = None
+        for _ in range(self.read_limit):
+            line = self.proc.stdout.readline()
+            if line == "":
+                raise RuntimeError("engine ended before 'bestmove'")
+            text = line.strip()
+            if text.startswith("info") and " score " in text:
+                toks = text.split()
+                try:
+                    i = toks.index("score")
+                    kind, value = toks[i + 1], int(toks[i + 2])
+                except (ValueError, IndexError):
+                    continue
+                if kind == "cp":
+                    score_cp, is_mate = value, False
+                elif kind == "mate":
+                    score_cp = 30000 - abs(value) if value >= 0 else -(30000 - abs(value))
+                    is_mate = True
+            elif text.startswith("bestmove"):
+                parts = text.split()
+                if len(parts) > 1 and parts[1] not in ("(none)", "none", "null"):
+                    try:
+                        best = ucci_to_move(parts[1])
+                    except Exception:
+                        best = None
+                break
+        return score_cp, is_mate, best
+
     def close(self) -> None:
         if self.proc is None:
             return

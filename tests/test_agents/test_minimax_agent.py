@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import numpy as np
+
 from src.agents.minimax_agent import MinimaxAgent
 from src.environment import action_space, rules
 from src.environment.board import Board
@@ -83,3 +85,25 @@ def test_deeper_search_still_legal_on_a_small_position():
 
 def test_agent_has_descriptive_name():
     assert MinimaxAgent(depth=4).name == "Minimax(d=4)"
+
+
+def test_without_an_rng_the_same_position_always_gives_the_same_move():
+    """The default is strictly deterministic — this is what makes every Elo
+    figure in the evaluation reproducible."""
+    board = Board()
+    moves = {MinimaxAgent(depth=2).select_move(board.clone()) for _ in range(3)}
+    assert len(moves) == 1
+
+
+def test_an_rng_breaks_ties_without_leaving_the_legal_moves():
+    """With an rng the agent varies between moves its search scored equal, so
+    the demo does not replay one game. It must still play a legal move, and
+    the variation must be real."""
+    board = Board()
+    picks = [
+        MinimaxAgent(depth=2, rng=np.random.default_rng(s)).select_move(board.clone())
+        for s in range(8)
+    ]
+    legal = {action_space.move_to_index(m) for m in generate_legal_moves(board)}
+    assert set(picks) <= legal
+    assert len(set(picks)) > 1
