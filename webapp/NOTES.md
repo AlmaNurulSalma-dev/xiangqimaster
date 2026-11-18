@@ -2,8 +2,8 @@
 
 Handoff notes for the interactive demo (`webapp/`). Written so a new session can
 pick the work up without re-reading the whole repository. Everything here was
-true on **17 Nov 2026**; check `git log` and `git status` before trusting the
-status section.
+true on **18 Nov 2026**, at commit `73a099b`; check `git log` and `git status`
+before trusting the status section.
 
 For the research context see `docs/13-WORKLOG.md` and
 `research/13_advisor_consultation.md`. For *this* directory, read on.
@@ -31,7 +31,42 @@ C:/Python314/python.exe webapp/server.py      # http://localhost:8502
 the MCTS agent, but is not required.
 
 Tests: `C:/Python314/python.exe -m pytest tests/test_webapp tests/test_dashboard -q`
-(43 tests, ~20 s, no engine or checkpoints needed).
+(46 tests, ~25 s, no engine or checkpoints needed).
+
+---
+
+## Where it stands (18 Nov 2026)
+
+Nothing is in flight: the working tree is clean at `73a099b` and every test
+passes. The demo is feature-complete for the defence as far as anyone has
+asked. The sections below are in the order the work happened; the newest ones
+are at the END of this file, and these are the ones a new session is most
+likely to need:
+
+* **Move grading and the post-game review** — every ply gets a verdict
+  (BRILLIANT / BEST / GOOD / INACCURACY / MISTAKE / BLUNDER) as a badge on the
+  landing square, a mark in the move list and a sentence under the board. At
+  game over Pikafish reads the whole game back at depth 10 and the verdicts
+  are re-argued against the move it would have played.
+* **The landing screen** — a real recorded game replaying behind the title,
+  and a scrolling pavement full of players along the foot.
+* **The cast** — nine pixel portraits (eight opponents and the player), each
+  with a name, a nickname and a two-sentence story. Adding one is dropping a
+  PNG into `webapp/assets/portraits/`; the prompts that drew them are in
+  `PROMPTS.md` beside them.
+* **"Vary play"** — a toggle that lets the agents break ties by chance, so a
+  rematch is a different game. Off by default.
+
+Known gaps, none of them asked for yet:
+
+* `webapp/assets/landing/park-far.png` (the far parallax layer) was never
+  drawn; the band works without it. The prompt is in
+  `assets/landing/PROMPTS.md`.
+* The four source images behind `park.png` are NOT in the repository — only
+  `park_cropped.png`, which is what the current strip was built from. A finer
+  rebuild would need them again.
+* The review needs Pikafish. Without it the app says so and leaves the
+  first-pass verdicts (from the advantage curve) alone.
 
 ## The two files
 
@@ -45,6 +80,7 @@ Tests: `C:/Python314/python.exe -m pytest tests/test_webapp tests/test_dashboard
 | `POST /api/play` | the same game, computed whole. Fallback only |
 | `POST /api/move` | human-vs-AI, one move at a time. Replies carry `legal` |
 | `POST /api/compare` | several agents' answers to ONE position |
+| `POST /api/review` | a finished game, judged move by move by Pikafish |
 | `GET /assets/…` | the piece sprites |
 
 Key pieces: `PieceTracker` (stable id per piece so the browser can animate),
