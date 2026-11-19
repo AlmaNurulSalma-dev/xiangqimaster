@@ -123,10 +123,12 @@ So the honest version of the H3 claim is **not** "six methods converge on 1690".
 all sit several hundred Elo below a mid-depth Pikafish."** That is still a strong, publishable
 ceiling claim — and it is the one the data supports.
 
-Correcting this makes §6.2 of the rewrite plan (geometry of the agent pool) more important, not
-less: if the paradigms are statistically inseparable, the interesting question becomes whether
-they are *the same player* or *a non-transitive cluster of different players*. Nash clustering
-and 3-cycle counts answer that, and they are invariant to the pool re-centring problem.
+(An earlier version of this paragraph went on to propose measuring whether the inseparable
+paradigms are *the same player* or *a non-transitive cluster of different players*, via Nash
+clustering and 3-cycle counts. That is out of scope: the JiangJun rewrite is structure and
+writing style only, and their analytical apparatus is not being adopted — see
+`research/18_paper_rewrite_plan.md` §0. The "no separation" claim itself stands on the Elo
+CIs alone and needs no extra machinery.)
 
 ### 2.3 What this requires
 

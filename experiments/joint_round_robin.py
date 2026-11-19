@@ -11,9 +11,10 @@ Why this module exists, and why it is not ``exp1_main_comparison``:
   scale can be shifted so the engine sits at its known rating, which makes every
   other rating absolute rather than pool-relative.
 * **A recorded run.** No script ever recorded which agents were in a pool or in
-  what order, which is what made the old head-to-head CSVs unrepairable (see
+  what order, so the orientation of each cell in the old head-to-head CSVs was
+  left implicit (those files are recoverable, but only by solving for it — see
   ``results/STALE-HEAD-TO-HEAD.md``). This module writes a manifest and keys
-  every pair canonically, so orientation can never be ambiguous again.
+  every pair canonically, so orientation is never implicit again.
 * **Resumable.** Hundreds of games per pair over a dozen agents runs for days on
   one machine. Pair results are appended to ``pairs.jsonl`` as they finish, and
   ``resume=True`` picks up where a killed run stopped.
