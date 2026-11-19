@@ -37,8 +37,9 @@ if (-not $Tectonic) { $Tectonic = Find-Engine "tectonic" }
 
 if ($Tectonic -and (Test-Path $Tectonic)) {
     Write-Host "Building with tectonic: $Tectonic"
-    # --keep-intermediates so the .bbl survives for inspection if bibtex misbehaves.
-    & $Tectonic -X compile main.tex --keep-intermediates --synctex
+    # --keep-intermediates so the .bbl survives if bibtex misbehaves; --keep-logs
+    # so main.log is there both for debugging and for the page count below.
+    & $Tectonic -X compile main.tex --keep-intermediates --keep-logs --synctex
     if ($LASTEXITCODE -ne 0) { throw "tectonic failed with exit code $LASTEXITCODE" }
 }
 elseif (Find-Engine "latexmk") {
@@ -73,12 +74,17 @@ No LaTeX engine found. Pick one:
 }
 
 if (Test-Path "main.pdf") {
+    # The page tree lives inside a compressed object stream, so it cannot be read
+    # out of the raw PDF bytes. The TeX log states the count directly.
     $pages = "unknown"
-    try {
-        $raw = [System.IO.File]::ReadAllText("main.pdf", [System.Text.Encoding]::Latin1)
-        $pages = ([regex]::Matches($raw, "/Type\s*/Page[^s]")).Count
-    } catch {}
+    if (Test-Path "main.log") {
+        $m = Select-String -Path "main.log" -Pattern "Output written on .*\((\d+) pages?" |
+             Select-Object -Last 1
+        if ($m) { $pages = $m.Matches[0].Groups[1].Value }
+    }
     "{0}  ({1:N0} bytes, {2} pages)" -f (Resolve-Path main.pdf), (Get-Item main.pdf).Length, $pages
+    $under = (Select-String -Path "main.log" -Pattern "Underfull" -ErrorAction SilentlyContinue).Count
+    if ($under) { "note: $under underfull hbox warnings (cosmetic line breaking)" }
 } else {
     Write-Error "build reported success but main.pdf is missing"
     exit 1

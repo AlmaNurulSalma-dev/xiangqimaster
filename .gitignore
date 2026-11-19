@@ -85,3 +85,4 @@ research/paper/*.out
 research/paper/*.synctex.gz
 research/paper/*.fls
 research/paper/*.fdb_latexmk
+research/paper/main.pdf
