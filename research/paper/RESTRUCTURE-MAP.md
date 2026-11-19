@@ -10,7 +10,7 @@ verified mechanically, see "Checks" below.
 |---|---|---|
 | 1 Introduction | 1 Introduction | unchanged |
 | 2 Related Work | 2 Related Work | unchanged, incl. `tab:gap` |
-| 3 Xiangqi: the Game | 3 Xiangqi: the Game | `fig:board` moved out of the Introduction (figure only -- see the note below) |
+| 3 Xiangqi: the Game | 3 Xiangqi: the Game | `fig:board` plus the game-description clause, both moved out of the Introduction |
 | 4 Real-World Xiangqi Data Analysis | 4 Xiangqi Game Data | the **Data** paragraph moved out of Methodology; `fig:tensor` moved here |
 | 5 JiangJun: the Method | 5 The Paradigm League: the Method | the old **Proposed Methodology**, with its run-in headings promoted to subsections: 5.1 Design · 5.2 Shared components · 5.3 The four agents · 5.4 Procedure · 5.5 Evaluation metrics |
 | 6 Experiment Results | 6 Experiment Results | the old **Expected Results**: 6.1 Expected outcomes (H1–H3, `fig:elo`) · 6.2 Threats to validity |
@@ -31,39 +31,39 @@ verified mechanically, see "Checks" below.
 | all 10 citations | — | unchanged |
 | abstract, keywords, title, author | — | unchanged |
 
-## Additions: none (removed on request)
+## Additions: one word
 
 The four short passages that an earlier version of this file listed have been **deleted**.
-The paper is now a pure move: a word-multiset diff against the proposal reports
-`LOST: NONE` **and** `ADDED: NONE`. Every word in the paper is a word you wrote.
+The paper is a move, not a rewrite: the word-multiset diff against the proposal reports
+`LOST: NONE`, and the only addition is the single word "is", explained below.
 
 The five `\label{sec:*}` anchors are kept. They add no words and produce no output; they are
 there so sections can be cross-referenced later. LaTeX does not warn about unused labels.
 
-### One consequence you should look at
+### Section 3 now carries one of your own sentences
 
-Section 3 now contains **only** `fig:board` and no body text, because the sentences that
-described the game were mine and are gone. `figure*` floats to the top of a page, so in the
-rendered PDF the heading "III. Xiangqi: the Game" will be followed immediately by "IV.
-Xiangqi Game Data", with nothing between them. That is a visible formatting defect, not just
-an aesthetic preference.
+Section 3 was left holding only `fig:board`, which floats to the top of a page, so its
+heading would have been followed immediately by section 4's. Fixed by **moving** the
+descriptive clause out of the Introduction's "Motivation and problem" sentence:
 
-Three ways out, in order of how little they touch:
+- Introduction, before: "...are unanswered, especially for *Xiangqi* (象棋, Chinese
+  Chess)---a culturally major but academically under-served game with a larger 9x10 board,
+  higher branching than chess, a cannon that captures by jumping a screen, and the unusual
+  rule that *stalemate is a loss* (Fig. 1)."
+- Introduction, after: "...are unanswered, especially for *Xiangqi* (象棋, Chinese Chess)."
+- Section 3 now opens with that clause, turned into a standalone sentence.
 
-1. **Move one of your own sentences into §3.** The Introduction's "Motivation and problem"
-   paragraph already describes the board, the cannon, the blockable horse's leg and
-   stalemate-is-a-loss. Splitting that clause out into §3 is still a *move* of your words,
-   not new writing.
-2. **Drop §3** and leave `fig:board` in the Introduction, as the proposal had it. The layout
-   then has six sections instead of seven.
-3. **Leave it.** Acceptable if you will write §3 yourself before submission.
+**Exact cost: one word.** The word diff reports `ADDED: {is, emph, Xiangqi, zh, Chinese,
+Chess}` — `emph` and `zh` are LaTeX macros, and `Xiangqi (象棋, Chinese Chess)` is the name
+repeated from the sentence the clause was split out of, because a standalone sentence needs
+a subject. The only new English word in the whole paper is **"is"**. `LOST` remains `NONE`.
 
 ## Checks run
 
 - `\label`, `\includegraphics`, `\cite` and `\caption` counts: every one present in the
   proposal is present in the paper (7→12 labels, the 5 new ones being section cross-references).
 - Word-multiset diff of the whole body, ignoring section names and run-in headings:
-  **nothing lost and nothing added**.
+  **nothing lost**; one word added (see Section 3 above).
 
 ## Not done
 
