@@ -335,19 +335,24 @@
   /* ───────── how good was that move? ─────────
      The badge sits on the square the piece landed on, at its top-right
      corner, the way a chess site marks the move it has just judged. It is a
-     verdict on a move, so it rides the board, not a panel somewhere else. */
-  .mbadge{position:absolute;width:9.5%;aspect-ratio:1;transform:translate(25%,-75%);
-    border-radius:50%;display:flex;align-items:center;justify-content:center;
-    font-family:var(--pix);font-size:clamp(7px,1.1vw,11px);color:#fff;
-    border:2px solid var(--ink);pointer-events:none;opacity:0;z-index:5;
-    transition:opacity .15s;letter-spacing:0}
+     verdict on a move, so it rides the board, not a panel somewhere else.
+     Each verdict is a 32x32 pixel-art sprite in assets/badges, drawn on the
+     same circle so the six sit together as one set. At 6.5% of the board it
+     lands near its native 32px, which is why it stays crisp. It sits off the
+     piece's top-right corner, where the diagonal is almost always empty — on
+     the rank or the file it would fall between two pieces and read as either
+     one's. On the far file and the top rank it tucks back inside instead. */
+  .mbadge{position:absolute;width:6.5%;aspect-ratio:1;transform:translate(14%,-114%);
+    background-repeat:no-repeat;background-position:center;background-size:contain;
+    image-rendering:pixelated;
+    pointer-events:none;opacity:0;z-index:5;transition:opacity .15s}
   .mbadge.show{opacity:1}
-  .mbadge.g-brilliant{background:#17a2a2}
-  .mbadge.g-best{background:#2ea043}
-  .mbadge.g-good{background:#6a9b3f}
-  .mbadge.g-inaccuracy{background:#c9a227;color:var(--ink);border-color:var(--ink)}
-  .mbadge.g-mistake{background:#e08b2e}
-  .mbadge.g-blunder{background:#e23b2e}
+  .mbadge.g-brilliant{background-image:url('assets/badges/brilliant.png')}
+  .mbadge.g-best{background-image:url('assets/badges/best.png')}
+  .mbadge.g-good{background-image:url('assets/badges/good.png')}
+  .mbadge.g-inaccuracy{background-image:url('assets/badges/inaccuracy.png')}
+  .mbadge.g-mistake{background-image:url('assets/badges/mistake.png')}
+  .mbadge.g-blunder{background-image:url('assets/badges/blunder.png')}
   /* the same verdict, in the move list */
   .movelist .gr{font-family:var(--pix);font-size:8px;margin-left:4px}
   .gr.g-brilliant{color:#17a2a2} .gr.g-best{color:#2ea043} .gr.g-good{color:#6a9b3f}
@@ -1864,10 +1869,11 @@ function showGrade(k){
   place(moveBadge,m.tc,m.tr);
   // top-right of the piece, except on the far file, where that would hang off
   // the board — there it tucks in on the left instead
-  moveBadge.style.transform=(m.tc>=8?'translate(-85%,-75%)':'translate(25%,-75%)')
-    +(m.tr===0?' translateY(55%)':'');
+  moveBadge.style.transform=(m.tc>=8?'translate(-114%,-114%)':'translate(14%,-114%)')
+    +(m.tr===0?' translateY(128%)':'');
   moveBadge.className='mbadge show g-'+g.key;
-  moveBadge.textContent=g.tag;
+  moveBadge.textContent='';
+  moveBadge.title=g.word;
   note.innerHTML=`<b class="g-${g.key}">${g.word}</b>${gradeWhy(g,k)}`;
 }
 /* the same verdict in the list, once the reply that proves it has arrived */
