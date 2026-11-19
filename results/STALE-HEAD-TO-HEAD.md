@@ -1,4 +1,4 @@
-# ⚠ The committed head-to-head CSVs are unusable — do not cite them
+# ⚠ The committed head-to-head CSVs are wrong, but recoverable — do not cite them as they stand
 
 **Date:** 2026-11-19 · **Fixed in:** `experiments/exp1_main_comparison.py` (`_write_head_to_head`)
 **Regression test:** `tests/test_experiments/test_exp1.py::test_head_to_head_matrix_is_score_based_and_mirror_consistent`
@@ -21,38 +21,82 @@ draws.
 The writer now uses `stats.score` on both sides, so the matrix is mirror-consistent
 (`cell[a][b] + cell[b][a] == 1`) and the header names the statistic.
 
-## Why these files cannot be repaired in place
+## These files CAN be repaired in place (corrects an earlier claim in this file)
 
-Recovering the correct score needs to know, per pair, *which* of the two cells was the
-`win_rate` one. That depends on the insertion order of the `agents` dict passed to `run_exp1`,
-because `round_robin` iterates `list(agents)` while the CSV is written alphabetically. **No
-runner script recorded that order** — these round-robins were run ad hoc, and nothing in the
-repo captures the agent dict (`grep -rl run_exp1` finds only the module, the tests and docs).
+An earlier version of this note said the files were unrecoverable. **That was wrong**, and the
+reasoning behind it was incomplete. It argued that recovering the correct score needs to know,
+per pair, which of the two cells held the `win_rate` — that this depends on the insertion order
+of the `agents` dict passed to `run_exp1` (because `round_robin` iterates `list(agents)` while
+the CSV is written alphabetically), that no runner script recorded that order, and that both
+orientations imply the same inequality `cell[i][j] + cell[j][i] <= 1`.
 
-Algebraically the ambiguity does not resolve either: both orientations imply the same
-inequality (`cell[i][j] + cell[j][i] <= 1`), so the files are genuinely undecidable.
+Each of those statements is true, but the conclusion does not follow, because it only ever
+considered the matrix in isolation. **`exp1_elo.csv` is a second, independent source of
+information.** Its `score` column is unaffected by the bug (`_aggregate_score` reads
+`stats.score` directly), and it gives one linear constraint per agent on the per-pair scores.
 
-**Therefore the tournaments must be re-run.** The Elo columns in `exp1_elo.csv` are unaffected
-by this bug (`fit_ratings` reads `stats.score` directly), but they remain pool-relative and
-too thin to separate agents — see `research/19_paradigm_decision.md` §2.2.
+For each pair `(p,q)` with `x = cell[p][q]` and `y = cell[q][p]`, exactly two readings exist:
+
+| orientation | `score(p)` | `score(q)` |
+|---|---|---|
+| pair stored as `(p,q)` | `1 - y` | `y` |
+| pair stored as `(q,p)` | `x` | `1 - x` |
+
+That is one binary unknown per pair — 21 of them for a 7-agent pool — against 7 known agent
+totals. Brute-forcing all 2²¹ assignments and keeping those that reproduce every agent's total
+to within the CSV's 3-decimal rounding resolves **every pair uniquely**.
+
+### Verification
+
+Recovery was checked against a constraint *not used in solving*: feeding the recovered per-pair
+scores back through `elo.fit_ratings` must reproduce the `elo` column of `exp1_elo.csv`.
+
+| result set | consistent assignments | ambiguous pairs | refit vs `elo.csv` |
+|---|---|---|---|
+| `exp1` | 2 | 0 | matches (< 1 Elo) |
+| `exp1_agent3` | 2 | 0 | matches |
+| `exp1_agent3_20iter` | 2 | 0 | matches |
+| `exp1_agent3_v2` | 4 | 0 | matches |
+| `exp_bignet` | 1 | 0 | matches |
+| `exp_distill` | 8 | 0 | matches |
+
+Where several assignments satisfy the totals, they *agree on every pair's score* — the
+remaining freedom is only in pairs whose two orientations give the identical value, so the
+recovered matrix is unique in all six cases.
+
+(That the matrix is genuinely corrupt is confirmed independently: in `exp1`, **20 of 21** pairs
+have `x + y != 1`, which a true score matrix can never do.)
+
+### What this does and does not change
+
+It means **no games have to be replayed to recover the head-to-head matrices**, and
+`figures/headtohead.png` can be regenerated from the repaired CSVs.
+
+It does **not** rescue these results for the paper. The remaining problems are untouched by the
+repair: ratings are pool-relative and not comparable across the six tables, and several pairs
+were played over as few as four games, so confidence intervals overlap almost everywhere — see
+`research/19_paradigm_decision.md` §2.2. The joint round-robin is still needed, for statistical
+power and the Pikafish anchor, not for data recovery.
 
 ## Affected artifacts
 
 | File | Status |
 |---|---|
-| `exp1/exp1_head_to_head.csv` | **unusable** — mixed statistics |
-| `exp1_agent3/exp1_head_to_head.csv` | **unusable** |
-| `exp1_agent3_20iter/exp1_head_to_head.csv` | **unusable** |
-| `exp1_agent3_v2/exp1_head_to_head.csv` | **unusable** |
-| `exp_bignet/exp1_head_to_head.csv` | **unusable** |
-| `exp_distill/exp1_head_to_head.csv` | **unusable** |
-| `figures/headtohead.png` | **unusable** — plotted from the above; appears as Fig. 5 right panel in `research/proposal/main.tex` |
+| `exp1/exp1_head_to_head.csv` | **wrong as written** — mixed statistics; recoverable |
+| `exp1_agent3/exp1_head_to_head.csv` | **wrong as written**; recoverable |
+| `exp1_agent3_20iter/exp1_head_to_head.csv` | **wrong as written**; recoverable |
+| `exp1_agent3_v2/exp1_head_to_head.csv` | **wrong as written**; recoverable |
+| `exp_bignet/exp1_head_to_head.csv` | **wrong as written**; recoverable |
+| `exp_distill/exp1_head_to_head.csv` | **wrong as written**; recoverable |
+| `figures/headtohead.png` | **wrong** — plotted from the above; appears as Fig. 5 right panel in `research/proposal/main.tex`; regenerate after repair |
 | `*/exp1_elo.csv` | numerically correct, but pool-relative and under-powered |
 | `figures/*_elo.png` | same caveat as the Elo CSVs |
 
 ## What to do next
 
-Re-run as **one joint round-robin** containing every agent in
+Repair the six CSVs with the recovery above, regenerate `headtohead.png`, and re-caption it
+as a score matrix. Separately — and for different reasons — re-run as **one joint round-robin**
+containing every agent in
 `research/19_paradigm_decision.md` §1 plus Pikafish, in a single pool, with enough games per
 pair for non-overlapping confidence intervals (hundreds, not the 20–50 used so far). Commit the
 runner script this time so the agent order and configuration are reproducible.
