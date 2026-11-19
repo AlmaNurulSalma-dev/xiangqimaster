@@ -1,4 +1,4 @@
-"""Plot the head-to-head win-rate matrix as a heatmap (for the proposal/thesis).
+"""Plot the head-to-head score matrix as a heatmap (for the proposal/thesis).
 
 Reads a round-robin head-to-head CSV (agent x opponent, cell = row agent's mean
 score vs the column opponent) and renders a diverging heatmap, in the style of
@@ -55,7 +55,7 @@ for i in range(M.shape[0]):
 ax.set_xlabel("opponent", fontsize=9)
 ax.set_ylabel("agent", fontsize=9)
 cb = fig.colorbar(im, fraction=0.046, pad=0.04)
-cb.set_label("win rate (row vs column)", fontsize=8)
+cb.set_label("score, draw = 0.5 (row vs column)", fontsize=8)
 cb.ax.tick_params(labelsize=7)
 plt.tight_layout()
 os.makedirs(os.path.dirname(OUT), exist_ok=True)

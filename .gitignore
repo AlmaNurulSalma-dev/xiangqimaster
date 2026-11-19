@@ -72,3 +72,6 @@ data/pikafish_splits/*.jsonl
 # ─── Logs & TensorBoard (transient run output) ────────────
 results/logs/
 results/tb/
+
+# Reference papers (large PDFs; fetch from arXiv instead of versioning)
+research/papers/*.pdf

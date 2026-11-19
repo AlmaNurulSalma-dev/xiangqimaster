@@ -4,7 +4,7 @@ Runs a colour-balanced round-robin among all supplied agents, fits relative Elo
 ratings to the results, and writes the thesis tables:
 
 * ``exp1_elo.csv``          — each agent's fitted Elo (+ score, games),
-* ``exp1_head_to_head.csv`` — the agent-vs-agent win-rate matrix.
+* ``exp1_head_to_head.csv`` — the agent-vs-agent score matrix (draw = 0.5).
 
 Absolute anchoring to ElephantEye/Pikafish is added later by including the
 engine (wrapped as a BaseAgent) in the ``agents`` dict and re-centring on its
@@ -85,18 +85,25 @@ def _write_elo_table(result: Exp1Result, path: str) -> None:
 
 
 def _write_head_to_head(result: Exp1Result, path: str) -> None:
+    """Write the score matrix: cell (row, col) is row's score against col.
+
+    Scores count a draw as a half point, so the two halves of the matrix are
+    mirror-consistent (``cell[a][b] + cell[b][a] == 1``). Reporting win rate
+    here instead would read a drawn match as a loss for one of the two agents,
+    which badly misrepresents the draw-heavy pairings under the ply cap.
+    """
     names = sorted(result.elo)
-    win_rate: dict[tuple[str, str], float] = {}
+    score: dict[tuple[str, str], float] = {}
     for (a, b), stats in result.head_to_head.items():
-        win_rate[(a, b)] = stats.win_rate
-        win_rate[(b, a)] = 1.0 - stats.score  # B's score share
+        score[(a, b)] = stats.score
+        score[(b, a)] = 1.0 - stats.score
     with open(path, "w", newline="", encoding="utf-8") as f:
         writer = csv.writer(f)
-        writer.writerow(["agent \\ opponent", *names])
+        writer.writerow(["score (win=1, draw=0.5) \\ opponent", *names])
         for a in names:
             row = [a]
             for b in names:
-                row.append("" if a == b else round(win_rate.get((a, b), float("nan")), 3))
+                row.append("" if a == b else round(score.get((a, b), float("nan")), 3))
             writer.writerow(row)
 
 
