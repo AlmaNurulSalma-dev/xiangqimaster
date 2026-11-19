@@ -8,13 +8,13 @@ verified mechanically, see "Checks" below.
 
 | JiangJun | This paper | Where its content came from |
 |---|---|---|
-| 1 Introduction | 1 Introduction | unchanged, **plus** a contributions bullet list (see Additions) |
+| 1 Introduction | 1 Introduction | unchanged |
 | 2 Related Work | 2 Related Work | unchanged, incl. `tab:gap` |
-| 3 Xiangqi: the Game | 3 Xiangqi: the Game | `fig:board` moved out of the Introduction; **new** descriptive prose |
-| 4 Real-World Xiangqi Data Analysis | 4 Xiangqi Game Data | the **Data** paragraph moved out of Methodology; `fig:tensor` moved here; **new** linking prose |
+| 3 Xiangqi: the Game | 3 Xiangqi: the Game | `fig:board` moved out of the Introduction (figure only -- see the note below) |
+| 4 Real-World Xiangqi Data Analysis | 4 Xiangqi Game Data | the **Data** paragraph moved out of Methodology; `fig:tensor` moved here |
 | 5 JiangJun: the Method | 5 The Paradigm League: the Method | the old **Proposed Methodology**, with its run-in headings promoted to subsections: 5.1 Design · 5.2 Shared components · 5.3 The four agents · 5.4 Procedure · 5.5 Evaluation metrics |
 | 6 Experiment Results | 6 Experiment Results | the old **Expected Results**: 6.1 Expected outcomes (H1–H3, `fig:elo`) · 6.2 Threats to validity |
-| 7 Conclusion | 7 Conclusion | unchanged, **plus** the Contributions paragraph moved here from Expected Results |
+| 7 Conclusion | 7 Conclusion | unchanged, plus the **Contributions** paragraph moved here from Expected Results |
 | Appendices | Appendix A: Schedule | the **Timeline** paragraph and `tab:timeline`, which have no JiangJun analogue |
 
 ## Everything that had to survive, and did
@@ -31,29 +31,39 @@ verified mechanically, see "Checks" below.
 | all 10 citations | — | unchanged |
 | abstract, keywords, title, author | — | unchanged |
 
-## Additions — delete these if you want a pure move
+## Additions: none (removed on request)
 
-Four places needed new words, because JiangJun's layout has sections your proposal had no
-text for. Everything else is your own wording, moved verbatim.
+The four short passages that an earlier version of this file listed have been **deleted**.
+The paper is now a pure move: a word-multiset diff against the proposal reports
+`LOST: NONE` **and** `ADDED: NONE`. Every word in the paper is a word you wrote.
 
-1. **§3, one paragraph** describing the board, the cannon, the horse's leg and
-   stalemate-is-a-loss. Without it §3 would be a figure with no text. The facts are the ones
-   already stated in your Introduction and `fig:board`'s caption.
-2. **§4, one paragraph** on the shared tensor encoding, to connect the Data paragraph to
-   `fig:tensor` now that both live in §4.
-3. **§1, a contributions bullet list.** JiangJun states its contributions in the
-   Introduction. Yours are stated in full in §7, so this list is a short forward reference —
-   **it does duplicate §7**, which is normal for this layout but is a real duplication. Cut
-   it if your supervisor prefers contributions stated once.
-4. **§7, the bridging phrase** "In detail, the contributions are:" where the moved
-   Contributions paragraph joins the Conclusion.
+The five `\label{sec:*}` anchors are kept. They add no words and produce no output; they are
+there so sections can be cross-referenced later. LaTeX does not warn about unused labels.
+
+### One consequence you should look at
+
+Section 3 now contains **only** `fig:board` and no body text, because the sentences that
+described the game were mine and are gone. `figure*` floats to the top of a page, so in the
+rendered PDF the heading "III. Xiangqi: the Game" will be followed immediately by "IV.
+Xiangqi Game Data", with nothing between them. That is a visible formatting defect, not just
+an aesthetic preference.
+
+Three ways out, in order of how little they touch:
+
+1. **Move one of your own sentences into §3.** The Introduction's "Motivation and problem"
+   paragraph already describes the board, the cannon, the blockable horse's leg and
+   stalemate-is-a-loss. Splitting that clause out into §3 is still a *move* of your words,
+   not new writing.
+2. **Drop §3** and leave `fig:board` in the Introduction, as the proposal had it. The layout
+   then has six sections instead of seven.
+3. **Leave it.** Acceptable if you will write §3 yourself before submission.
 
 ## Checks run
 
 - `\label`, `\includegraphics`, `\cite` and `\caption` counts: every one present in the
   proposal is present in the paper (7→12 labels, the 5 new ones being section cross-references).
 - Word-multiset diff of the whole body, ignoring section names and run-in headings:
-  **nothing lost**; the only differences are the four additions above.
+  **nothing lost and nothing added**.
 
 ## Not done
 
