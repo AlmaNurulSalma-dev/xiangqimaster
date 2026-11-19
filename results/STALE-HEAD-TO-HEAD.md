@@ -1,4 +1,12 @@
-# ⚠ The committed head-to-head CSVs are wrong, but recoverable — do not cite them as they stand
+# ✅ REPAIRED — the head-to-head CSVs have been recovered
+
+> **Status 2026-11-19:** all six CSVs were repaired by
+> `python -m scripts.repair_head_to_head --write`, and `headtohead.png` was regenerated
+> from `exp1_agent3_v2`. The history below is kept because the repair is a *solve*, not a
+> decoding, and anyone citing these numbers should know how they were reconstructed.
+>
+> Still true: ratings remain pool-relative across the six tables and some pairs ran as few
+> as 4 games, so CIs overlap nearly everywhere. The joint round-robin is still required.
 
 **Date:** 2026-11-19 · **Fixed in:** `experiments/exp1_main_comparison.py` (`_write_head_to_head`)
 **Regression test:** `tests/test_experiments/test_exp1.py::test_head_to_head_matrix_is_score_based_and_mirror_consistent`
@@ -92,10 +100,27 @@ power and the Pikafish anchor, not for data recovery.
 | `*/exp1_elo.csv` | numerically correct, but pool-relative and under-powered |
 | `figures/*_elo.png` | same caveat as the Elo CSVs |
 
-## What to do next
+## What was done
 
-Repair the six CSVs with the recovery above, regenerate `headtohead.png`, and re-caption it
-as a score matrix. Separately — and for different reasons — re-run as **one joint round-robin**
+`scripts/repair_head_to_head.py` recovers each directory, verifies the recovery against the
+refit constraint, and only then rewrites the CSV. Results, all accepted:
+
+| directory | inconsistent pairs | refit vs `elo.csv` |
+|---|---|---|
+| `exp1` | 20/21 | 0.03 Elo |
+| `exp1_agent3` | 9/10 | 0.05 Elo |
+| `exp1_agent3_20iter` | 9/10 | 0.03 Elo |
+| `exp1_agent3_v2` | 8/10 | 0.05 Elo |
+| `exp_bignet` | 10/10 | 0.04 Elo |
+| `exp_distill` | 12/15 | 0.04 Elo |
+
+The originals remain in git history (committed before the repair).
+
+## What is still to do
+
+**Re-caption Fig. 5 in `research/proposal/main.tex`.** It currently claims the MCTS agent
+"dominates its column"; in the repaired matrix MCTS scores **0.50 against IL**, so it does
+not. Separately — and for different reasons — re-run as **one joint round-robin**
 containing every agent in
 `research/19_paradigm_decision.md` §1 plus Pikafish, in a single pool, with enough games per
 pair for non-overlapping confidence intervals (hundreds, not the 20–50 used so far). Commit the
