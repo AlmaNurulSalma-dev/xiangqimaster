@@ -267,6 +267,12 @@ NOT_FOR_SUBMISSION = (
 )
 SUBMISSION = "--submission" in _sys.argv[1:]
 
+#: Double-anonymous review (IEEE CoG uses it) forbids anything on the paper that
+#: identifies the author. --anonymous replaces the author line; the Markdown
+#: source keeps it, so the supervisor's copy is unaffected.
+ANONYMOUS = "--anonymous" in _sys.argv[1:]
+ANON_LINE = "Anonymous submission · Paper ID to be assigned by the chairs"
+
 
 def drop_consultation_appendices(lines):
     """Remove the non-paper appendices, from their heading to the next one."""
@@ -308,7 +314,12 @@ def build():
             doc_title = re.sub(r"[*`]", "", s2[2:])
             titleblk.append(Paragraph(inline(s2[2:]), S["title"])); i += 1
         elif s2.startswith("@META "):
-            meta.append(s2[6:]); i += 1
+            line = s2[6:]
+            if ANONYMOUS:
+                # The first @META is the author block; later ones describe the
+                # work and carry no identity.
+                line = ANON_LINE if not meta else line
+            meta.append(line); i += 1
         elif s2 == "@ABSTRACT":
             mode = "abs"; i += 1
         elif s2.startswith("@KEYWORDS "):
@@ -422,7 +433,10 @@ def build():
     doc = BaseDocTemplate(OUT, pagesize=letter, leftMargin=LM, rightMargin=RM,
                           topMargin=TM_, bottomMargin=BM,
                           title=doc_title or "Research document",
-                          author="Alma Nurul Salma (L25020007)")
+                          # The embedded Author survives a blanked title page and
+                          # is the usual way an anonymous submission is unmasked.
+                          author="Anonymous" if ANONYMOUS
+                          else "Alma Nurul Salma (L25020007)")
     TH = 18.0
     for fl in title_flow:
         TH += fl.wrap(SPANW, 400)[1] + getattr(fl.style, "spaceAfter", 0)

@@ -66,7 +66,7 @@ This work makes four contributions.
 ### G. Structure of this paper
 
 
-Section I has given the background, the research questions, the aim and the objectives. Section II reviews the literature and states the gap. Section III introduces Xiangqi for readers who do not play it, and explains why the game was selected. Section IV documents the three datasets in full. Section V presents the solution blueprint and defines each of the four paradigms. Section VI gives the experimental design, Section VII the results obtained so far, and Section VIII the computational constraints. Section IX gives the conclusion and the expected contributions. Appendix A discusses the planned output of the project; the remaining appendices record the schedule, the risks and supporting material.
+Section I has given the background, the research questions, the aim and the objectives. Section II reviews the literature and states the gap. Section III introduces Xiangqi for readers who do not play it, and explains why the game was selected. Section IV documents the three datasets in full. Section V presents the solution blueprint and defines each of the four paradigms. Section VI gives the experimental design, Section VII the results obtained so far, and Section VIII the computational constraints. Section IX gives the conclusion and the expected contributions. Appendix A discusses the planned output of the project.
 
 ---
 
@@ -544,7 +544,7 @@ Following a recent discussion, the author proposes to extend the demonstrator in
 2. **A live rating.** Each human session contributes games, so each model carries a rating derived from both agent-versus-agent and human-versus-agent play, extending the league beyond self-contained experiments.
 3. **Per-move explanation.** After each move the interface reports what the model was "thinking": the policy head's top candidate moves with their probabilities, the value head's assessment, and, for the search agent, the visit counts that determined the choice. Contrasting that with the engine's evaluation yields a natural judgement of whether a move was strong or weak, and *why* — for example, that the move dropped the evaluation by a large margin, or that the network's preferred move differed from the one search selected.
 
-The scientific justification is that feature 3 converts the project from a benchmark into an *interpretability* instrument: it exposes the disagreement between a network's intuition and a search procedure's verification, which is the precise mechanism this thesis argues makes M4 the strongest paradigm. The engineering risk is scope creep, which is why this work is scheduled as a bounded block in Appendix B and treated as a secondary objective that must not displace the scale-up study.
+The scientific justification is that feature 3 converts the project from a benchmark into an *interpretability* instrument: it exposes the disagreement between a network's intuition and a search procedure's verification, which is the precise mechanism this thesis argues makes M4 the strongest paradigm. The engineering risk is scope creep, which is why this work is time-boxed as a bounded block in the project schedule and treated as a secondary objective that must not displace the scale-up study.
 
 **An open decision.** Whether the interactive platform is the right final output, or whether the effort belongs entirely in the experimental study, is not yet settled: there is capacity for one of the two at the required depth, not both.
 
