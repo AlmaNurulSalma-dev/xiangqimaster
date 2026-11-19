@@ -75,3 +75,13 @@ results/tb/
 
 # Reference papers (large PDFs; fetch from arXiv instead of versioning)
 research/papers/*.pdf
+
+# LaTeX build artifacts
+research/paper/*.aux
+research/paper/*.bbl
+research/paper/*.blg
+research/paper/*.log
+research/paper/*.out
+research/paper/*.synctex.gz
+research/paper/*.fls
+research/paper/*.fdb_latexmk
