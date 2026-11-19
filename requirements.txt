@@ -39,3 +39,7 @@ ruff>=0.1                     # linting + formatting
 #     legality only (built on legacy Gym — do NOT use as the main
 #     env; see docs/03-ENVIRONMENT.md §8). Uncomment if needed:
 # gym-xiangqi
+
+# Document build (scripts/build_consult_pdf.py, scripts/check_consult_pdf.py)
+reportlab
+pdfplumber

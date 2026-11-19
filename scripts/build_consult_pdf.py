@@ -259,8 +259,35 @@ def prescan(lines):
             EQN[s2.split("|")[1].strip()] = e
 
 
+#: Appendices that exist for the supervisory consultation and have no place in a
+#: conference submission. --submission drops them from the PDF; nothing is
+#: removed from the Markdown source, so the full report still builds by default.
+NOT_FOR_SUBMISSION = (
+    "APPENDIX B", "APPENDIX C", "APPENDIX D", "APPENDIX E", "APPENDIX F",
+)
+SUBMISSION = "--submission" in _sys.argv[1:]
+
+
+def drop_consultation_appendices(lines):
+    """Remove the non-paper appendices, from their heading to the next one."""
+    out, skipping = [], False
+    for ln in lines:
+        s = ln.strip()
+        if s.startswith("## "):
+            head = s[3:].strip().upper()
+            skipping = any(head.startswith(p) for p in NOT_FOR_SUBMISSION)
+        if not skipping:
+            out.append(ln)
+    return out
+
+
 def build():
     lines = io.open(SRC, encoding="utf-8").read().split("\n")
+    if SUBMISSION:
+        before = len(lines)
+        lines = drop_consultation_appendices(lines)
+        print(f"submission build: dropped {before - len(lines)} lines "
+              f"({', '.join(NOT_FOR_SUBMISSION)})")
     prescan(lines)
     story, templates = [], []
     i, n = 0, len(lines)
