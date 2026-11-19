@@ -1,10 +1,10 @@
 # Benchmarking Four Artificial-Intelligence Paradigms in Xiangqi: A Controlled and Reproducible Comparison
 
 @META Alma Nurul Salma (诺艾玛) · Student ID L25020007 · Nanjing Xiaozhuang University (南京晓庄学院)
-@META Supervisory consultation report and research plan · 6 November 2026 · Thesis defense: end of May 2027
+@META A controlled benchmarking study · November 2026
 
 @ABSTRACT
-Computer game playing has produced four fundamentally different and historically successful families of artificial intelligence: adversarial tree search, supervised imitation of human experts, self-play reinforcement learning, and the hybrid of Monte Carlo tree search with a learned neural network. Each family has been demonstrated separately and on different games, which makes the published results difficult to compare: the domain, the network architecture, the amount of data and the amount of computation all differ simultaneously. This report proposes and documents a controlled study that removes those confounds. All four paradigms are implemented on a single domain, Xiangqi (Chinese chess), using one shared board representation, one shared action space, one shared neural architecture and one shared evaluation league, so that the only variable that changes is the learning algorithm itself. The report describes the completed system, the three datasets and their processing, the experimental protocol, the results obtained to date, the computational limits of a single-laptop research setting, and a schedule to the thesis defense at the end of May 2027. It closes with the specific questions on which the author seeks the supervisor's guidance.
+Computer game playing has produced four fundamentally different and historically successful families of artificial intelligence: adversarial tree search, supervised imitation of human experts, self-play reinforcement learning, and the hybrid of Monte Carlo tree search with a learned neural network. Each family has been demonstrated separately and on different games, which makes the published results difficult to compare: the domain, the network architecture, the amount of data and the amount of computation all differ simultaneously. This paper presents a controlled study that removes those confounds. All four paradigms are implemented on a single domain, Xiangqi (Chinese chess), using one shared board representation, one shared action space, one shared neural architecture and one shared evaluation league, so that the only variable that changes is the learning algorithm itself. The paper describes the completed system, the three datasets and their processing, the experimental protocol, the results obtained to date, and the computational limits of a single-laptop research setting. Of the five interventions tried in order to raise playing strength, only the presence of search at decision time produced a change distinguishable from noise.
 
 @KEYWORDS Xiangqi, Chinese chess, game artificial intelligence, Monte Carlo tree search, imitation learning, reinforcement learning, benchmarking, reproducibility
 
@@ -66,12 +66,12 @@ This work makes four contributions.
 ### G. Structure of this paper
 
 
-Section I has given the background, the research questions, the aim and the objectives. Section II reviews the literature and states the gap. Section III introduces Xiangqi for readers who do not play it, and explains why the game was selected. Section IV documents the three datasets in full. Section V presents the solution blueprint and defines each of the four paradigms. Section VI gives the experimental design, Section VII the results obtained so far, and Section VIII the computational constraints. Section IX gives the conclusion and the expected contributions. Appendix A discusses the planned output, which is the subject on which the author most wants advice. Appendix B gives the schedule, Appendix C the risks, and Appendix D the questions put to the supervisor.
+Section I has given the background, the research questions, the aim and the objectives. Section II reviews the literature and states the gap. Section III introduces Xiangqi for readers who do not play it, and explains why the game was selected. Section IV documents the three datasets in full. Section V presents the solution blueprint and defines each of the four paradigms. Section VI gives the experimental design, Section VII the results obtained so far, and Section VIII the computational constraints. Section IX gives the conclusion and the expected contributions. Appendix A discusses the planned output of the project; the remaining appendices record the schedule, the risks and supporting material.
 
 ---
 
 ## II. RELATED WORK AND THE RESEARCH GAP
-The author has read the works below, including the Xiangqi-specific papers recommended by the supervisor. Each is summarised for the point it contributes to this project.
+Each work below is summarised for the point it contributes to this project.
 
 ### A. Work on the individual paradigms
 
@@ -356,7 +356,7 @@ Six studies have been completed, each targeting a specific question ({{t:studies
 
 ### E. Threats to validity
 
-Three are acknowledged. *Scale*: all conclusions hold at the scale of Section VIII and may not extrapolate. *Anchoring*: Elo is comparable within a tournament, not across tournaments, so cross-study comparisons in this report are made only where agents appeared in the same league. *Sample size*: the later leagues use 80 to 100 games per agent, which yields confidence intervals of roughly 70 to 100 Elo; differences smaller than that are not claimed as significant.
+Three are acknowledged. *Scale*: all conclusions hold at the scale of Section VIII and may not extrapolate. *Anchoring*: Elo is comparable within a tournament, not across tournaments, so cross-study comparisons in this paper are made only where agents appeared in the same league. *Sample size*: the later leagues use 80 to 100 games per agent, which yields confidence intervals of roughly 70 to 100 Elo; differences smaller than that are not claimed as significant.
 
 ---
 
@@ -400,7 +400,7 @@ During the first MCTS training run the replay buffer was discarded each time tra
 
 ### F. Why the top agent leads
 
-Section VII-D asks what limits a given paradigm from improving further; a separate question, asked directly by the supervisor, is which single factor contributes most to better performance in the first place. This subsection answers it from measurements already reported above, not from a new hypothesis. Five concrete interventions have been tried, and each is listed here with its own measured outcome, so that the comparison is a record of what was done rather than an interpretation of it.
+Section VII-D asks what limits a given paradigm from improving further; a separate question is which single factor contributes most to better performance in the first place. This subsection answers it from measurements already reported above, not from a new hypothesis. Five concrete interventions have been tried, and each is listed here with its own measured outcome, so that the comparison is a record of what was done rather than an interpretation of it.
 
 1. **More search at decision time, in the agent that already searches.** The MCTS simulation count was raised eightfold, from 100 to 800 per move. Score against the fixed network baseline did not improve: 0.50 at 100 simulations, 0.25 at 200 and 400, back to 0.50 at 800 ({{f:ablsearch}}).
 2. **More network capacity.** Parameters were quadrupled, from 1.15 M to 4.85 M, with every other setting fixed. The result was a 43-Elo change, well inside the tournament's own 95% confidence interval of roughly 78 Elo ({{f:ablcap}}): not distinguishable from noise.
@@ -408,7 +408,7 @@ Section VII-D asks what limits a given paradigm from improving further; a separa
 4. **More training.** Validation top-one accuracy rose from about 26% to about 34% over the first two-thirds of training, then stopped improving for the remainder of the schedule.
 5. **Adding search as a mechanism, compared across paradigms rather than within one.** In the same five-agent round robin, Monte Carlo tree search over the learned network reached 1691 Elo against imitation learning's 1597, a 94-Elo gap, with the engine, encoding, network and protocol held identical between them ({{f:elomain}}).
 
-{{f:levers}} places these five outcomes on one scale. Items 1 through 4 cluster near zero, each one within or close to its own confidence interval; item 5 is an order of magnitude larger than any of them. Of everything tried so far, only the presence of search at decision time produced a change large enough to be distinguishable from noise. This is reported as the finding the measurements support, not as the only factor that could matter: the search-depth ablation (item 1) used twenty games per setting and is scheduled for repetition at a larger sample, and none of the five interventions has yet been repeated at the larger scale the supervisor's server now makes possible, so a lever that was flat at this scale is not thereby shown to be flat at every scale.
+{{f:levers}} places these five outcomes on one scale. Items 1 through 4 cluster near zero, each one within or close to its own confidence interval; item 5 is an order of magnitude larger than any of them. Of everything tried so far, only the presence of search at decision time produced a change large enough to be distinguishable from noise. This is reported as the finding the measurements support, not as the only factor that could matter: the search-depth ablation (item 1) used twenty games per setting and is scheduled for repetition at a larger sample, and none of the five interventions has yet been repeated at the larger scale now available, so a lever that was flat at this scale is not thereby shown to be flat at every scale.
 
 @FIG col | levers | research/figures/paper/p23_levers.png | What moved the needle. Elo change from each lever tried, holding everything else fixed. Network capacity and teacher strength are each within their own confidence interval; adding search at decision time is not.
 
@@ -418,9 +418,9 @@ The same pattern has just been reported independently, at a much larger scale. B
 
 The literature also contains a genuine counter-case, and it is reported rather than set aside. Chen *et al.* trained a Xiangqi agent to a reported top-0.1%-of-human-players level using supervised learning followed by reinforcement learning and no search at all [26]. The amount of training behind their result is substantially larger than this project's. The honest reading is that search is the lever that helped *at this project's scale*; whether a searchless agent can reach the same strength here once trained at a comparable scale to Chen *et al.*'s is an open question this project has not yet tested, not one it can rule out.
 
-**A standing limitation, stated plainly.** Every result in this report, including everything in this section, was produced on a single consumer laptop GPU (Section VIII-A). None of it has yet been run on the supervisor's server. Four concrete next steps follow from that, and the author is open to any of them, or a different one the supervisor judges more useful.
+**A standing limitation, stated plainly.** Every result in this paper, including everything in this section, was produced on a single consumer laptop GPU (Section VIII-A). None of it has yet been run on the larger server now available. Four concrete next steps follow from that.
 
-1. **Re-run the five-lever comparison at scale, on the supervisor's server.** The search-depth ablation used only twenty games per setting (Section VII-F, item 1); the server's two GPUs make a far larger sample, and a repeat of the capacity and teacher ablations at a larger network and amount of training, feasible without the thermal-throttling constraint recorded in Section VIII-A.
+1. **Re-run the five-lever comparison at scale, on the larger server.** The search-depth ablation used only twenty games per setting (Section VII-F, item 1); the server's two GPUs make a far larger sample, and a repeat of the capacity and teacher ablations at a larger network and amount of training, feasible without the thermal-throttling constraint recorded in Section VIII-A.
 2. **Add the Xiangqi-R1 corpus.** The Xiangqi-R1 authors' dataset of roughly five million board-move pairs drawn from professional game records [20] is independent of the two archives already used (Section IV) and comparable in order of magnitude to this project's 11.6 million positions. Using it would mean obtaining the released records or the processed pairs from their repository, converting their notation to this project's ICCS-based encoding, replay-validating every game through the project's own rule engine exactly as the existing corpus was (Section IV-B), de-duplicating against the current archive, and re-splitting at the game level before re-training imitation learning on the combined corpus. (This is a different team from the Chen *et al.* of item 4 below, who share only a common surname.)
 3. **Add a second, independently sourced master-game database.** A community-maintained archive (the `wukong-x` project) reports 40,711 games converted to UCI/UCCI/ICCS notation out of 42,228 collected. It is smaller than either archive already in use, but is drawn from a different population of players, so it tests generalisation rather than scale; the processing steps are the same as for item 2.
 4. **Attempt the searchless recipe of [26] at this project's own scale.** Chen *et al.* reach their result with supervised learning followed by a PPO variant they call Value Estimation with Cutoff, which differs from the standard masked PPO already implemented here (Section V-B). Testing the open question from Section VII-G directly would mean implementing that specific training procedure as a fifth agent variant and entering it into the existing round robin, rather than assuming more scale alone would reproduce their result.
@@ -430,13 +430,13 @@ The literature also contains a genuine counter-case, and it is reported rather t
 ## VIII. COMPUTATIONAL CONSTRAINTS
 ### A. The available hardware
 
-All results reported in this document were produced on a single consumer laptop ({{t:hw}}). Sustained training caused thermal throttling, which was managed by training in cooled bursts with reduced batch sizes and worker counts. Since this report was first drafted, the supervisor has offered access to a server with two workstation-class GPUs, intended specifically for the next steps listed in Section VII-G. No result in this document has been produced there yet; every number above remains a single-laptop result, and the server is reported here as a resource now available, not as something already used.
+All results reported in this paper were produced on a single consumer laptop ({{t:hw}}). Sustained training caused thermal throttling, which was managed by training in cooled bursts with reduced batch sizes and worker counts. Since this work was first drafted, access to a server with two workstation-class GPUs has become available, intended specifically for the next steps listed in Section VII-G. No result in this paper has been produced there yet; every number above remains a single-laptop result, and the server is reported here as a resource now available, not as something already used.
 
 @TABLE hw | Training environment
 | Component | Specification |
 |---|---|
 | GPU (used for every result above) | NVIDIA GeForce RTX 4060 Laptop GPU, 8 GB VRAM |
-| GPU (offered, not yet used) | 2x workstation-class GPU, supervisor-provided server |
+| GPU (offered, not yet used) | 2x workstation-class GPU, institutional server |
 | Framework | PyTorch 2.14 with CUDA 12.6, Python 3.12 |
 | Reinforcement learning | Stable-Baselines3 / sb3-contrib (MaskablePPO) |
 | Engine reference | Pikafish (UCI), run on CPU |
@@ -522,7 +522,7 @@ Two consequences follow, and both are stated plainly rather than hidden. First, 
 ---
 
 ## APPENDIX A - OUTPUT AND DEMONSTRABLE IMPACT
-This section records the author's principal open concern and is the main subject on which guidance is sought.
+This appendix records the project's principal open question about its final output.
 
 ### A. The concern
 
@@ -546,7 +546,7 @@ Following a recent discussion, the author proposes to extend the demonstrator in
 
 The scientific justification is that feature 3 converts the project from a benchmark into an *interpretability* instrument: it exposes the disagreement between a network's intuition and a search procedure's verification, which is the precise mechanism this thesis argues makes M4 the strongest paradigm. The engineering risk is scope creep, which is why this work is scheduled as a bounded block in Appendix B and treated as a secondary objective that must not displace the scale-up study.
 
-**Question for the supervisor.** Is this interactive platform an appropriate thesis output, or would the committee prefer the effort to be concentrated entirely on the experimental study? The author has capacity for one of the two at the required depth, and would like guidance before committing.
+**An open decision.** Whether the interactive platform is the right final output, or whether the effort belongs entirely in the experimental study, is not yet settled: there is capacity for one of the two at the required depth, not both.
 
 ---
 
