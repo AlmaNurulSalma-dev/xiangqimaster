@@ -80,7 +80,7 @@ This work makes four contributions.
 \item A single reproducible codebase in which four distinct AI paradigms play the same game through the same interfaces, so that differences in measured strength are attributable to the algorithms rather than to the surrounding engineering.
 \item An evaluation league for Xiangqi that reports relative Elo with confidence intervals, anchored where possible to an open-source engine, together with a held-out move-prediction accuracy metric.
 \item An empirical finding, obtained from four independent ablations, that at the scale available to a single-laptop researcher the binding constraint on strength is model capacity and the amount of training data rather than the choice of algorithm.
-\item An open artefact --- a rules engine, three documented datasets, trained checkpoints, and an interactive demonstrator --- intended for reuse by subsequent students.
+\item An open artefact --- a rules engine, three documented datasets, trained checkpoints, and an interactive demonstrator --- intended for reuse and extension.
 \end{enumerate}
 
 \section{Related Work and the Research Gap}
@@ -474,7 +474,7 @@ This project's scale sits beside the published landmark systems, and beside the 
 
 \label{sec:VIIIC}
 
-Two consequences follow, and both are stated plainly rather than hidden. First, \textbf{AlphaGo-level or engine-level play is not an achievable target for this thesis.} Reaching it would require resources of a different order, and claiming otherwise would be dishonest. Second, and more constructively, \textbf{this does not invalidate the research question.} The contribution is not ``the strongest Xiangqi agent''; it is ``a controlled comparison and an attribution of what limits each paradigm, measured rigorously at a stated scale.'' A result of the form ``at scale B, paradigm X dominates paradigm Y, and the binding constraint is Z'' is scientifically meaningful and is exactly what the literature currently lacks \cite{ref15}. The scale used is therefore reported as a parameter of the study rather than apologised for as a weakness.
+Two consequences follow, and both are stated plainly rather than hidden. First, \textbf{AlphaGo-level or engine-level play is not an achievable target at this scale.} Reaching it would require resources of a different order, and claiming otherwise would be dishonest. Second, and more constructively, \textbf{this does not invalidate the research question.} The contribution is not ``the strongest Xiangqi agent''; it is ``a controlled comparison and an attribution of what limits each paradigm, measured rigorously at a stated scale.'' A result of the form ``at scale B, paradigm X dominates paradigm Y, and the binding constraint is Z'' is scientifically meaningful and is exactly what the literature currently lacks \cite{ref15}. The scale used is therefore reported as a parameter of the study rather than apologised for as a weakness.
 
 \section{Conclusion and Expected Contributions}
 \label{sec:IX}
@@ -483,7 +483,7 @@ Two consequences follow, and both are stated plainly rather than hidden. First, 
 
 \textbf{Domain.} An addition to the small body of Xiangqi AI research \cite{ref16,ref19,ref20}, in a game whose complexity exceeds that of chess \cite{ref16} but which remains comparatively unstudied.
 
-\textbf{Practical.} Reusable artefacts: a validated rules engine, three documented datasets with a reproducible build, trained checkpoints, an evaluation league, and a demonstrator. A subsequent student can add a fifth paradigm by implementing a single interface.
+\textbf{Practical.} Reusable artefacts: a validated rules engine, three documented datasets with a reproducible build, trained checkpoints, an evaluation league, and a demonstrator. A fifth paradigm can be added by implementing a single interface.
 
 \begin{thebibliography}{99}
 \bibitem{ref1} C. E. Shannon, ``Programming a computer for playing chess,'' \emph{Philosophical Magazine}, vol. 41, no. 314, pp. 256--275, 1950.
