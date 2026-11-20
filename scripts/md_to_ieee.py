@@ -97,6 +97,19 @@ def inline(s):
     s = s.replace("“", "``").replace("”", "''")
     s = s.replace("’", "'").replace("‘", "`")
     s = s.replace("·", r"$\cdot$").replace("×", r"$\times$")
+    # A straight " sets as a vertical typewriter quote in XeLaTeX. Pair them
+    # off into ``...'' instead; an odd count means the paragraph is unbalanced,
+    # which would flip every quote after it, so say so rather than guess.
+    if s.count('"') % 2:
+        print(f"  warning: odd number of quotes in: {s[:70]}...", file=sys.stderr)
+    out_, open_ = [], True
+    for ch in s:
+        if ch == '"':
+            out_.append("``" if open_ else "''")
+            open_ = not open_
+        else:
+            out_.append(ch)
+    s = "".join(out_)
     s = CJK.sub(r"\\zh{\1}", s)
     # put the held LaTeX back, now that nothing else will escape it
     s = re.sub("\ue000(\\d+)\ue001", lambda m: held[int(m.group(1))], s)
