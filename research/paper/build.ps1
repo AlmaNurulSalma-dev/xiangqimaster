@@ -86,7 +86,13 @@ if (Test-Path "$Name.pdf") {
     }
     "{0}  ({1:N0} bytes, {2} pages)" -f (Resolve-Path "$Name.pdf"), (Get-Item "$Name.pdf").Length, $pages
     $under = (Select-String -Path "$Name.log" -Pattern "Underfull" -ErrorAction SilentlyContinue).Count
-    if ($under) { "note: $under underfull hbox warnings (cosmetic line breaking)" }
+    if ($under) { "note: $under underfull box warnings (cosmetic line breaking)" }
+    # Overfull is the one that matters: content is sticking out of the column.
+    $over = Select-String -Path "$Name.log" -Pattern "Overfull \\hbox \((.+?)pt too wide" -ErrorAction SilentlyContinue
+    if ($over) {
+        "WARNING: $($over.Count) overfull box(es) - content sticks out of the column:"
+        $over | ForEach-Object { "  " + $_.Line.Trim() }
+    }
 } else {
     Write-Error "build reported success but $Name.pdf is missing"
     exit 1

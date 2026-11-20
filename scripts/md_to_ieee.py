@@ -191,16 +191,20 @@ while i < n:
         ncol = max(len(r) for r in rows)
         star = "*" if key in SPAN_TABLES else ""
         colspec = "@{}l" + "c" * (ncol - 1) + "@{}"
+        # Shrink a table to its container only if it would otherwise stick out:
+        # a plain \resizebox would also magnify a narrow one.
+        fit = r"\textwidth" if star else r"\columnwidth"
         out += [r"\begin{table%s}[t]" % star, r"\centering",
                 r"\caption{%s}" % inline(cap), r"\label{tab:%s}" % key,
                 r"\footnotesize",
+                r"\resizebox{\ifdim\width>%s %s\else\width\fi}{!}{%%" % (fit, fit),
                 r"\begin{tabular}{%s}" % colspec, r"\toprule"]
         for r_i, r in enumerate(rows):
             r = r + [""] * (ncol - len(r))
             out.append(" & ".join(inline(c) for c in r) + r" \\")
             if r_i == 0:
                 out.append(r"\midrule")
-        out += [r"\bottomrule", r"\end{tabular}",
+        out += [r"\bottomrule", r"\end{tabular}", "}",
                 r"\end{table%s}" % star, ""]
     elif s.startswith("## REFERENCES"):
         i += 1
