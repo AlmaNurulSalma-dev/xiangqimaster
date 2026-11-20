@@ -1,6 +1,7 @@
 <#
 .SYNOPSIS
-  Build research/paper/main.tex into main.pdf.
+  Build a paper in research/paper/ into a PDF. Defaults to main.tex;
+  pass -Name cog for the CoG submission generated from 21_cog_paper.md.
 
 .DESCRIPTION
   The paper needs XeLaTeX, because the preamble uses fontspec for TeX Gyre Termes
@@ -22,7 +23,8 @@
   .\build.ps1 -Tectonic C:\path\to\tectonic.exe
 #>
 param(
-    [string]$Tectonic = ""
+    [string]$Tectonic = "",
+    [string]$Name = "main"
 )
 
 $ErrorActionPreference = "Stop"
@@ -39,20 +41,20 @@ if ($Tectonic -and (Test-Path $Tectonic)) {
     Write-Host "Building with tectonic: $Tectonic"
     # --keep-intermediates so the .bbl survives if bibtex misbehaves; --keep-logs
     # so main.log is there both for debugging and for the page count below.
-    & $Tectonic -X compile main.tex --keep-intermediates --keep-logs --synctex
+    & $Tectonic -X compile "$Name.tex" --keep-intermediates --keep-logs --synctex
     if ($LASTEXITCODE -ne 0) { throw "tectonic failed with exit code $LASTEXITCODE" }
 }
 elseif (Find-Engine "latexmk") {
     Write-Host "Building with latexmk -xelatex"
-    & latexmk -xelatex -interaction=nonstopmode main.tex
+    & latexmk -xelatex -interaction=nonstopmode "$Name.tex"
     if ($LASTEXITCODE -ne 0) { throw "latexmk failed with exit code $LASTEXITCODE" }
 }
 elseif (Find-Engine "xelatex") {
     Write-Host "Building with xelatex (4 passes + bibtex)"
-    & xelatex -interaction=nonstopmode main.tex
-    & bibtex main
-    & xelatex -interaction=nonstopmode main.tex
-    & xelatex -interaction=nonstopmode main.tex
+    & xelatex -interaction=nonstopmode "$Name.tex"
+    & bibtex $Name
+    & xelatex -interaction=nonstopmode "$Name.tex"
+    & xelatex -interaction=nonstopmode "$Name.tex"
 }
 else {
     Write-Error @"
@@ -68,24 +70,24 @@ No LaTeX engine found. Pick one:
 
   Overleaf (nothing to install)
     Upload research/paper/ and research/proposal/ keeping the folder layout,
-    set the compiler to XeLaTeX, and make research/paper/main.tex the main file.
+    set the compiler to XeLaTeX, and make research/paper/$Name.tex the main file.
 "@
     exit 1
 }
 
-if (Test-Path "main.pdf") {
+if (Test-Path "$Name.pdf") {
     # The page tree lives inside a compressed object stream, so it cannot be read
     # out of the raw PDF bytes. The TeX log states the count directly.
     $pages = "unknown"
-    if (Test-Path "main.log") {
-        $m = Select-String -Path "main.log" -Pattern "Output written on .*\((\d+) pages?" |
+    if (Test-Path "$Name.log") {
+        $m = Select-String -Path "$Name.log" -Pattern "Output written on .*\((\d+) pages?" |
              Select-Object -Last 1
         if ($m) { $pages = $m.Matches[0].Groups[1].Value }
     }
-    "{0}  ({1:N0} bytes, {2} pages)" -f (Resolve-Path main.pdf), (Get-Item main.pdf).Length, $pages
-    $under = (Select-String -Path "main.log" -Pattern "Underfull" -ErrorAction SilentlyContinue).Count
+    "{0}  ({1:N0} bytes, {2} pages)" -f (Resolve-Path "$Name.pdf"), (Get-Item "$Name.pdf").Length, $pages
+    $under = (Select-String -Path "$Name.log" -Pattern "Underfull" -ErrorAction SilentlyContinue).Count
     if ($under) { "note: $under underfull hbox warnings (cosmetic line breaking)" }
 } else {
-    Write-Error "build reported success but main.pdf is missing"
+    Write-Error "build reported success but $Name.pdf is missing"
     exit 1
 }
