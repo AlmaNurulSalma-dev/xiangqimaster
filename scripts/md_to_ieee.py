@@ -63,6 +63,22 @@ def esc(s):
 
 
 def inline(s):
+    # Anything whose LaTeX form contains braces or a caret has to be lifted out
+    # BEFORE escaping, or esc() turns {{f:x}} into \{\{f:x\}\} and 10^150 into
+    # 10\textasciicircum{}150, and the later rules can no longer see them.
+    held = []
+
+    def hold(latex):
+        held.append(latex)
+        return "\ue000%d\ue001" % (len(held) - 1)
+
+    s = re.sub(r"\{\{f:([a-z0-9]+)\}\}",
+               lambda m: hold(r"Fig.~\ref{fig:%s}" % m.group(1)), s)
+    s = re.sub(r"\{\{t:([a-z0-9]+)\}\}",
+               lambda m: hold(r"Table~\ref{tab:%s}" % m.group(1)), s)
+    s = re.sub(r"\b(\d+)\^(-?\d+)\b",
+               lambda m: hold(r"$%s^{%s}$" % (m.group(1), m.group(2))), s)
+
     s = esc(s)
     # markdown emphasis -> LaTeX, longest delimiters first
     s = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", s, flags=re.S)
@@ -72,9 +88,6 @@ def inline(s):
     s = re.sub(r"(\[\d+\](?:,\s*\[\d+\])*)",
                lambda m: r"\cite{" + ",".join(
                    "ref" + n for n in re.findall(r"\d+", m.group(1))) + "}", s)
-    # cross references
-    s = re.sub(r"\{\{f:([a-z0-9]+)\}\}", r"Fig.~\\ref{fig:\1}", s)
-    s = re.sub(r"\{\{t:([a-z0-9]+)\}\}", r"Table~\\ref{tab:\1}", s)
     # IEEEtran renders a reference to a subsection as "VII-D" on its own, so
     # point at the subsection label rather than gluing a letter on the section.
     s = re.sub(r"Section~?\s+([IVX]+)-([A-Z])\b", r"Section~\\ref{sec:\1\2}", s)
@@ -84,8 +97,11 @@ def inline(s):
     s = s.replace("“", "``").replace("”", "''")
     s = s.replace("’", "'").replace("‘", "`")
     s = s.replace("·", r"$\cdot$").replace("×", r"$\times$")
-    s = re.sub(r"10\^(-?\d+)", r"$10^{\1}$", s)
     s = CJK.sub(r"\\zh{\1}", s)
+    # put the held LaTeX back, now that nothing else will escape it
+    s = re.sub("\ue000(\\d+)\ue001", lambda m: held[int(m.group(1))], s)
+    if "\ue000" in s or "{{" in s:
+        raise SystemExit("a placeholder or marker survived conversion: " + s[:120])
     return s
 
 
