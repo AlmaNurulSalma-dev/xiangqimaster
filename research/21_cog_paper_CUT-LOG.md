@@ -15,14 +15,14 @@ every cut is one command away from being reversed.
 | | pages |
 |---|---|
 | Starting point (`20_conference_paper_submission.pdf`) | 16 |
-| After cutting duplicated and orphaned material | **9** |
+| After cutting duplicated and orphaned material | 9 |
+| **After the final pass** | **8** |
 | CoG limit | **8** |
 
-Every page is 96% full, so the ninth page is not a stub: reaching 8 means removing
-roughly **900 more words** out of 6,866. That is the one part I did not decide
-alone, because what remains is not repetition — it is argument you chose to make.
-
----
+**It fits.** Verified on the built PDF: all nine sections and the references
+render, all 26 references are still cited, every figure and table is referenced
+and every reference resolves, and with `--anonymous` there is no name, student
+ID, affiliation or email anywhere.
 
 ## What was cut, and why each one was safe
 
@@ -70,27 +70,47 @@ ranking, the engine anchor, and the levers chart that carries the headline findi
 
 ---
 
-## The last page: 900 words, and it is your call
+## The final pass, and one correction
 
-No single candidate is big enough; three or four of these together would do it. Word
-counts are measured, not estimated.
+The table in an earlier version of this log listed "the abstract | 182 words".
+That was the abstract's **size**, not the saving: trimming it to a normal IEEE
+length frees about 30 words, not 182. The recommendation built on that number
+was therefore short by roughly 150 words, and the real gap to 8 pages was about
+500 words rather than 250.
 
-| Candidate | Words | What you lose |
+What closed it:
+
+| Cut | Words | Why it was safe |
 |---|---|---|
-| Related Work's five "*Useful point:*" clauses | 242 | Your own reading of why each prior work matters here. Distinctive, and unusual for the venue. |
-| VII-G, the Braun and Chen discussion | 222 | Engagement with 2024–2026 work, including the counter-case that a searchless agent reached top-0.1% play. Reviewers tend to value this. |
-| III-A and III-B, board and piece description | 241 | The prose walk-through of the rules. The board figure and III-C would carry it. |
-| IV-B and IV-C, datasets D2 and D3 | 255 | The provenance of the distillation and MCTS corpora. The distillation result in VII-D depends on D2 existing. |
-| The abstract | 182 | It is currently ~180 words after the rewrite; trimming to ~150 is normal for IEEE. |
+| Related Work's eight "*Useful point:*" clauses | 374 | Removed with the sentence introducing [18] rescued, since Section VIII cites it |
+| III-A and III-B merged into one paragraph | included above | The board figure shows what the prose walked through |
+| The abstract's inventory sentence | included above | It listed the paper's own contents |
+| **I-A, the background narrative** | **288** | **See below** |
 
-My suggestion, if you want one: **III-A/B + the abstract trim + VII-G** reaches about
-645 words and costs the least argument, because the board figure already shows what
-III-A and III-B describe. But dropping VII-G costs the most in reviewer goodwill, so
-**Related Work's "Useful point" clauses + III-A/B + the abstract** is the safer 665.
-Either way you are still about 250 words short, which one pass of tightening across
-the Introduction and Section V would cover.
+The last one is the important one. Section I-A narrated the history of the four
+paradigms citing references [1] through [14]; Section II-A then reviews the same
+four groups **citing all fourteen of the same references**. Every citation in
+I-A reappeared in II-A. Compressing I-A to a framing paragraph that defers to
+Section II is deduplication, not loss — and it was the largest single
+redundancy left in the paper.
 
----
+### Two things the integrity check caught
+
+- Dropping the "Design decision 4" box in the first pass orphaned the `axes`
+  table: it was still printed but nothing pointed at it. It has an introduction
+  again.
+- Compressing III-A swallowed the `@FIG board` block, because the figure sat
+  inside that subsection. The board figure — the only picture of the game — was
+  silently gone from one build. It is back.
+
+Both were found by checking that every figure and table defined is referenced
+and vice versa, not by reading the PDF.
+
+### Not a regression
+
+Equations are defined but never referenced by a `{{e:...}}` marker. That is the
+source document's own style: `13_advisor_consultation.md` has no such markers
+either.
 
 ## Rebuilding
 

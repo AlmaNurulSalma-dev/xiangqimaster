@@ -4,7 +4,7 @@
 @META A controlled benchmarking study · November 2026
 
 @ABSTRACT
-Computer game playing has produced four fundamentally different and historically successful families of artificial intelligence: adversarial tree search, supervised imitation of human experts, self-play reinforcement learning, and the hybrid of Monte Carlo tree search with a learned neural network. Each family has been demonstrated separately and on different games, which makes the published results difficult to compare: the domain, the network architecture, the amount of data and the amount of computation all differ simultaneously. This paper presents a controlled study that removes those confounds. All four paradigms are implemented on a single domain, Xiangqi (Chinese chess), using one shared board representation, one shared action space, one shared neural architecture and one shared evaluation league, so that the only variable that changes is the learning algorithm itself. The paper describes the completed system, the three datasets and their processing, the experimental protocol, the results obtained to date, and the computational limits of a single-laptop research setting. Of the five interventions tried in order to raise playing strength, only the presence of search at decision time produced a change distinguishable from noise.
+Computer game playing has produced four fundamentally different and historically successful families of artificial intelligence: adversarial tree search, supervised imitation of human experts, self-play reinforcement learning, and the hybrid of Monte Carlo tree search with a learned neural network. Each family has been demonstrated separately and on different games, which makes the published results difficult to compare: the domain, the network architecture, the amount of data and the amount of computation all differ simultaneously. This paper presents a controlled study that removes those confounds. All four paradigms are implemented on a single domain, Xiangqi (Chinese chess), using one shared board representation, one shared action space, one shared neural architecture and one shared evaluation league, so that the only variable that changes is the learning algorithm itself. Of the five interventions tried in order to raise playing strength, only the presence of search at decision time produced a change distinguishable from noise.
 
 @KEYWORDS Xiangqi, Chinese chess, game artificial intelligence, Monte Carlo tree search, imitation learning, reinforcement learning, benchmarking, reproducibility
 
@@ -13,14 +13,7 @@ Computer game playing has produced four fundamentally different and historically
 ## I. INTRODUCTION
 ### A. Background
 
-
-The history of artificial intelligence in board games is, in effect, a history of four competing answers to a single question: how should a machine decide what to do next? The first answer was explicit search. Shannon formalised the idea that a machine could play chess by enumerating continuations and evaluating the resulting positions with a hand-written function [1], and Knuth and Moore later showed that large parts of that enumeration can be skipped without changing the result, which made the approach practical [2]. This line of work culminated in Deep Blue, the system that defeated the reigning world chess champion using highly optimised search and a human-engineered evaluation function [3].
-
-The second answer was to learn from people. Rather than specifying what a good move is, a network is trained to reproduce the moves that strong human players actually chose. The technique originates in behaviour cloning for autonomous driving, where a network was trained to imitate a human driver's steering [4], and it is now a standard first stage in game-playing systems; a survey of the field describes both its appeal and its central weakness, namely that a cloned policy degrades once it reaches states the demonstrator never visited [5]. That weakness was characterised formally as a compounding-error problem caused by the mismatch between the training distribution and the distribution the learned policy itself induces [6].
-
-The third answer was to discard human data and let the system discover strategy by trial and error. Modern policy-gradient methods made this practical at scale, with Proximal Policy Optimization (PPO) becoming the default algorithm because it is comparatively stable and simple to tune [7]. Self-play reinforcement learning of this kind reached professional human level in domains far less structured than board games, including real-time strategy [8].
-
-The fourth answer combines the previous two. AlphaGo paired a network trained on human games with Monte Carlo tree search and defeated a professional Go player [9]. AlphaGo Zero then removed the human data entirely, learning from self-play alone [10], and AlphaZero generalised the same algorithm to chess and shogi [11]. The search component of these systems derives from Monte Carlo tree search as introduced by Coulom [12] and given its bandit-based selection rule by Kocsis and Szepesvári [13], with the broader design space catalogued in a survey of the field [14].
+The history of artificial intelligence in board games is, in effect, a history of four competing answers to a single question: how should a machine decide what to do next? The first is explicit search, which enumerates continuations and scores them with a hand-written evaluation. The second is to learn from people, training a network to reproduce the moves strong human players actually chose. The third discards human data and lets the system discover strategy by trial and error. The fourth combines a learned network with Monte Carlo tree search. Each has a landmark result behind it, and each is reviewed with its literature in Section II.
 
 ### B. The problem, and where it comes from
 
@@ -58,23 +51,23 @@ Each work below is summarised for the point it contributes to this project.
 
 ### A. Work on the individual paradigms
 
-**Adversarial search.** Shannon established the minimax formulation for games [1]; Knuth and Moore analysed alpha-beta pruning and quantified the savings it provides [2]; Campbell *et al.* documented Deep Blue, showing that search plus a hand-engineered evaluation was sufficient to beat the human world champion [3]. *Useful point for this project:* this paradigm needs no data and no training, so it provides a learning-free control condition against which every learned agent can be measured.
+**Adversarial search.** Shannon established the minimax formulation for games [1]; Knuth and Moore analysed alpha-beta pruning and quantified the savings it provides [2]; Campbell *et al.* documented Deep Blue, showing that search plus a hand-engineered evaluation was sufficient to beat the human world champion [3].
 
-**Imitation learning.** Pomerleau demonstrated behaviour cloning by training a network to copy a human driver [4]; Hussein *et al.* survey the methods and their failure modes [5]; Ross *et al.* formalised the distribution-shift problem and proposed an iterative correction [6]. *Useful point:* imitation is cheap and strong in states resembling the training data, but theory predicts degradation in unfamiliar states — a prediction that the endgame results in Section VII-C appear to confirm.
+**Imitation learning.** Pomerleau demonstrated behaviour cloning by training a network to copy a human driver [4]; Hussein *et al.* survey the methods and their failure modes [5]; Ross *et al.* formalised the distribution-shift problem and proposed an iterative correction [6].
 
-**Self-play reinforcement learning.** Sutton and Barto give the formal framework [17]; Schulman *et al.* introduced PPO, the clipped-objective policy-gradient method used here [7]; Vinyals *et al.* showed self-play reaching grandmaster level in a far less structured domain [8]. *Useful point:* self-play needs no human data but is sample-hungry, which makes it the paradigm most sensitive to limited compute.
+**Self-play reinforcement learning.** Sutton and Barto give the formal framework [17]; Schulman *et al.* introduced PPO, the clipped-objective policy-gradient method used here [7]; Vinyals *et al.* showed self-play reaching grandmaster level in a far less structured domain [8].
 
-**Monte Carlo tree search with learned evaluation.** Coulom introduced Monte Carlo tree search [12]; Kocsis and Szepesvári supplied the bandit-based selection rule that makes it converge [13]; Browne *et al.* survey the variants [14]. Silver *et al.* combined the search with deep networks in AlphaGo [9], removed the human data in AlphaGo Zero [10], and generalised the method across games in AlphaZero [11]; Schrittwieser *et al.* extended it to a learned model of the environment [21]. *Useful point:* this is the strongest known recipe, but the published versions were trained with thousands of accelerators [11], which is precisely the condition this project cannot reproduce and therefore must measure honestly.
+**Monte Carlo tree search with learned evaluation.** Coulom introduced Monte Carlo tree search [12]; Kocsis and Szepesvári supplied the bandit-based selection rule that makes it converge [13]; Browne *et al.* survey the variants [14]. Silver *et al.* combined the search with deep networks in AlphaGo [9], removed the human data in AlphaGo Zero [10], and generalised the method across games in AlphaZero [11]; Schrittwieser *et al.* extended it to a learned model of the environment [21].
 
-**Methodology.** Henderson *et al.* demonstrated that reported differences between deep reinforcement learning algorithms are often artefacts of implementation and evaluation choices, and recommended controlled comparisons in a shared codebase with reported variance [15]. *Useful point:* this paper supplies the methodological justification for the entire design of this project. Tian *et al.* reimplemented AlphaZero openly and reported the resources required, providing a concrete reference for the compute gap discussed in Section VIII [18].
+**Methodology.** Henderson *et al.* demonstrated that reported differences between deep reinforcement learning algorithms are often artefacts of implementation and evaluation choices, and recommended controlled comparisons in a shared codebase with reported variance [15]. Tian *et al.* reimplemented AlphaZero openly and reported the resources required, providing a concrete reference for the compute gap discussed in Section VIII [18].
 
 ### B. Work specific to Xiangqi
 
-Li *et al.* introduced JiangJun, a Xiangqi system that addresses non-transitivity in two-player zero-sum games; it is trained on a large corpus of human games and is, to the author's knowledge, the most substantial peer-reviewed Xiangqi learning system to date [19]. *Useful point:* it establishes Xiangqi as a venue for serious machine-learning research and provides a reference for corpus-scale supervised training, but it studies a single method rather than comparing families.
+Li *et al.* introduced JiangJun, a Xiangqi system that addresses non-transitivity in two-player zero-sum games; it is trained on a large corpus of human games and is, to the author's knowledge, the most substantial peer-reviewed Xiangqi learning system to date [19].
 
-Yilmaz *et al.* describe an AlphaZero-style Xiangqi player combining deep reinforcement learning with Monte Carlo tree search, and report the complexity figures quoted above [16]. *Useful point:* it confirms that the AlphaZero recipe transfers to Xiangqi, and supplies the domain-complexity numbers; again, it evaluates one method.
+Yilmaz *et al.* describe an AlphaZero-style Xiangqi player combining deep reinforcement learning with Monte Carlo tree search, and report the complexity figures quoted above [16].
 
-Chen *et al.* propose Xiangqi-R1, using Xiangqi as a testbed for spatial and strategic reasoning in large language models trained with reinforcement learning [20]. *Useful point:* it shows the research community now treats Xiangqi as a reasoning benchmark rather than a curiosity, which strengthens the motivation; it is nonetheless orthogonal to the classical paradigms compared here.
+Chen *et al.* propose Xiangqi-R1, using Xiangqi as a testbed for spatial and strategic reasoning in large language models trained with reinforcement learning [20].
 
 ### C. The gap
 
@@ -98,18 +91,11 @@ Chen *et al.* propose Xiangqi-R1, using Xiangqi as a testbed for spatial and str
 ---
 
 ## III. THE DOMAIN: XIANGQI
-### A. Board and objective
+### A. Board, pieces and objective
 
-Xiangqi, also called Chinese chess, is played on a grid of nine files and ten ranks. Unlike international chess, the pieces occupy the *intersections* of the lines rather than the squares between them, giving ninety playable points. The two sides are Red, which moves first, and Black. The objective is the same as in chess: to checkmate the opposing General. A side that has no legal move loses, so stalemate is a loss rather than a draw.
+Xiangqi is played on a grid of nine files and ten ranks, with the pieces on the *intersections* rather than the squares between them, giving ninety playable points. Red moves first and the objective, as in chess, is to checkmate the opposing General; a side with no legal move loses, so stalemate is a loss rather than a draw. A horizontal *river* divides the two halves and a three-by-three *palace* at each end confines the General and its two Advisors. There are seven piece types per side. The chariot, horse and soldier correspond closely to the rook, knight and pawn; the elephant, which may never cross the river, and the cannon, which captures only by jumping exactly one intervening piece, have no chess equivalent and are the source of most of the tactical difficulty. {{f:board}} shows the opening position and the movement rule for every type.
 
-Two regions of the board carry special rules. A horizontal band across the middle, the *river*, divides the two halves and changes how pieces behave when they cross it. At each end sits a three-by-three *palace*, marked by diagonals, which the General and the two Advisors may never leave. {{f:board}} shows the starting position with these regions highlighted.
-
-@FIG col | board | research/proposal/figures/gfig1_board.png | The Xiangqi board: a 9 x 10 grid of intersections with the river across the middle and a palace at each end, shown in the opening position. Red moves first.
-
-### B. The pieces
-
-There are seven piece types per side. Several correspond closely to chess pieces, which makes the game quick to learn: the chariot is a rook, the horse is a knight, and the soldier is a restricted pawn. Three have no chess equivalent and are the source of most of the tactical difficulty. The general and its two advisors never leave the palace; the elephant moves two points diagonally, is blocked by an occupied midpoint, and may never cross the river; and the cannon moves like a chariot but captures only by jumping exactly one intervening piece.
-
+@FIG col | board | research/proposal/figures/gfig1_board.png | The Xiangqi board: a 9 x 10 grid of intersections, with the river across the middle and a palace at each end, in the opening position. Red moves first.
 
 ### C. Why the rules make the problem harder
 
@@ -236,6 +222,8 @@ which trades the value already measured against the prior weighted by how little
 
 **Configuration.** Exploration constant 1.5; one hundred simulations per move during training and forty-eight in the live demonstrator; Dirichlet noise with alpha 0.3 and weight 0.25 at the root during self-play; visit-count sampling for the first thirty plies to maintain diversity. Training runs for twenty iterations of twenty-five self-play games, with two network epochs per iteration, warm-started from the M2 checkpoint.
 
+
+The four span the two axes that matter — whether the agent *searches* at decision time, and where its knowledge *comes from* — so a fifth method would not add a new category ({{t:axes}}).
 
 @TABLE axes | The four paradigms span two design axes
 | | Knowledge is hand-written | Knowledge from human data | Knowledge from self-play |
