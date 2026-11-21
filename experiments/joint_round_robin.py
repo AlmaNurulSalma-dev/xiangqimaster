@@ -43,6 +43,12 @@ from src.evaluation import elo
 from src.evaluation.metrics import summarize
 from src.evaluation.tournament import play_match
 
+#: Random legal moves played before the agents take over, so that two
+#: deterministic agents do not replay one game per colour. Without this a
+#: hundred-game match carries the information of a single game. Dataset D2
+#: randomises six plies for the same reason.
+DEFAULT_OPENING_PLIES = 6
+
 #: Rating assigned to the anchor agent. Everything else is measured against it,
 #: so this single number sets the absolute scale — state it, and its engine
 #: settings, explicitly in the paper.
@@ -133,12 +139,14 @@ def _load_done(path: str) -> dict[tuple[str, str], dict]:
 
 
 def _write_manifest(path: str, specs: list[AgentSpec], n_games: int, seed: int | None,
-                    anchor: str | None, anchor_rating: float) -> None:
+                    anchor: str | None, anchor_rating: float,
+                    opening_random_plies: int) -> None:
     manifest = {
         "agent_order": [s.name for s in specs],
         "paradigms": {s.name: s.paradigm for s in specs},
         "meta": {s.name: s.meta for s in specs},
         "n_games_per_pair": n_games,
+        "opening_random_plies": opening_random_plies,
         "seed": seed,
         "anchor": anchor,
         "anchor_rating": anchor_rating,
@@ -158,6 +166,7 @@ def run_joint_round_robin(
     resume: bool = False,
     anchor: str | None = None,
     anchor_rating: float = DEFAULT_ANCHOR_RATING,
+    opening_random_plies: int = DEFAULT_OPENING_PLIES,
     verbose: bool = False,
 ) -> JointResult:
     """Play every pair once, fit ratings, and write the tables.
@@ -189,6 +198,17 @@ def run_joint_round_robin(
                 f"but this run asks for {n_games}. Start a new out_dir instead "
                 "of mixing sample sizes in one pool."
             )
+        # Pairs played from the fixed opening are not comparable with pairs
+        # played from randomised ones, so resuming across the change is refused
+        # rather than silently producing a mixed pool.
+        old = {v.get("opening_random_plies", 0) for v in done.values()}
+        if old != {opening_random_plies}:
+            raise ValueError(
+                f"opening_random_plies changed: {pairs_path} holds pairs played "
+                f"with {sorted(old)} random opening plies, but this run asks "
+                f"for {opening_random_plies}. Those are different protocols; "
+                "start a new out_dir."
+            )
     elif not resume and os.path.exists(pairs_path):
         os.remove(pairs_path)
 
@@ -197,7 +217,8 @@ def run_joint_round_robin(
     # saying how many pairs it intends to play. Rewritten after the loop so the
     # finished run records its own timestamp.
     manifest_path = os.path.join(out_dir, "manifest.json")
-    _write_manifest(manifest_path, specs, n_games, seed, anchor, anchor_rating)
+    _write_manifest(manifest_path, specs, n_games, seed, anchor, anchor_rating,
+                    opening_random_plies)
 
     by_name = {s.name: s for s in specs}
     built: dict[str, BaseAgent] = {}
@@ -216,7 +237,8 @@ def run_joint_round_robin(
             continue
         pair_seed = None if seed is None else seed + 1000 * (index + 1)
         t0 = time.time()
-        outcomes = play_match(agent(a), agent(b), n_games, seed=pair_seed)
+        outcomes = play_match(agent(a), agent(b), n_games, seed=pair_seed,
+                              opening_random_plies=opening_random_plies)
         stats = summarize(outcomes)
         record = {
             "pair": [a, b],
@@ -228,6 +250,7 @@ def run_joint_round_robin(
             "losses_a": stats.losses,
             "avg_plies": stats.avg_game_length,
             "seed": pair_seed,
+            "opening_random_plies": opening_random_plies,
             "seconds": round(time.time() - t0, 1),
         }
         with open(pairs_path, "a", encoding="utf-8") as f:
@@ -256,7 +279,7 @@ def run_joint_round_robin(
     _write_head_to_head(result, os.path.join(out_dir, "head_to_head.csv"))
     _write_manifest(
         os.path.join(out_dir, "manifest.json"), specs, n_games, seed, anchor,
-        anchor_rating,
+        anchor_rating, opening_random_plies,
     )
     return result
 

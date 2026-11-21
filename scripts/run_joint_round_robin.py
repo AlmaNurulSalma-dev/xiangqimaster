@@ -206,6 +206,9 @@ def main(argv=None) -> int:
     ap.add_argument("--minimax-depths", default="1,2,3",
                     help="comma-separated depths for the classical baseline")
     ap.add_argument("--mcts-simulations", type=int, default=100)
+    ap.add_argument("--opening-random-plies", type=int, default=None,
+                    help="random legal moves before the agents take over; "
+                         "0 makes deterministic agents replay one game")
     ap.add_argument("--engine-exe", default=PIKAFISH_EXE)
     ap.add_argument("--engine-depth", type=int, default=8)
     ap.add_argument("--anchor-rating", type=float, default=None,
@@ -217,6 +220,7 @@ def main(argv=None) -> int:
 
     from experiments.joint_round_robin import (
         DEFAULT_ANCHOR_RATING,
+        DEFAULT_OPENING_PLIES,
         run_joint_round_robin,
     )
 
@@ -232,6 +236,9 @@ def main(argv=None) -> int:
         # centre rather than centring the pool on the engine's rating.
         rating = 1500.0
 
+    opening = (args.opening_random_plies if args.opening_random_plies is not None
+               else DEFAULT_OPENING_PLIES)
+
     n_pairs = len(specs) * (len(specs) - 1) // 2
     print(f"{len(specs)} agents, {n_pairs} pairs, {args.games} games/pair "
           f"= {n_pairs * args.games} games total")
@@ -241,6 +248,13 @@ def main(argv=None) -> int:
         print(f"anchored on {anchor} = {rating} Elo (absolute scale)")
     else:
         print("NO ANCHOR: ratings are pool-relative and not comparable to other runs")
+    if opening:
+        print(f"openings: {opening} random plies per game, shared by the two "
+              "colour assignments of each pairing")
+    else:
+        print("WARNING: no opening randomisation. Deterministic agents will "
+              "replay one game per colour, so the games are not independent "
+              "and any confidence interval will be overstated.")
 
     result = run_joint_round_robin(
         specs,
@@ -250,6 +264,7 @@ def main(argv=None) -> int:
         resume=args.resume,
         anchor=anchor,
         anchor_rating=rating,
+        opening_random_plies=opening,
         verbose=True,
     )
 

@@ -13,6 +13,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+import numpy as np
+
 from src.agents.base_agent import BaseAgent
 from src.evaluation import elo
 from src.evaluation.metrics import DRAW, GameOutcome, LOSS, MatchStats, WIN, summarize
@@ -26,11 +28,39 @@ def play_game(
     *,
     seed: int | None = None,
     max_plies: int = MAX_PLIES,
+    opening_random_plies: int = 0,
+    opening_seed: int | None = None,
 ) -> tuple[int | None, int]:
     """Play one game. Returns ``(winner, plies)`` where winner is RED, BLACK, or
-    ``None`` for a draw."""
+    ``None`` for a draw.
+
+    ``opening_random_plies`` plays that many uniformly random legal moves before
+    the agents take over. Without it two deterministic agents replay a single
+    game, so a hundred-game match carries the information of one game and any
+    confidence interval drawn from it is overstated. The same device is used to
+    diversify engine self-play when building dataset D2.
+
+    ``opening_seed`` seeds the opening alone, so that the same opening can be
+    handed to both colour assignments of a pairing; it falls back to ``seed``.
+    """
     env = XiangqiEnv()
     _, info = env.reset(seed=seed)
+
+    if opening_random_plies > 0:
+        rng = np.random.default_rng(
+            opening_seed if opening_seed is not None else seed)
+        for _ in range(opening_random_plies):
+            legal = np.flatnonzero(info["legal_mask"])
+            if legal.size == 0:
+                break
+            mover = env.get_current_player()
+            _, reward, terminated, truncated, info = env.step(
+                int(rng.choice(legal)))
+            if terminated:
+                return (mover if reward == WIN_REWARD else None), env.ply_count
+            if truncated:
+                return None, env.ply_count
+
     while True:
         mover = env.get_current_player()
         agent = red_agent if mover == RED else black_agent
@@ -50,10 +80,17 @@ def play_match(
     n_games: int,
     *,
     seed: int | None = None,
+    opening_random_plies: int = 0,
 ) -> list[GameOutcome]:
     """Play ``n_games`` between two agents, alternating which colour A plays.
 
     Results are recorded from agent A's perspective.
+
+    Consecutive games form a colour-balanced pair that shares one random
+    opening, so neither agent can be handed a favourable opening the other
+    never sees. With ``opening_random_plies`` at 0 the openings are identical
+    and deterministic agents replay the same game, which is what the parameter
+    exists to prevent.
     """
     outcomes: list[GameOutcome] = []
     for i in range(n_games):
@@ -61,7 +98,12 @@ def play_match(
         a_color = RED if a_plays_red else BLACK
         red, black = (agent_a, agent_b) if a_plays_red else (agent_b, agent_a)
         game_seed = None if seed is None else seed + i
-        winner, plies = play_game(red, black, seed=game_seed)
+        # Both games of a colour-balanced pair get the same opening.
+        opening_seed = None if seed is None else seed + (i // 2)
+        winner, plies = play_game(
+            red, black, seed=game_seed,
+            opening_random_plies=opening_random_plies,
+            opening_seed=opening_seed)
 
         if winner is None:
             result = DRAW
