@@ -192,6 +192,13 @@ def run_joint_round_robin(
     elif not resume and os.path.exists(pairs_path):
         os.remove(pairs_path)
 
+    # Write the manifest before playing anything, not only at the end: a run
+    # takes hours, and until it finishes there is otherwise nothing on disk
+    # saying how many pairs it intends to play. Rewritten after the loop so the
+    # finished run records its own timestamp.
+    manifest_path = os.path.join(out_dir, "manifest.json")
+    _write_manifest(manifest_path, specs, n_games, seed, anchor, anchor_rating)
+
     by_name = {s.name: s for s in specs}
     built: dict[str, BaseAgent] = {}
 
