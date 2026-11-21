@@ -1133,7 +1133,14 @@
         <!-- the title repeated "WHO IS AHEAD" above the board and the two
              swatches repeated the colour code the whole page already uses;
              only the provenance of the numbers is worth the line -->
-        <div class="legend"><span class="src" id="srcTxt"></span></div>
+        <!-- The title went away once, as a repeat of the strip above the
+             board. It is back because the layout moved: that strip is over the
+             board on the left and this panel is bottom-right, far enough apart
+             that the panel was arriving unlabelled. In Play nothing fills the
+             source slot, so without this the row under the chart was empty
+             too. -->
+        <div class="legend"><span class="title">WHO IS AHEAD</span>
+          <span class="src" id="srcTxt"></span></div>
       </div>
     </div>
   </div>
@@ -1508,9 +1515,18 @@ function drawCurve(upto){
   for(let i=1;i<4;i++){const y=H*i/4;cx.beginPath();cx.moveTo(0,y);cx.lineTo(W,y);cx.stroke();}
   cx.strokeStyle='rgba(27,27,43,.28)';cx.beginPath();cx.moveTo(0,mid);cx.lineTo(W,mid);cx.stroke();
   cx.font='10px "Press Start 2P",monospace';
-  if(!game){                      // empty state: say what will appear here
-    cx.fillStyle='rgba(27,27,43,.42)';cx.textAlign='center';
-    cx.fillText('THE ADVANTAGE CURVE DRAWS HERE',W/2,mid+4);
+  /* Nothing to plot yet — before a game, and for the whole first move of one.
+     That second case used to fall through to a panel that was all grid lines
+     and no words: it appeared out of nowhere the instant you pressed start,
+     blank, and read as a slot waiting for an advert rather than as a chart
+     waiting for a move. A chart with no data still has to say what it is. */
+  const pending=!game||game.frames.length<2;
+  if(pending){
+    // the panel is named by the legend under it, so this says only what is
+    // missing — saying "WHO IS AHEAD" here too would print it twice in a box
+    // 150px tall
+    cx.fillStyle='rgba(27,27,43,.38)';cx.textAlign='center';
+    cx.fillText(game?'WAITING FOR THE FIRST MOVE':'ONCE A GAME IS RUNNING',W/2,mid+4);
     cx.textAlign='left'; return;
   }
   // No "Red winning" / "Black winning" labels any more: at this height they
@@ -1522,7 +1538,13 @@ function drawCurve(upto){
   // used to throw out of a ResizeObserver, where nothing catches it.
   const upToSafe=Math.min(upto,n-1);
   const pts=[]; for(let i=0;i<=upToSafe;i++) pts.push([i*step,yOf(game.frames[i].redCp,H)]);
-  if(pts.length<2){ return; }
+  // stepped back to the opening position: there is a game, but no segment to
+  // draw yet, so the panel says where we are rather than going blank again
+  if(pts.length<2){
+    cx.fillStyle='rgba(27,27,43,.38)';cx.textAlign='center';
+    cx.fillText('STARTING POSITION',W/2,mid+4);
+    cx.textAlign='left'; return;
+  }
   const path=new Path2D(); path.moveTo(pts[0][0],mid);
   for(const p of pts) path.lineTo(p[0],p[1]);
   path.lineTo(pts[pts.length-1][0],mid); path.closePath();
