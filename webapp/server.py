@@ -80,53 +80,57 @@ _SESSIONS_LOCK = threading.Lock()
 # project's own measured results (see research/13_advisor_consultation.md,
 # Section VIII); only agents actually available on this machine are exposed
 # to the frontend (filtered against AGENT_NAMES below).
+# "level" is those same Elo values said in a way a stranger can act on: 1 is
+# the floor, 5 is the engine. It is a reading aid on the cards, printed BESIDE
+# the Elo and never instead of it — the numbers are the thesis result, and the
+# whole roster stays visible and playable whatever the level says.
 _CHARACTERS = {
     "Random": {
         "name": "The Nephew", "nick": "Flip-Flops",
         "blurb": "A teenager in flip-flops, playing one-handed while he scrolls his phone. He has not looked at the board once.",
-        "persona": "Random play", "elo": "~1300",
+        "persona": "Random play", "elo": "~1300", "level": 1,
         "why": "Learns nothing at all. The floor every other agent is measured against.",
     },
     "Minimax d1": {
         "name": "The Courier", "nick": "Quick Hand",
         "blurb": "A delivery rider, helmet still on, engine still running. He slaps the piece down and he is gone — one glance is all the time his day allows.",
-        "persona": "Classical search", "elo": "~1460",
+        "persona": "Classical search", "elo": "~1460", "level": 2,
         "why": "Classical alpha-beta search, one ply deep. No learning of any kind.",
     },
     "Minimax d2": {
         "name": "The Shopkeeper", "nick": "Second Thoughts",
         "blurb": "A shop owner in his apron, stool carried out onto the pavement. He lifts the piece, puts it back, lifts it again, one eye on his shop the whole time.",
-        "persona": "Classical search", "elo": "~1460",
+        "persona": "Classical search", "elo": "~1460", "level": 2,
         "why": "Classical alpha-beta search with a hand-written evaluation, two plies deep.",
     },
     "Minimax d3": {
         "name": "The Retiree", "nick": "Cold Tea",
         "blurb": "A retiree with a big thermos and nowhere else to be. He has not moved in five minutes; his tea went cold and he does not care.",
-        "persona": "Classical search", "elo": "~1460",
+        "persona": "Classical search", "elo": "~1460", "level": 3,
         "why": "The same classical search, three plies deep — slower, and harder to beat.",
     },
     "IL (human)": {
         "name": "The Copyist", "nick": "The Notebook",
         "blurb": "A man with a worn notebook full of other people's games. Every move he plays is a move he once watched somebody else make.",
-        "persona": "Imitation learning", "elo": "~1600",
+        "persona": "Imitation learning", "elo": "~1600", "level": 3,
         "why": "Trained on 141,356 human games to predict the move a person would play.",
     },
     "MCTS v2": {
         "name": "The Seer", "nick": "Crouching Dragon",
         "blurb": "Every park has one, and everybody knows his nickname. Fan folded, eyes closed — he is already six moves further down the road than you.",
-        "persona": "Self-play + search", "elo": "~1690",
+        "persona": "Self-play + search", "elo": "~1690", "level": 4,
         "why": "AlphaZero-style: searches ahead, guided by the network. The strongest agent here.",
     },
     "Distill (Pikafish)": {
         "name": "The Understudy", "nick": "The Shadow",
         "blurb": "The boy who sits behind the legend every single day and copies his hands. He plays like the old man, and not yet like himself.",
-        "persona": "Engine distillation", "elo": "~1500-1570",
+        "persona": "Engine distillation", "elo": "~1500-1570", "level": 3,
         "why": "Taught by the engine instead of by humans, to test whether a machine teacher wins.",
     },
     "Pikafish MAX": {
         "name": "The Old Man", "nick": "The Statue",
         "blurb": "The old man who never speaks, never moves and never loses. People have forgotten his name; they just point at him.",
-        "persona": "Outside engine", "elo": "2000+",
+        "persona": "Outside engine", "elo": "2000+", "level": 5,
         "why": "Not one of the four paradigms — an outside engine, included as the ceiling.",
     },
 }

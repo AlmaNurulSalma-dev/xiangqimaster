@@ -154,8 +154,18 @@
   .leftrail{grid-area:left}.boardcol{grid-area:board}.rail{grid-area:rail}
   /* Not enough width for three: the left column drops under the board and the
      page scrolls, which is honest about the space rather than crushing the
-     board to fit a column beside it. */
-  @media (max-width:1359px){
+     board to fit a column beside it.
+
+     This used to give up at 1359px, which put a very common laptop — 1280
+     wide — into the stacked layout, where the move list and the engine review
+     sat ~350px below the fold. Nobody scrolls during a game, so the verdicts
+     we print there were never read. Three columns fit from 1280: the two side
+     columns need 320 + 362 + 36 of gap, and the board track is ~500 once its
+     height caps it, which comes to 1217 inside a 1232px grid. Lower than that
+     and the row overflows sideways, so 1280 is the floor, not a preference.
+     The board gives up width for it (~443 against ~570 stacked) — smaller, but
+     with the moves and the review beside it instead of under the fold. */
+  @media (max-width:1279px){
     .top{grid-template-columns:minmax(0,1fr) 362px;
       grid-template-areas:"board rail" "left left";
       height:auto;min-height:0}
@@ -163,7 +173,7 @@
     .leftrail > *{flex:1}
     .leftrail .movespanel .movelist{flex:none;max-height:260px}
     /* the page scrolls here, so the column height says nothing about the board:
-       size it from the viewport instead (sizeBoard() stands down below 1360) */
+       size it from the viewport instead (sizeBoard() stands down below 1280) */
     .wrap .boardcol{--boardw:max(240px,min(calc((100vh - 230px) * .9),calc(100vw - 430px),760px))}
   }
   /* Below this width, or on a short screen, there is no honest way to fit it
@@ -173,8 +183,15 @@
       height:auto;min-height:0}
     .leftrail{flex-direction:column}
     /* one column: the rail no longer takes width off the board, and a phone
-       has none to spare — without this the board collapsed to a few pixels */
-    .wrap .boardcol{--boardw:max(240px,min(calc(100vw - 52px),calc((100vh - 200px) * .9),760px))}
+       has none to spare — without this the board collapsed to a few pixels.
+
+       The gutter is 12px a side here rather than 24. A click lands on the
+       NEAREST intersection, so the target is a whole cell, not the piece — but
+       on a 375px phone a cell was ~36px, under the ~44px a fingertip wants,
+       and every pixel of board width is a pixel of target. Nine files cannot
+       reach 44px on a phone whatever we do; this closes a third of the gap. */
+    .wrap{padding-left:12px;padding-right:12px}
+    .wrap .boardcol{--boardw:max(240px,min(calc(100vw - 28px),calc((100vh - 200px) * .9),760px))}
     .rail,.leftrail{height:auto;overflow:visible}
     .movespanel{flex:none}
     header{flex-wrap:wrap}.modebar{order:3;width:100%}}
@@ -613,7 +630,15 @@
   .roster{position:fixed;inset:0;z-index:70;display:none;align-items:center;
     justify-content:center;padding:20px;background:rgba(27,27,43,.55)}
   .roster.show{display:flex}
-  .rostercard{width:100%;max-width:730px;max-height:86vh;overflow:auto;
+  /* All eight at once, never a scroll. This is a choice between eight things,
+     and a list you have to scroll is a list whose bottom half does not exist:
+     people pick from what they can see. Everything in the card is sized in vh
+     so the whole roster shrinks to fit the window instead of running off it. */
+  /* overflow is auto rather than hidden on purpose: the sizing below is what
+     keeps the scrollbar from ever appearing, and if some window proves it
+     wrong, the cards go out of reach rather than off the bottom. */
+  .rostercard{width:100%;max-width:1040px;max-height:92vh;overflow:auto;
+    display:flex;flex-direction:column;
     background:var(--panel);border:var(--bd) solid var(--line);
     box-shadow:var(--sh-lg);padding:16px}
   .rosterhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
@@ -621,20 +646,55 @@
   .rosterx{border:var(--bd-sm) solid var(--line);background:var(--panel2);cursor:pointer;
     font:inherit;font-size:16px;padding:3px 10px;color:var(--ink)}
   .rosterx:hover{background:var(--red);color:#fff}
-  .rostergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px}
-  .rcard{display:flex;gap:9px;align-items:flex-start;text-align:left;
-    background:var(--panel2);border:var(--bd-sm) solid var(--line);padding:10px;
-    cursor:pointer;font:inherit;color:var(--ink)}
+  .rostergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;min-height:0}
+  /* four across, two down. The portrait leads: it is the thing people
+     recognise and point at, and it is why the cast was drawn at all. */
+  .rcard{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;
+    background:var(--panel2);border:var(--bd-sm) solid var(--line);padding:9px;
+    cursor:pointer;font:inherit;color:var(--ink);min-width:0}
   .rcard:hover{background:#e0dff7}
   .rcard.on{outline:3px solid var(--gold);outline-offset:-3px}
-  .rcard svg,.rcard .face{width:64px;height:64px;flex:none;image-rendering:pixelated;
-    border:var(--bd-sm) solid var(--line)}
-  .rcard svg{border:0}
+  /* Every portrait is 128x128, and the box has to stay square or they stop
+     being the same picture. Capping HEIGHT alone made a square image sit in an
+     oblong box, and object-fit:cover paid for the difference by shaving the
+     tops of their heads off. The cap is on WIDTH, so the box is square at
+     every size and the whole drawing is always in it. */
+  .rcard svg,.rcard .face{width:min(100%,20vh,230px);height:auto;aspect-ratio:1/1;
+    flex:none;image-rendering:pixelated;
+    border:var(--bd-sm) solid var(--line);display:block;margin:0 auto}
+  .rcard svg{border:0;padding:14%;box-sizing:border-box;background:var(--panel)}
   .rcard .el{display:none}
-  .rcard .nm,.rcard .ag,.rcard .wy,.rcard .el{display:block}
-  .rcard .nm{font-weight:700;font-size:16px;line-height:1.2}
-  .rcard .ag{font-size:14px;color:var(--muted)}
-  .rcard .wy{font-size:14px;color:var(--muted);margin-top:4px;line-height:1.3}
+  .rcard .nm,.rcard .wy,.rcard .el{display:block}
+  /* the nickname is gone from this screen: eight of them, read cold, were
+     eight more things to hold in your head at the one moment the question is
+     simply "who do I want to play" */
+  .rcard .ag{display:none}
+  .rcard .nm{font-weight:700;font-size:15px;line-height:1.2}
+  /* printed whole — a story cut mid-sentence reads as a bug, and these two
+     sentences are the reason anyone picks one opponent over another */
+  .rcard .wy{font-size:12.5px;color:var(--muted);line-height:1.3}
+  /* the strength block came from the fighter tile, where it is a poster; in a
+     card four across it only needs to be readable, so it sits on one line */
+  .rcard .str{margin-top:auto;padding-top:5px}
+  .rcard .pips{justify-content:flex-start;gap:2px}
+  .rcard .pip{width:11px;height:8px}
+  .rcard .strtx{display:flex;gap:7px;margin-top:3px;line-height:1.4}
+  .rcard .strtx b{display:inline}
+  /* On a phone the eight cannot be two columns deep AND fit a 780px dialog,
+     and this one is mandatory: clipping it hid the two strongest opponents
+     behind an edge with no scrollbar, no close button and no Escape. A phone
+     scrolls — that is not a flaw there — so below this width the dialog scrolls
+     and nothing is ever out of reach. */
+  @media (max-width:760px){
+    .rostergrid{grid-template-columns:repeat(2,1fr)}
+    .rostercard{overflow:auto;-webkit-overflow-scrolling:touch}
+  }
+  /* A short window is where "no scrolling" is actually tested. The height has
+     to come from somewhere, and it comes from the picture — never from the
+     words. A smaller portrait is still the same portrait; a trimmed sentence
+     is a different sentence. */
+  @media (max-height:700px){ .rcard svg,.rcard .face{width:min(100%,16vh)} }
+  @media (max-height:600px){ .rcard svg,.rcard .face{width:min(100%,13vh)} }
   .rcard .el{width:max-content;margin-top:6px;padding:1px 6px;background:var(--ink);
     color:var(--bg);font-family:var(--pix);font-size:8px}
 
@@ -691,6 +751,16 @@
     letter-spacing:.3px;overflow-wrap:break-word;hyphens:none}
   /* persona, agent and Elo are read one at a time, under the grid */
   .oppcard .pr,.oppcard .el{display:none}
+  /* Five pips under the name, so the roster can be read as a ladder at a
+     glance. The Elo is the measured result and stays the headline under the
+     grid; this is only the same fact said in a shape. Nothing is locked by
+     level — every card is clickable from the first second. */
+  .oppcard .lvl{display:flex;gap:2px;justify-content:center;margin-top:1px}
+  .oppcard .lvl i{width:5px;height:5px;background:var(--line);opacity:.22}
+  .oppcard .lvl i.on{opacity:1;background:var(--accent)}
+  .oppcard.on .lvl i.on{background:var(--gold)}
+  .oppwhy .lvlword{font-family:var(--pix);font-size:8px;letter-spacing:.5px;
+    color:var(--muted);display:block;margin-bottom:3px}
   .oppwhy b{color:var(--ink)}
   .oppwhy i{font-style:normal;color:var(--gold);font-weight:700}
   .oppwhy .story{display:block;color:var(--ink);font-size:13px;margin:2px 0 5px}
@@ -820,6 +890,18 @@
   .playbtn:hover{filter:brightness(1.08)}
   .playbtn:active{transform:translate(5px,5px);box-shadow:0 0 0}
   .playbtn:disabled{opacity:.45;cursor:default;box-shadow:5px 5px 0 var(--line)}
+  /* The start button names the opponent it is about to start a game against.
+     The roster is right above it, but a button that big is read as the only
+     thing to do, so whoever you are about to play has to be ON it — that is
+     where the eye already is. It stays one line of pixel type; the face is
+     there to be recognised later, on the card, not read here. */
+  .playbtn.withwho{display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:11px 12px;font-size:13px;line-height:1.3;text-align:left}
+  .playbtn.withwho .face{width:34px;height:34px;flex:none;image-rendering:pixelated;
+    border:2px solid rgba(255,255,255,.65)}
+  .playbtn.withwho .who{display:flex;flex-direction:column;gap:3px;min-width:0}
+  .playbtn.withwho .who small{font-family:var(--body,inherit);font-size:11px;
+    letter-spacing:0;opacity:.85;text-transform:none}
   .row{display:flex;gap:10px;margin-top:12px}
   .row button{flex:1;padding:10px;border:3px solid var(--line);background:var(--panel2);
     color:var(--ink);cursor:pointer;font:inherit;font-size:17px}
@@ -1158,6 +1240,10 @@ function mk(cls){const d=document.createElement('div');d.className='ring '+cls;g
 /* human-vs-AI state */
 let resignArmed=0;
 let humanMode=false, humanSide='red', humanSessionId=null, humanTurn=false, selFrom=null, awaitingMove=false;
+/* Has anyone actually chosen an opponent in this visit to Play vs AI? Until
+   they have, Play has no opponent at all and the board will not start a game —
+   it sends you to the roster instead. */
+let oppChosen=false;
 // every legal move the human may play right now, [fr,fc,tr,tc], from the server
 let legalMoves=[];
 let agentChars={};
@@ -1571,8 +1657,20 @@ function showGameOver(f){
   $('goAgain').focus();
 }
 $('goClose').addEventListener('click',()=>{ $('gover').classList.remove('show'); goDismissed=true; });
+/* REMATCH means the same two again. In Play the start button is "NEW GAME" by
+   then, which tears the setup down and asks who you want to play — right for
+   someone pressing it in the rail, wrong for a button that says REMATCH. So
+   this plays the same opponent straight away, and choosing a different one
+   stays where it says it is: NEW GAME. */
 $('goAgain').addEventListener('click',()=>{
-  resetGameOver(); (humanMode?$('humanStartBtn'):$('playBtn')).click(); });
+  resetGameOver();
+  if(!humanMode){ $('playBtn').click(); return; }
+  // the finished game's engine review belongs to the finished game; leaving it
+  // would have the new game's moves graded against the old one's analysis
+  review=null; reviewing=false; $('reviewLine').textContent='';
+  lockSetup(false);
+  beginHumanGame(null);
+});
 
 /* The single status channel. Who is playing is already on the versus card and
    the move number is in the meter, so this line is free to say the one thing
@@ -2072,10 +2170,16 @@ async function loadAgents(){
     const i=d.agents.indexOf(want); if(i>=0) sel.value=want; };
   pick($('redSel'), d.agents.includes('Pikafish MAX')?'Pikafish MAX':(d.agents.includes('MCTS v2')?'MCTS v2':d.agents[d.agents.length-1]));
   pick($('blackSel'), d.agents.includes('Minimax d1')?'Minimax d1':'Random');
-  pick($('oppSel'), d.agents.includes('MCTS v2')?'MCTS v2':d.agents[d.agents.length-1]);
+  /* Watch opens on the best game in the house. Play opens on NOBODY: the
+     <select> is filled but nothing is chosen, because the choice is the point.
+     Watching people use this, nobody read the rail — they reached straight for
+     a piece and played whoever happened to be preselected. A default is an
+     answer to a question they never saw asked, so there is no default. */
+  pick($('oppSel'), null); $('oppSel').selectedIndex=-1; oppChosen=false;
   agentChars=d.characters||{};
   renderOppGrid();
   renderVersus();
+  renderStartBtn();
   if(d.start){ startFrame=d.start; renderPieces(d.start,false); updateEval(d.start); }
   // Playing is the thing people want to do; watching four agents play each
   // other is the thing they want second. The loader hands over to Play vs AI.
@@ -2127,6 +2231,19 @@ function sigilSvg(persona,color){
 function fighterHtml(agentName,isRedSide,isYou){
   const c=agentChars[agentName]||{};
   const colour=isRedSide?'#e23b2e':'#3b5bdb';
+  /* Play vs AI before anyone has chosen: the seat opposite is empty, and the
+     card says so rather than quietly showing a name nobody picked. The tile is
+     already a picker, so this doubles as the invitation to use it. */
+  if(!isYou && !agentName){
+    return `<svg class="sigil" viewBox="0 0 8 8" fill="${colour}" shape-rendering="crispEdges">`
+      + `<rect x="2" y="1" width="4" height="1"/><rect x="5" y="2" width="1" height="2"/>`
+      + `<rect x="3" y="4" width="2" height="1"/><rect x="3" y="5" width="1" height="1"/>`
+      + `<rect x="3" y="7" width="1" height="1"/></svg>`
+      + '<div class="tx">'
+      + `<div class="who">${isRedSide?'RED':'BLACK'}</div>`
+      + '<div class="persona">Nobody yet</div>'
+      + '<div class="model">click to choose</div></div>';
+  }
   // Your own tile reads `you.png` if it is there and falls back to the
   // silhouette if it is not — exactly how the eight opponents work, so
   // giving the player a face is still just dropping a file in the folder.
@@ -2179,8 +2296,8 @@ function strengthHtml(elo){
 function renderOppGrid(){
   const sel=$('oppSel'), host=$('oppGrid');
   host.textContent='';
-  [...sel.options].forEach(o=>{
-    const name=o.value, c=agentChars[name]||{};
+  rosterOrder(sel).forEach(name=>{
+    const c=agentChars[name]||{};
     const b=document.createElement('button');
     b.type='button'; b.className='oppcard'+(name===sel.value?' on':'');
     b.setAttribute('role','radio');
@@ -2195,10 +2312,12 @@ function renderOppGrid(){
       // three agents share "The Calculator", so the card has to name the agent
       // too or the choice between them is a guess
       +`<span class="el">${name}${c.elo?(' · '+c.elo):''}</span>`
+      +levelHtml(c)
       +'</span>';
     b.addEventListener('click',()=>{
       if($('humanControls').classList.contains('locked')) return;
-      sel.value=name; soundUI(); renderOppGrid(); renderVersus();
+      sel.value=name; oppChosen=true;
+      soundUI(); renderOppGrid(); renderVersus(); renderStartBtn();
     });
     b.addEventListener('mouseenter',()=>{ showOppWhy(name); soundHover(); });
     b.addEventListener('mouseleave',()=>showOppWhy(sel.value));
@@ -2206,18 +2325,55 @@ function renderOppGrid(){
   });
   showOppWhy(sel.value);
 }
+/* How hard this one is, as five pips. The Elo stays on the line above it: the
+   numbers are the measured result and the reason anyone is looking, but "~1460"
+   does not tell a visitor whether to pick it. Nothing is locked or hidden by
+   level — every opponent is playable from the first second. */
+const LEVEL_WORD={1:'Easiest',2:'Easy',3:'Tough',4:'Hard',5:'Hardest'};
+/* Both rosters read weakest-first, by measured Elo.
+
+   The <select> keeps the thesis order — Random, the three Minimax depths, then
+   the learned agents, then the engine — because that is the order of the four
+   paradigms and every other part of this project is built on it. But nobody
+   choosing an opponent is thinking in paradigms; they are thinking "how hard
+   is this one", and a ladder answers that by its shape alone. So the ORDER ON
+   SCREEN is sorted and the data underneath is left as it is.
+
+   Agents on the same Elo (the three Minimax depths all measured ~1460) keep
+   their original order, which is increasing depth — the sort is stable. */
+const eloOf=c=>{ const n=parseInt(String(c&&c.elo||'').replace(/[^0-9]/g,'').slice(0,4),10);
+  return isFinite(n)?n:0; };
+function rosterOrder(sel){
+  return [...sel.options].map((o,i)=>({name:o.value,i}))
+    .sort((a,b)=>(eloOf(agentChars[a.name])-eloOf(agentChars[b.name]))||(a.i-b.i))
+    .map(o=>o.name);
+}
+function levelHtml(c){
+  const n=+c.level||0; if(!n) return '';
+  let pips=''; for(let i=1;i<=5;i++) pips+=`<i class="${i<=n?'on':''}"></i>`;
+  return `<span class="lvl" title="${LEVEL_WORD[n]||''}" aria-label="Difficulty `
+    +`${n} of 5, ${LEVEL_WORD[n]||''}">${pips}</span>`;
+}
 /* one line on what this opponent actually is — the thesis in a sentence */
 /* Under the roster: the person first, then the paradigm. Who they are is what
    makes someone want to play them; what they are is what the thesis measured,
    and it is still printed, one line down. */
 function showOppWhy(name){
+  if(humanMode && !oppChosen && !name){
+    $('oppWhy').innerHTML='<b>Choose your opponent.</b><span class="story">'
+      +'Eight of them, from a teenager who is not looking at the board to the '
+      +'engine nobody beats. Point at one to read who they are.</span>';
+    return;
+  }
   const c=agentChars[name]||{};
   const head=c.name
     ? `<b>${c.name}</b>${c.nick?` <i>&ldquo;${c.nick}&rdquo;</i>`:''}`
     : name;
   const story=c.blurb?`<span class="story">${c.blurb}</span>`:'';
+  const lvl=c.level?`<span class="lvlword">${LEVEL_WORD[c.level]||''}`
+    +`${c.elo?' &middot; '+c.elo:''}</span>`:'';
   // the Elo is on the tile's meter, two inches away
-  $('oppWhy').innerHTML=head+story+(c.why||'');
+  $('oppWhy').innerHTML=head+story+lvl+(c.why||'');
 }
 /* The story used to be printed under the matchup as well as under the roster
    — the same two sentences, twice, on the same screen. It is kept where it
@@ -2246,25 +2402,36 @@ function openRoster(selectId,title){
   const sel=$(selectId), grid=$('rosterGrid');
   $('rosterTitle').textContent=title;
   grid.innerHTML='';
-  [...sel.options].forEach(o=>{
-    const name=o.value, c=agentChars[name]||{};
+  rosterOrder(sel).forEach(name=>{
+    const c=agentChars[name]||{};
     const b=document.createElement('button');
     b.className='rcard'+(name===sel.value?' on':'');
     b.innerHTML=faceHtml(c,'#1b1b2b')
       +'<span class="tx">'
       +`<span class="nm">${c.name||name}</span>`
-      +(c.nick?`<span class="ag">&ldquo;${c.nick}&rdquo;</span>`:'')
       +(c.blurb?`<span class="wy">${c.blurb}</span>`:'')
       +strengthHtml(c.elo)
       +'</span>';
     b.addEventListener('click',()=>{
-      sel.value=name; sel.dispatchEvent(new Event('change')); closeRoster(); });
+      sel.value=name;
+      if(selectId==='oppSel') oppChosen=true;
+      sel.dispatchEvent(new Event('change')); closeRoster(); });
     grid.appendChild(b);
   });
+  // no way out while the choice is still owed, so the X goes away too
+  $('rosterClose').hidden=rosterIsMandatory();
   $('roster').classList.add('show');
   (grid.querySelector('.rcard.on')||grid.firstElementChild||$('rosterClose')).focus();
 }
-function closeRoster(){ $('roster').classList.remove('show'); }
+/* The one dialog in the app you cannot walk away from. In Play vs AI, before
+   an opponent has been chosen, there is nothing behind it to do: no default to
+   fall through to and no game to start. Closing it would only put someone back
+   on a board that cannot answer them. Every other roster closes normally. */
+function rosterIsMandatory(){ return humanMode && !oppChosen && !humanSessionId; }
+function closeRoster(force){
+  if(!force && rosterIsMandatory()) return;
+  $('roster').classList.remove('show');
+}
 const rosterOpen=()=>$('roster').classList.contains('show');
 $('rosterClose').addEventListener('click',closeRoster);
 $('roster').addEventListener('click',e=>{ if(e.target===$('roster')) closeRoster(); });
@@ -2284,6 +2451,9 @@ function pickFor(side){
     if(e.key==='Enter'||e.key===' '){ e.preventDefault(); pickFor(side); } });
 });
 ['oppSel','redSel','blackSel'].forEach(id=>$(id).addEventListener('change',renderVersus));
+/* the modal picker writes to the same <select>, so the roster cards and the
+   start button follow it from here rather than from every call site */
+$('oppSel').addEventListener('change',()=>{ renderOppGrid(); renderStartBtn(); });
 $('sideSel').addEventListener('change',()=>{
   // belt and braces: the control is disabled while a game is on, so a change
   // here can only come from script — never act on it mid-game
@@ -2320,9 +2490,30 @@ function lockSetup(on){
   $('humanControls').classList.toggle('locked',!!on);
   $('sideSel').disabled=!!on;
   for(const b of $('oppGrid').querySelectorAll('button')) b.disabled=!!on;
-  $('humanStartBtn').innerHTML=on?'&#8635; NEW GAME':'&#9654; START GAME';
   $('humanLiveRow').hidden=!on;
+  setupLocked=!!on;
+  renderStartBtn();
   resignArmed=0;
+}
+/* The start button, carrying whoever it is about to start a game against.
+   Mid-game it goes back to being one word, because then the question is no
+   longer who you are playing. */
+let setupLocked=false;
+function renderStartBtn(){
+  const b=$('humanStartBtn');
+  if(setupLocked){ b.className='playbtn'; b.innerHTML='&#8635; NEW GAME'; b.title=''; return; }
+  if(!oppChosen){
+    b.className='playbtn'; b.innerHTML='&#9654; CHOOSE AN OPPONENT';
+    b.title='Pick who you are playing against'; return;
+  }
+  const name=$('oppSel').value, c=agentChars[name]||{};
+  const who=(c.name||c.persona||name);
+  if(!c.name){ b.className='playbtn'; b.innerHTML='&#9654; START GAME'; b.title=''; return; }
+  b.className='playbtn withwho';
+  b.title=c.why||'';
+  b.innerHTML=faceHtml(c,'#ffffff')
+    +`<span class="who">&#9654; PLAY ${who.replace(/^The /,'').toUpperCase()}`
+    +`<small>${c.persona||''}${c.elo?' · '+c.elo:''}</small></span>`;
 }
 /* pick a piece up: ring, lift, cue, and the dots for where it may go */
 function selectPiece(cell){
@@ -2355,7 +2546,7 @@ function showHints(from){
   return n;
 }
 function setMode(human){
-  humanMode=human; stop(); abortStream(); clearSel(); closeRoster();
+  humanMode=human; stop(); abortStream(); clearSel(); closeRoster(true);
   moveListClear(); hideCompare(); setInPlay(false); setMyTurn(false); thinking(false);
   review=null; reviewing=false; $('reviewLine').textContent='';
   lockSetup(false);
@@ -2371,10 +2562,21 @@ function setMode(human){
   humanSide=$('sideSel').value;
   setFlipped(human && humanSide==='black');
   renderVersus();
-  say(human?'Click one of your pieces to begin — or press Start.':'Pick two models and press Play.');
   $('plyCount').textContent='—';
   if(startFrame){ renderPieces(startFrame,false); updateEval(startFrame); }
   resizeCanvas(); drawCurve(0);
+  /* Entering Play asks the question first. Who you are playing is the whole
+     claim this demo makes, and it is the one thing people were missing: they
+     reached for a piece, the board obliged, and they never learned whose
+     machine had just beaten them. */
+  if(human){
+    oppChosen=false; $('oppSel').selectedIndex=-1;
+    renderOppGrid(); renderVersus(); renderStartBtn();
+    say('Choose who you are playing against.');
+    openRoster('oppSel','CHOOSE YOUR OPPONENT');
+  } else {
+    say('Pick two models and press Play.');
+  }
 }
 $('modeWatchBtn').addEventListener('click',()=>{ if(okToLeave()) setMode(false); });
 $('modePlayBtn').addEventListener('click',()=>setMode(true));
@@ -2424,6 +2626,7 @@ $('humanStartBtn').addEventListener('click',()=>{
   // while a game is running this button is the way back to the setup, which is
   // the only honest way to change side or opponent mid-game
   if($('humanControls').classList.contains('locked')){ soundUI(); setMode(true); return; }
+  if(!oppChosen){ soundUI(); openRoster('oppSel','CHOOSE YOUR OPPONENT'); return; }
   beginHumanGame(null);
 });
 
@@ -2488,6 +2691,14 @@ function pieceAt(r,c){
 grid.addEventListener('click', async(e)=>{
   /* Before the first move there is no session, and the reflex is to reach for
      a piece rather than for a button. Reaching for one starts the game. */
+  /* The reflex is the whole problem: people reach for a piece before they
+     have read anything, and the board used to start a game against whoever
+     was preselected. Now the reach is what opens the roster. */
+  if(humanMode && !oppChosen && !humanSessionId){
+    soundUI(); say('Choose who you are playing against.');
+    openRoster('oppSel','CHOOSE YOUR OPPONENT');
+    return;
+  }
   if(humanMode && !humanSessionId && !awaitingMove){
     const cell=clickToCell(e); if(!cell) return;
     const mine=pieceAt(cell.r,cell.c);
@@ -2843,7 +3054,7 @@ $('startBtn').addEventListener('click',()=>{
   }, 380);
 });
 $('backBtn').addEventListener('click',()=>{
-  stop(); abortStream(); clearSel(); closeRoster();
+  stop(); abortStream(); clearSel(); closeRoster(true);
   humanSessionId=null; humanTurn=false; awaitingMove=false; legalMoves=[];
   setInPlay(false); hideCompare();
   $('app').classList.remove('show');
@@ -2896,7 +3107,7 @@ const boardCol=document.querySelector('.boardcol');
 // below this the columns stack, the page scrolls normally and the board is
 // sized by CSS from the viewport — measuring a column whose height now comes
 // FROM its content would just chase itself
-const stackedLayout=matchMedia('(max-width:1359px),(max-height:620px)');
+const stackedLayout=matchMedia('(max-width:1279px),(max-height:620px)');
 function sizeBoard(){
   if(stackedLayout.matches){ boardCol.style.removeProperty('--boardw');
     boardCol.parentElement.style.removeProperty('--boardtrack'); return; }

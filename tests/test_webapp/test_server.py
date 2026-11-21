@@ -358,6 +358,9 @@ def test_agents_endpoint_describes_the_roster(live_server):
     assert payload["start"]["pieces"]           # the opening position, for the board
     for character in payload["characters"].values():
         assert character["persona"] and character["elo"]
+        # the difficulty pips on the roster cards: every opponent has to carry
+        # one, or a card renders with an empty ladder under its name
+        assert character["level"] in (1, 2, 3, 4, 5)
 
 
 def test_assets_cannot_be_escaped(live_server):
