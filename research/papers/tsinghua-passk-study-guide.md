@@ -238,10 +238,16 @@ pairs, already trained, already on disk:
 | base LLM vs RLVR model | **IL network (M2) vs IL→PPO (M3b)** |
 | base model vs the thing searching over it | **IL network vs MCTS (M4), which searches *the same network*** |
 
-The second is the stronger one and it is almost too neat. **M4 is warm-started from the M2
-checkpoint and uses the identical policy–value network.** So "MCTS 1691 vs IL 1597" is not two
-systems — it is one network, with and without search. Exactly the structure the paper
-exploits.
+The second is the stronger one, with one correction that matters. M4 is warm-started from the
+M2 checkpoint **but is then trained further**, so its weights are not M2's — verified by
+comparing the two checkpoints, whose first convolution differs. "MCTS 1691 vs IL 1597" is
+therefore *not* one network with and without search, and a reviewer would say so immediately.
+
+The fix is available and cheap: run the analysis with MCTS searching the **frozen M2
+checkpoint**. `MCTSAgent` takes a network as an argument, so this needs no training at all. That
+isolates search exactly, which is the comparison the paper's design depends on. Keep the trained
+`mcts_v2` as a separate arm — it then answers a different and also interesting question: how much
+of M4's strength is search, and how much is the extra training?
 
 ### The question, translated
 
