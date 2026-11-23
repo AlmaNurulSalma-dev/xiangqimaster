@@ -47,6 +47,27 @@ def expected_pool(root):
     return names
 
 
+def runner_alive():
+    """True/False if we could tell, None if we could not look.
+
+    Without this the report reads 'now playing X (started 41h ago)' for a run
+    that died hours earlier, which is worse than saying nothing.
+    """
+    try:
+        import subprocess
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-Command",
+             "(Get-CimInstance Win32_Process -Filter \"Name like '%python%'\" |"
+             " Where-Object { $_.CommandLine -like '*run_joint_round_robin*' } |"
+             " Measure-Object).Count"],
+            capture_output=True, text=True, timeout=25, check=False)
+        if out.returncode == 0 and out.stdout.strip().isdigit():
+            return int(out.stdout.strip()) > 0
+    except Exception:
+        pass
+    return None
+
+
 def fmt_hms(seconds):
     seconds = int(max(0, seconds))
     h, rem = divmod(seconds, 3600)
@@ -81,6 +102,8 @@ def main():
             root = os.path.dirname(root)
         agents = expected_pool(root)
         source = "inferred (this run has not written its manifest yet)"
+
+    alive = runner_alive()
 
     records = []
     if os.path.exists(pairs_path):
@@ -128,8 +151,15 @@ def main():
     if pending:
         a, b = pending[0]
         last_mtime = os.path.getmtime(pairs_path)
-        print(f"\nnow playing : {a} vs {b}   "
-              f"(started about {fmt_hms(time.time() - last_mtime)} ago)")
+        quiet = time.time() - last_mtime
+        if alive is False:
+            print(f"\nNOT RUNNING. No round-robin process is alive, and nothing "
+                  f"has been written for {fmt_hms(quiet)}.")
+            print(f"  it stopped during : {a} vs {b}  (that pair's games are lost)")
+            print("  resume with the same command; finished pairs are skipped")
+        else:
+            print(f"\nnow playing : {a} vs {b}   "
+                  f"(started about {fmt_hms(quiet)} ago)")
         nxt = ", ".join(f"{x} vs {y}" for x, y in pending[1:4])
         if nxt:
             print(f"then        : {nxt}")
