@@ -49,11 +49,18 @@ not depend on the Elo gap being significant, but the paper should not claim it i
 
 | | |
 |---|---|
-| **Rules engine, action space, encoder, environment** | complete, 263 tests passing |
+| **Rules engine, action space, encoder, environment** | complete; 293 tests in the suite |
 | **All paradigms trained** | IL, PPO from scratch, IL→PPO, MCTS v1/v2, distillation at two net sizes |
 | **Datasets** | D1 141,356 human games (11.6M positions, committed manifest); D2 5,000 engine games; D3 MCTS replay buffer |
 | **CoG paper** | `research/paper/cog.pdf` — 8 pages, real IEEEtran, anonymous, builds clean |
 | **Tsinghua study guide** | `research/papers/tsinghua-passk-study-guide.md` |
+
+### Test suite
+
+293 tests are collected. The last **full** suite run was green at 263 tests, before the
+opening-randomisation and round-robin tests were added; since then only the affected
+subsets have been run to completion (`tests/test_evaluation` and `tests/test_experiments`,
+60 passing). Run the whole suite before the next milestone rather than assuming it.
 
 ## In flight
 
