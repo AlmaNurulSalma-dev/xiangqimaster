@@ -97,7 +97,17 @@ rather than a footnote.
 The full guidance, with worked before/after examples and the list of words that
 make a draft read as machine-written, is in
 [`references/voice.md`](references/voice.md). **Read it before writing more than
-a paragraph of prose.** The short version:
+a paragraph of prose.**
+
+**Also load the author's personal `my-writing-style` skill**, which holds the
+decisions they have made themselves about how their writing should sound, measured
+from their own messages and from this project's documents. Where it and this file
+disagree, **their skill wins** — it records choices they made explicitly, and
+overriding them costs a revision cycle. It currently settles two things this file
+gets wrong or leaves open: first person (*We present …*) is wanted in the paper,
+and seven words the slop table would otherwise strip are allowed.
+
+The short version of the voice guidance:
 
 - Lead with the thing, not with throat-clearing. Not "It is worth noting that the
   results indicate…" but "Imitation alone rates 1688.9."

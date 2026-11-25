@@ -96,6 +96,13 @@ content has earned.
 | various, numerous | say how many |
 | aims to, seeks to, strives to | does |
 
+**Three of these the author has explicitly re-allowed** (November 2026), after being shown a
+draft containing them and asked: **`leverage`**, **`robust evidence`** and **`underscore`**,
+together with `Moreover`, `cornerstone`, `promising avenues for future work` and
+`not merely X but also Y`. Do not strip those from a draft and do not reinstate the ban; the
+author's own decision is recorded in their personal `my-writing-style` skill, which is the
+authority when it and this file disagree. The rest of the table stands.
+
 Two further cautions specific to this project:
 
 - **"significant" is a statistical word here.** The project reports confidence
