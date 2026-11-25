@@ -58,6 +58,7 @@ number against a second source. **Suspicious cleanliness is a signal.** 100% dra
 | `scripts/check_ieee_tex.py` | labels, citations, graphics, floats, unconverted markers |
 | `scripts/check_anonymity.py` | a built PDF against double-anonymous review, metadata included |
 | `scripts/build_consult_pdf.py` | the reportlab build; `--submission` and `--anonymous` |
+| `scripts/build_implementable_docx.js` | rebuilds `research/papers/implementable-ideas.docx`; the .docx is generated |
 | `research/paper/build.ps1` | `-Name cog` builds the LaTeX paper |
 
 ## Environment
@@ -80,6 +81,10 @@ Check with `joint_progress.py`, which now reports whether anything is actually a
 
 - The CoG paper's source is `research/21_cog_paper.md`; `cog.tex` is **generated**, so edit the
   Markdown and regenerate.
+- `research/papers/implementable-ideas.docx` is **generated** too, by
+  `scripts/build_implementable_docx.js`. Edit the script and rebuild. The previous build script
+  was left in a session scratchpad, was cleaned up, and had to be reconstructed from text
+  extracted out of the `.docx` — which only worked because that document has no images.
 - Page limit is **8 including references and appendices**, and review is **double-anonymous**.
   Run `check_anonymity.py` on the built PDF, not on the source: the leak that matters most was
   in the PDF metadata, invisible on the page.
