@@ -1,6 +1,7 @@
 # Rewrite plan: turning the proposal into a conference paper, JiangJun-style
 
-**Target venue:** IEEE CoG 2027 · **Model paper:** JiangJun (CoG 2023), broken down in
+**Target venue:** IEEE CoG 2027 · **Model paper:** JiangJun (**TMLR**, July 2023 -- not CoG; verified from the PDF's running
+head, which also explains its single-column layout), broken down in
 `research/papers/jiangjun-breakdown.md`
 **Current draft:** `research/proposal/main.tex` (= `L25020007_Proposal.pdf`)
 **Date:** 2026-11-19 · **Revised:** 2026-11-19 after the supervisor's intent was confirmed

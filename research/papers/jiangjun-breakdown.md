@@ -1,185 +1,315 @@
-# JiangJun paper — structure and argument breakdown
+# JiangJun — full breakdown
 
-**Paper:** "Mastering Xiangqi by Tackling Non-Transitivity in Two-Player Zero-Sum Games"
-**Venue:** IEEE Conference on Games (CoG) 2023 · arXiv:2308.04719
-**Local copy:** `research/papers/jiangjun-2308.04719.pdf`
+**Title:** JiangJun: Mastering Xiangqi by Tackling Non-Transitivity in Two-Player Zero-Sum Games
+**Authors:** Yang Li¹\*, Kun Xiong², Yingping Zhang², Jiangcheng Zhu², Stephen McAleer³,
+Wei Pan¹, Jun Wang⁴, Zonghong Dai²†, Yaodong Yang⁵†
+¹University of Manchester · ²Huawei · ³Carnegie Mellon · ⁴University College London ·
+⁵Peking University
+(\*work done during an internship at Huawei; †corresponding authors)
 
-> Source note: this breakdown was built from the ar5iv HTML mirror of the arXiv version.
-> Body sections (1–7) come from verbatim page text. Appendix-level numbers (network width/depth,
-> hyperparameters, Elo formula) came through a mirror *summary* and must be re-checked against
-> the PDF before any of them are cited in the thesis.
+**Venue: Transactions on Machine Learning Research (TMLR), July 2023.** Reviewed on OpenReview
+(`forum?id=MMsyqXIJuk`). arXiv:2308.04719, 28 pages.
+**Local copy:** `jiangjun-2308.04719.pdf`
 
----
-
-## 1. The one-sentence thesis of the paper
-
-Strength in a two-player zero-sum game is not a single number: the strategy space has a
-**"spinning top" geometry** — a transitive axis (stronger/weaker) wrapped in non-transitive
-cycles (rock-paper-scissors between policies) that are *widest at intermediate skill*. So an
-agent trained by **self-play against its own latest checkpoint** can cycle instead of improve.
-JiangJun replaces latest-opponent self-play with **Nash-weighted opponent selection over a
-population** (PSRO) on top of AlphaZero-style MCTS, and shows this both reduces measured
-non-transitivity and produces a Master-level Xiangqi agent (99.41% win rate vs humans).
-
-The novelty claim is not "we beat Xiangqi". It is: **non-transitivity had been studied in
-imperfect-information games; this is the first empirical study of it in a perfect-information
-game of chess-scale complexity, with a method that addresses it.**
+> ⚠ **Correction.** Earlier versions of this file called this a CoG 2023 paper. It is not.
+> Page 1 of the PDF carries the running head "Published in Transactions on Machine Learning
+> Research (July/2023)". TMLR is a **journal**, which is also why the paper is single-column
+> Latin Modern rather than two-column IEEE. If you are targeting IEEE CoG, do not use this
+> paper's physical layout as your template — only its structure.
 
 ---
 
-## 2. Section-by-section structure
+## Part I — What the paper is doing
 
-| § | Title | Job it does |
-|---|-------|-------------|
-| — | Abstract | Problem (non-transitivity) → data study (>10k human records) → method (MCTS + PSRO) → result (99.41% vs humans) → evidence (RPP + visualizations) |
-| 1 | Introduction | Motivates non-transitivity as an *open problem for perfect-information games*; states three contributions; headline numbers up front |
-| 2 | Related Work | Taxonomy of **opponent-selection schemes** (Table 1) + PSRO lineage + MCTS+RL lineage (Fig 1 timeline) |
-| 3 | Xiangqi: the Game | Rules, 9×10 board, UCCI move notation, complexity 10^150 (chess 10^128, Go 10^360) |
-| 4 | Real-World Xiangqi Data Analysis | **Empirical geometry**: 4.1 metrics for non-transitivity, 4.2 spinning-top result on human data + an AlphaZero cycle |
-| 5 | JiangJun: the Method | 5.1 algorithm (MCTS Actor + Populationer), 5.2 computational complexity, 5.3 evaluation metrics |
-| 6 | Experiment Results | 6.1 conquering non-transitivity (RP-ELO, RPP, exploitability, gamescapes), 6.2 human–AI deployment, 6.3 endgame case study |
-| 7 | Conclusion | Restates geometry → method → result |
-| A–F | Appendices | A Elo, B pseudocode (Alg 1–2), C state representation, D training framework + hyperparameters, E WeChat mini-program, F endgame trajectories |
+### 1. The thesis in one paragraph
 
-Note the shape: **two results sections in sequence, one descriptive and one prescriptive.**
-§4 analyses *the game*, not their agent. That is the structural move your supervisor most likely
-wants you to copy — see section 5 of this document.
+Strength in a two-player zero-sum game is not one number. The strategy space has a **transitive
+axis** (stronger/weaker) wrapped in **non-transitive cycles** (rock-paper-scissors between
+policies), and those cycles are widest at intermediate skill. An agent trained by self-play
+against its own latest checkpoint can therefore *cycle* instead of improve. JiangJun replaces
+latest-opponent self-play with **Nash-weighted opponent selection over a population** (PSRO) on
+top of AlphaZero-style MCTS.
 
----
+### 2. The novelty claim, precisely
 
-## 3. Key arguments and the machinery behind each
+Not "we mastered Xiangqi". The claim is positional:
 
-### 3.1 §4 — "the game itself is non-transitive, and here is how to measure it"
+> Non-transitivity and PSRO-style remedies have been studied extensively in
+> **imperfect-information** games (poker, Stratego, StarCraft). They have "to our knowledge
+> not been studied in perfect-information games." Xiangqi, at 10¹⁵⁰ game-tree complexity —
+> between chess (10¹²⁸) and Go (10³⁶⁰) — is the testbed.
 
-Data: **>10,000 human game records from PlayOK**, bucketed into Elo bins. A bin-vs-bin payoff
-matrix `M` is built from head-to-head records; where a pair has no games, the entry is filled
-from an Elo model:
+Three stated contributions: (1) geometry of Xiangqi from >10,000 human records, revealing a
+spinning top; (2) the JiangJun algorithm; (3) human evaluation via WeChat reaching 99.41%.
 
-- **Eq 4:** `E_ij = 2·p(i beats j) − 1`, with `p` logistic in the bin-midpoint rating difference
-  at scale `ln(10)/400`; then antisymmetrized `M_ij = (E_ij + E_ji)/2`, `M_ji = −M_ij`.
+### 3. Structure
 
-Three measurement tools, all borrowed rather than invented (useful precedent for you):
+| § | Title | Function |
+|---|---|---|
+| 1 | Introduction | contributions and headline numbers up front |
+| 2 | Related Work | three blocks: opponent-selection taxonomy, non-transitivity/PSRO lineage, MCTS+RL timeline |
+| 3 | Xiangqi: the Game | rules, UCCI notation, 9×10 board |
+| 4 | Real-World Xiangqi Data Analysis | **4.1** metrics · **4.2** the spinning-top finding |
+| 5 | JiangJun: the Method | **5.1** algorithm · **5.2** complexity · **5.3** evaluation metrics |
+| 6 | Experiment Results | **6.1** non-transitivity · **6.2** human–AI · **6.3** endgames |
+| 7 | Conclusion | restates |
+| A–F | Appendices | Elo · algorithms · state repr. · training framework · mini-program · endgame trajectories |
 
-1. **Layered geometry / Nash clustering** (Def 4.1–4.2, after Czarnecki et al. 2020):
-   `N_0 = ∅`, `N_{i+1} = supp(Nash(M restricted to Π minus the union of N_j for j ≤ i))`. Peel off
-   Nash-support layers; the *size* of each layer measures how much non-transitivity exists at
-   that skill level.
-2. **RPS 3-cycle count** (Eq 3 / Thm 4.1): binarize to `A_ij = 1 if M_ij > 0 else 0`; the number
-   of 3-cycles through each node is read off the diagonal of `A³`.
-3. **Elo** as the transitive axis.
-
-**Result:** Nash cluster size peaks at mid-Elo (win rate ≈ 0.4–0.6) and collapses at both the
-weak and the strong end — a spinning top. Plus a concrete cycle among AlphaZero checkpoints:
-black beats red 0.62, red beats blue 0.54, red beats black 0.63 (≥100 games per pair).
-
-That AlphaZero triple is the hinge of the whole paper: it turns "non-transitivity" from a
-theoretical worry into a demonstrated failure of the baseline method.
-
-### 3.2 §5 — the method
-
-Two components around a standard AlphaZero core:
-
-- **MCTS Actor.** ResNet `f_θ(s) → (p, v)`; state `{0,1}^{9×10×14}`; trajectories `(s, π, z, v, p)`
-  into a replay buffer. Loss **Eq 5:** `l = (z − v)² − α·πᵀ log p + β‖θ‖²`, with α, β ∈ (0,1).
-- **Populationer** (the contribution). Keeps past policies plus a Nash buffer of tuples; maintains
-  `M` antisymmetrically; **samples opponents from the top-n agents by Nash weight**; evicts the
-  lowest-weight agent when adding a new one. Nash is computed as a **max-entropy LP (Eq 2)**:
-  maximize `−Σ p_j log p_j` subject to `Mp ≤ 0`, `p ≥ 0`, `1ᵀp = 1`. Best response follows PSRO
-  (**Eq 1**).
-
-§5.2 is a short complexity section: MCTS worst case `O(b^d · n · C)` with `b ≈ 30–80`, `d > 40`,
-`n = 800 or 1800` simulations, `C` = inference time; simplex worst case `O(2^k · poly(k))`.
-It is a loose worst-case bound, not a measurement.
-
-### 3.3 §5.3 — three evaluation metrics (most relevant to your Elo plan)
-
-1. **RP-ELO** — relative-population Elo. All agents initialized at 1500; the candidate plays
-   **100 games against each population member**; Elo updated from those results. A
-   *population-relative* rating, not an absolute one.
-2. **RPP — relative population performance** (Def 5.1 / Eq 6, after Balduzzi et al. 2019):
-   `v(A,B) = pᵀ M_AB q`, where `(p,q)` is the Nash of the cross-population payoff matrix.
-   `v > 0` is read as "population A genuinely improved on B rather than merely cycling around
-   it." **This is the paper's answer to "how do you show progress is transitive?"**
-3. **Exploitability** (Eq 7–8): `(1/n) Σ_i [u_i(br(π_−i), π_−i) − u_i(π)]`, reducing in zero-sum
-   to `(1/n) Σ_i u_i(br(π_−i), π_−i)`. Best responses are *approximated* by training AlphaZero
-   agents against the frozen target (≈150,000 steps, 40 V100s).
-
-### 3.4 §6 — results
-
-- **RP-ELO milestones:** 227k steps → 60% vs AlphaZero; 726k → 85%; 940k → 99.35% vs humans
-  (≈1,300 games). The AlphaZero baseline is characterized as roughly 9-dan.
-- **vs behavior cloning:** 96.40% over >100 games. The BC baseline is ResNet-18 trained on
-  **300,000 samples**, 9×10×14 input, 2048-dim one-hot move output.
-- **Exploitability:** JiangJun **8.41%** vs AlphaZero **25.53%**.
-- **RPP:** positive and rising throughout, except at 13k and 14k steps.
-- **Gamescapes / Schur embeddings** (Fig 6): 21 agents at three training points; second-order
-  regression after Z-score outlier removal; the fitted curve becomes almost straight, read as
-  the population approaching transitivity.
-- **Nash distribution at ≈115k steps** (Fig 7): AlphaZero's Nash is near-uniform over its
-  checkpoints (no checkpoint dominates — the cycling signature), while JiangJun's latest agent
-  dominates its own Nash.
-- **Human deployment** (Table 2, WeChat mini-program, 6 months, **7,061 games**):
-
-  | Phase | W | T | L | Total | Win rate |
-  |---|---|---|---|---|---|
-  | Month 1 (training) | 717 | 11 | 8 | 736 | 97.42% |
-  | Month 2 (training) | 724 | 0 | 17 | 741 | 97.71% |
-  | Month 3 (training) | 462 | 0 | 3 | 465 | 99.35% |
-  | Months 4–6 (evaluation) | 5089 | 3 | 27 | 5119 | **99.41%** |
-
-- **Endgame case study:** three Pawns vs full Advisors+Bishops (pawn pincer), and double
-  Knight+Pawn vs double Knight+single Bishop.
-
-**Compute:** up to **90 V100** (78 Actor / 4 Training / 8 Populationer) on Huawei Cloud ModelArts,
-plus 40 V100s for the exploitability study; >3,000 CPU cores (appendix).
-
-### 3.5 §2 — how they position against prior work
-
-Table 1 classifies 11 systems by **which opponents they train against**: *Latest* (AlphaZero,
-Suphx, ACH, DouZero, PerfectDou), *History-Random* (AlphaGo), *History-Best* (AlphaGo Zero),
-*History-Top-K* (AlphaHoldem), *Population* (AlphaStar), *Mixed* (OpenAI Five, JueWu). Then the
-PSRO lineage (Double Oracle, PSRO, PSRO_rN, Pipeline PSRO) and the diversity variants
-(Diverse-PSRO, DPP-PSRO, α-PSRO / α-Rank). The claim: all of that non-transitivity work lives in
-imperfect-information games; JiangJun is the first in perfect-information games.
-
-The rhetoric is worth copying: **one axis of comparison, one table, every baseline placed on that
-axis, and your method as the cell nobody occupied.**
+**The structural move to notice:** §4 analyses *the game*, not their agent. Two results
+sections in sequence — one descriptive, one prescriptive. That is what makes it a paper rather
+than a system report, and it is the single thing most worth copying.
 
 ---
 
-## 4. What the paper does *not* do (your openings)
+## Part II — The machinery, in detail
 
-- **No limitations and no future-work section at all.** The conclusion only restates.
-- Non-transitivity is never **causally** linked to final strength — there is correlation between
-  lower exploitability and higher win rate, but no ablation isolating the Populationer.
-- Exploitability rests on *approximate* best responses, so "8.41% vs 25.53%" compares two
-  approximations.
-- Human evaluation is uncontrolled: unknown opponent strength distribution, selection effects,
-  resignation behaviour. 99.41% is impressive but unanchored — **no absolute Elo**.
-- Baselines are thin: one AlphaZero, one BC agent (>100 games only). **No classical search
-  baseline and no strong engine anchor at all.**
-- Small internal inconsistencies to be careful about if you cite them: Table 1's caption says six
-  categories while the text says five; "Master level" vs "~9-dan" used loosely; 1703 vs 1706
-  games per month.
+### 4. Formalisation (§4.1)
 
-Two of those gaps are where your thesis is stronger than theirs: **you have a four-paradigm
-comparison that includes classical search, and you have Pikafish as an absolute anchor.** JiangJun
-has neither. That is the wedge for your contribution statement.
+The game is a tuple **(n, W, M)**: n players/agents W = {w₁…wₙ}, and a payoff matrix
+M ∈ ℝⁿˣⁿ built from an **antisymmetric** payoff function φ(wᵢ, wⱼ) = −φ(wⱼ, wᵢ), defined from
+win probability as
+
+$$\phi(w_i, w_j) := p(w_i, w_j) - \tfrac{1}{2}$$
+
+so φ > 0 is a win, φ < 0 a loss, φ = 0 a tie. This makes Xiangqi a **symmetric zero-sum
+functional-form game** in the sense of Balduzzi et al.
+
+### 5. Maximum-entropy Nash (Eq. 2)
+
+Multiple Nash equilibria can exist; they pick the unique **maximum-entropy** one by linear
+programming:
+
+$$p^\star = \arg\max_p \; -\sum_{j \in k} p_j \log p_j \quad \text{s.t.} \quad Mp \le 0_k,\; p \ge 0_k,\; \mathbf{1}^T p = 1$$
+
+Uniqueness follows from convexity (they cite Ortiz et al., 2007). This matters: without a
+uniqueness rule, "the Nash cluster" would be ill-defined and the whole §4 analysis would be
+unreproducible.
+
+### 6. Layered geometry and Nash clustering (Def. 4.1, 4.2)
+
+**Definition 4.1 (layered game geometry, after Czarnecki et al.):** Π factorises into k
+disjoint layers Lᵢ whose union is Π, layers are fully transitive between each other, and there
+is some z with |Lᵢ| ≤ |Lᵢ₊₁| for i < z and |Lᵢ| ≥ |Lᵢ₊₁| for i ≥ z. (Sizes grow, then shrink —
+the spinning top.)
+
+**Definition 4.2 (Nash clustering):**
+
+$$N_{i+1} = \operatorname{supp}\left(\mathrm{Nash}\left(M \,\middle|\, \Pi \setminus \bigcup_{j \le i} N_j\right)\right), \qquad N_0 = \emptyset$$
+
+Solve for the Nash equilibrium, take its support as a cluster, remove those strategies, repeat.
+**The size of each cluster is the non-transitivity at that skill level.**
+
+### 7. Rock-paper-scissors cycles (Thm 4.1)
+
+Longest-cycle length would be the natural measure but is NP-hard. So they count 3-cycles.
+Binarise M into an adjacency matrix:
+
+$$A_{i,j} = \begin{cases} 1 & M_{i,j} > 0 \\ 0 & \text{otherwise}\end{cases}$$
+
+(Aᵏ)ᵢⱼ counts k-length paths from i to j, so the **diagonal of A³** counts RPS cycles through
+each node. Cheap, exact, and a perfectly good proxy.
+
+### 8. Filling the payoff matrix from human data (Eq. 4)
+
+Human players are binned by Elo; bin bₖ = [bₖᴸ, bₖᴴ]. For bins with actual head-to-head records,
+the expected payoff is the average game score (win 1, tie 0, loss −1). **Where no records
+exist**, the Elo model fills the cell:
+
+$$E_{ij} = 2p(i > j) - 1 = \frac{2}{1 + \exp\!\left(-\frac{\ln 10}{400}\left(\frac{b_i^H - b_i^L}{2} - \frac{b_j^H - b_j^L}{2}\right)\right)} - 1$$
+
+Then symmetrise: **Mᵢⱼ = (Eᵢⱼ + Eⱼᵢ)/2** and **Mⱼᵢ = −Mᵢⱼ**.
+
+> **Methodological caveat worth noticing.** The matrix is part measurement, part model. Cells
+> with no games are filled by the very Elo model whose adequacy the analysis is implicitly
+> testing. The paper never reports **how many cells needed the fallback**, so a reader cannot
+> tell how much of the spinning top is data and how much is the logistic curve. If you run this
+> analysis yourself, report that fraction — it is a free improvement over the original.
 
 ---
 
-## 5. The three structural moves to borrow
+## Part III — The method (§5)
 
-1. **Lead with a property of the game, not a property of your agent.** §3 (the game) → §4
-   (empirical analysis of the game's strategy space) → §5 (a method motivated by §4). Your
-   paradigm comparison currently reads as "four agents, here are their scores"; JiangJun's shape
-   would make it "here is the structure of Xiangqi strategy space, and here is what each paradigm
-   does inside that structure."
-2. **Define your evaluation metrics in their own subsection, before the results.** Their §5.3 is
-   half a page and earns the whole of §6. Your Elo-anchored-to-Pikafish protocol deserves the same
-   treatment: a numbered definition with the anchoring argument spelled out.
-3. **One comparison axis plus one taxonomy table.** They chose "opponent selection". You would
-   choose "source of the learning signal": none (Random), hand-crafted evaluation + search depth
-   (Minimax 1/2/3), human games (imitation), own experience + search (self-play MCTS), engine
-   labels (distillation), full engine (Pikafish). Every row of your results table is then a point
-   on one axis — which is what makes a paradigm comparison a *paper* rather than a leaderboard.
+### 9. Two modules
+
+**Populationer** keeps (a) a population of previous JiangJun policies, and (b) a **Nash buffer**
+of game-result tuples **(n₀, n₁, n₂)**, where n₀ ∈ {1, 0, −1} is the red player's score and
+n₁, n₂ name the red and black players. Red and black alternate until k games are played.
+
+The payoff matrix is then built by, for each tuple, **adding n₀ to M[n₁,n₂] and subtracting n₀
+from M[n₂,n₁]** — antisymmetric by construction. Max-entropy Nash gives a distribution over the
+population; opponents are sampled from the **top-n agents by Nash weight**; the agent with the
+lowest probability is **evicted** and replaced by the newest.
+
+**MCTS Actor** is AlphaZero: ResNet f_θ(s) = (p, v), state as a binary **9 × 10 × 14** tensor
+(first seven planes red's pieces, last seven black's). Simulations from the root produce visit
+distribution π; a move is sampled a ~ π; the final score z ∈ {+1, 0, −1}. Each trajectory
+stores **(s, π, z, v, p)** in the replay buffer.
+
+**Training loss (Eq. 5):**
+
+$$l = (z - v)^2 - \alpha\,\pi^T \log p + \beta \lVert\theta\rVert^2, \qquad \alpha, \beta \in (0,1)$$
+
+### 10. Complexity (§5.2)
+
+MCTS Actor: **O(bᵈ × n × C)** with branching factor b ≈ 30–80 (position-dependent), depth
+d > 40, simulations n = 800 or 1800, C the network inference time. Nash solver by simplex:
+**O(2ᵏ × poly(k))**.
+
+The paper itself says this "should be interpreted as a worst-case approximation, whereas in
+practical scenarios the time complexity often falls substantially below this estimate." It is a
+bound, not a measurement — no wall-clock is given. A reviewer would ask for one.
+
+### 11. Three evaluation metrics (§5.3) — the part most relevant to your work
+
+**RP-ELO (relative population Elo).** All agents start at **1500**; the candidate plays **100
+games against each population member**; ratings are updated from those results. The motivation
+is stated plainly: in a non-transitive game, improvement against the *last* agent is
+uninformative, because others may still beat you. This is a **population-relative** rating, not
+an absolute one.
+
+**RPP (relative population performance), Def. 5.1, after Balduzzi et al.:**
+
+$$v(A,B) := p^T \cdot M_{A,B} \cdot q$$
+
+where (p, q) is the Nash of the cross-population payoff matrix. **v > 0 means population A
+genuinely improved on B rather than merely cycling around it.** This is their answer to "how do
+you show progress is real?"
+
+**Exploitability (Eq. 7, simplified to Eq. 8 in zero-sum):**
+
+$$\mathrm{Expl}(\pi) = \frac{1}{n}\sum_i \big(u_i(\mathrm{br}(\pi_{-i}), \pi_{-i}) - u_i(\pi)\big) \;\longrightarrow\; \frac{1}{n}\sum_i u_i(\mathrm{br}(\pi_{-i}), \pi_{-i})$$
+
+Exact best responses are infeasible, so **standard AlphaZero is trained as an approximate best
+response** (~150,000 steps, 40 V100s).
+
+---
+
+## Part IV — Results (§6)
+
+### 12. Compute
+
+**90 V100 GPUs** on Huawei Cloud ModelArts: **78 for MCTS Actors, 4 for Training, 8 for the
+Populationer**. A further **40 V100s** for the exploitability study. This is the number to keep
+in mind whenever you compare your single laptop GPU against this paper.
+
+### 13. Headline numbers
+
+| Measure | Value |
+|---|---|
+| RP-ELO milestone: 60% vs AlphaZero | 227k steps |
+| RP-ELO milestone: 85% vs AlphaZero | 726k steps |
+| 99.35% vs humans (~1,300 games) | 940k steps |
+| vs behaviour cloning | **96.40%** over >100 games |
+| Exploitability: JiangJun vs AlphaZero | **8.41% vs 25.53%** |
+| RPP | positive and rising throughout, **except at 13k and 14k steps** |
+
+The BC baseline: ResNet-18 on **300,000 samples**, 9×10×14 input, **2048-dim one-hot output**.
+
+### 14. The human deployment (Table 2)
+
+WeChat mini-program, six months, **7,061 games**:
+
+| Phase | W | T | L | Total | Win rate |
+|---|---|---|---|---|---|
+| Month 1 (training) | 717 | 11 | 8 | 736 | 97.42% |
+| Month 2 (training) | 724 | 0 | 17 | 741 | 97.71% |
+| Month 3 (training) | 462 | 0 | 3 | 465 | 99.35% |
+| **Months 4–6 (evaluation)** | **5089** | **3** | **27** | **5119** | **99.41%** |
+
+### 15. Visualisations
+
+**Gamescapes (Fig. 6):** populations of **21 agents** at three training points; payoff matrices
+coloured −0.5 to 0.5; below each, a 2-D **Schur decomposition** embedding with a second-order
+regression, outliers removed by Z-score. The logic, from Balduzzi: *a purely transitive game
+embeds as a line; a non-transitive one forms a cycle.* The fitted curve is almost straight at
+all three points, read as approaching transitivity.
+
+**Nash distributions (Fig. 7), ~115k steps:** AlphaZero's Nash is nearly **uniform** over its
+checkpoints — no checkpoint dominates, the signature of cycling. JiangJun's **latest agent
+dominates** its own population's Nash.
+
+---
+
+## Part V — Reading it critically
+
+### 16. The internal inconsistency in their headline example
+
+This is worth checking yourself, because it sits on the paper's most quoted result. §4.2
+describes a non-transitive triple among AlphaZero checkpoints (black, red, blue):
+
+> "the black player wins against the red player with a probability of 0.62, and the red player
+> wins against the blue player with a probability of 0.54. Still, **the red player wins against
+> the black player with a probability of 0.63**."
+
+As written, black beats red (0.62) **and** red beats black (0.63) — the same pair, both
+directions. That is not a cycle, it is a contradiction. A genuine 3-cycle needs the third edge
+to be *blue beats black*. The figure shows three arrows labelled 62%, 54%, 63%, so the intent
+is clearly a cycle and the **prose mislabels one edge**.
+
+Each pair was played "at least 100 times", so the data is presumably fine. But if you cite this
+example, describe the cycle from the figure, not from the sentence.
+
+### 17. Other things a careful reader notices
+
+- **Table 1's count disagrees with itself.** The body says opponent-selection strategies are
+  "grouped into 5 categories"; the caption says "six distinct categories". The table lists six.
+- **"Master level" vs "9-dan".** AlphaZero is described as "comparable to a 9-dan player" and
+  JiangJun as "Master level"; neither is anchored to a rating scale.
+- **1703 vs 1706.** The text says the evaluation stage averaged "approximately 1703 games each
+  month"; 5119/3 = 1706.3.
+- **Exploitability compares two approximations.** The best responses are themselves trained
+  AlphaZero agents, so 8.41% vs 25.53% is a comparison of two approximate quantities. The
+  *direction* is credible; the precision is not.
+- **No limitations or future-work section at all.** The conclusion only restates.
+- **No causal link** between the non-transitivity metrics and final strength. There is no
+  ablation isolating the Populationer: the paper never shows the same system *without* Nash
+  opponent selection. That is the single most obvious missing experiment.
+
+### 18. Thin baselines
+
+One AlphaZero. One BC agent (>100 games). **No classical-search baseline and no engine anchor
+at all.** The 99.41% human result is impressive but unanchored: the opponent pool is a
+self-selected sample of WeChat users of unknown strength, with unknown resignation behaviour.
+
+---
+
+## Part VI — What this means for your project
+
+### 19. Where you are already ahead
+
+| | JiangJun | Yours |
+|---|---|---|
+| classical-search baseline | none | Minimax d1–d3 |
+| absolute anchor | none — Elo is pool-relative, 99.41% is unanchored | Pikafish at fixed depth |
+| paradigm comparison | one method | six on one axis |
+| limitations section | none | planned |
+
+Those four lines are your contribution statement. You do not have to beat them on compute —
+you cannot, 90 V100s versus one laptop GPU — and you do not need to.
+
+### 20. The three structural moves to borrow
+
+1. **Lead with a property of the game, not of your agent.** §3 game → §4 analysis of the
+   strategy space → §5 method motivated by §4. Your draft currently goes straight from
+   apparatus to scores.
+2. **Define the evaluation metrics in their own subsection before the results.** §5.3 is half a
+   page and earns the whole of §6. Your anchored-Elo protocol deserves the same treatment, as
+   a numbered definition with the anchoring argument spelled out.
+3. **One comparison axis, one table.** They chose "opponent selection" and put eleven systems
+   on it. You choose "source of the learning signal" and put your agents plus prior work on it.
+   That table *is* your experimental design, rather than a scoreboard.
+
+### 21. What to cite it for
+
+The non-transitivity framing, the spinning-top reference (via Czarnecki), RP-ELO and RPP as
+population-relative metrics, and as the strongest prior Xiangqi learning system. **Not** as a
+CoG paper, and **not** for its layout.
+
+---
+
+## Related reading in this folder
+
+- [`spinning-tops-czarnecki-2020.md`](spinning-tops-czarnecki-2020.md) — the geometry §4 measures
+- [`psro-lanctot-2017.md`](psro-lanctot-2017.md) — the algorithm §5 builds on
+- [`tsinghua-passk-study-guide.md`](tsinghua-passk-study-guide.md) — the paper your supervisor
+  wants mirrored
