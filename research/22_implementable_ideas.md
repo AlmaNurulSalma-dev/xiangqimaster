@@ -8,7 +8,7 @@
 
 This document sets out which methods from two recommended papers can be run on this project, what each would cost, what each would establish, and what the results could not be claimed to show. It is written to be self-contained. Every technical term is defined where it first appears, and every number states the file it was read from, so that a reader can check any claim against the repository without asking the author.
 
-Section 2 identifies the two papers and where to obtain them. Section 3 defines the vocabulary. Section 4 describes the project and the hardware. Section 5 reports the measurements that already exist, with their sources, and says plainly which of them support a claim and which do not. Sections 6 and 7 set out the proposed experiments from each paper. Section 8 lists what is out of reach and why. Section 9 collects the limitations that apply to everything above. Section 10 accounts for the figures: what the four above are, and why two further figures that belong in this document are deliberately absent.
+Section 2 identifies the two papers and where to obtain them. Section 3 defines the vocabulary. Section 4 describes the project and the hardware. Section 5 reports the measurements that already exist, with their sources, and says plainly which of them support a claim and which do not. Sections 6 and 7 set out the proposed experiments from each paper. Section 8 lists what is out of reach and why. Section 9 collects the limitations that apply to everything above. Section 10 accounts for the figures: which are drawn here, which are reproduced from the source papers and under what terms, and which one is deliberately absent.
 
 One convention is used throughout and is worth stating once. Where a rating or a score is given, its 95 per cent confidence interval and the number of games behind it are given with it. Where two intervals overlap, the document says the comparison is not established rather than reporting the larger number as a result. This project's methodological argument is about results that look stronger than their evidence, so applying that standard to its own numbers is not optional.
 
@@ -122,6 +122,8 @@ The paper asks whether reinforcement learning gives a language model reasoning i
 
 The structure transfers to this project wherever a model was built on top of another model, so the comparison is a base and its descendant. We have **one** such pair rather than the two we first believed, and section 9.1 explains why.
 
+@FIG inline|tsinghua-fig1|research/papers/figures/sources/tsinghua-fig1.png|The Tsinghua result in one figure. On the left, search trees sampled from a base model and from its reinforcement-learning-trained counterpart: the trained model samples a correct path more often on problem A, but on problem B a path the base model could reach has disappeared. On the right, pass@k over training steps, where more training raises the curve at small k and lowers it at large k. Reproduced from Yue et al. (2025), Figure 1. The experiments in this section ask whether the same pattern holds for a move policy in Xiangqi.
+
 ### 6.1 A1, policy entropy of a base network and its descendant
 
 **Cost:** minutes, for one inference pass over held-out positions. **Status:** runnable today.
@@ -144,6 +146,8 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Why it matters beyond this project.** This is the move that makes the Tsinghua paper credible. The authors name the most plausible alternative explanation for their own result, build the experiment that would have supported it, run it, and report that it does not hold. A finding that survives its own best counter-test is far stronger than one that was never tested, and that is the habit worth copying.
 
+@FIG inline|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Reproduced from Yue et al. (2025), Figure 18.
+
 ### 6.3 A3, move-level pass@k
 
 **Cost:** hours to a day, depending on how many positions are sampled. **Status:** runnable, and the largest single piece of analysis proposed here.
@@ -162,6 +166,8 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Method and purpose.** The Tsinghua authors measured the perplexity of answers produced after training under the untrained model, and found them in the region the untrained model was already likely to produce. The equivalent here is simpler. Record the probability the imitation policy assigns to the move the search agent chose. If that probability is consistently high, search is selecting from inside the prior rather than escaping it.
 
+@FIG inline|tsinghua-fig6|research/papers/figures/sources/tsinghua-fig6.png|Perplexity of responses under the base and the trained model. The trained model's own outputs are almost perfectly predicted by the base model, which is the evidence that they already lay inside the base model's distribution. Reproduced from Yue et al. (2025), Figure 6. Experiment A4 is the move-level analogue: the probability the imitation policy assigned to the move the search agent chose.
+
 ### 6.5 A5, the distillation contrast
 
 **Cost:** included in A3, since the checkpoint exists. **Status:** runnable, with a complication noted below.
@@ -170,11 +176,13 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **A complication to anticipate rather than discover late.** Table 7 shows the engine-taught network at 1501.5 ± 68.4 and the human-taught network at 1489.5 ± 68.2 in the same pool, a difference of 12.0 Elo against intervals of ± 68. On playing strength they are indistinguishable. If the distillation curve also fails to rise above the imitation curve, the contrast does not fire and the finding becomes harder to frame. That would itself be a reportable result, but it should be expected.
 
+@FIG inline|tsinghua-fig7|research/papers/figures/sources/tsinghua-fig7.png|The positive control that experiment A5 reproduces. pass@k for a base model, an instruction-tuned model, a reinforcement-learning-trained model and a distilled model: the distilled curve sits above the base model at every k, while the reinforcement-learning curve does not. Reproduced from Yue et al. (2025), Figure 7. The project holds distill_pikafish, which is the same kind of positive control, with the caveat in Table 7 that it and the human-taught network are indistinguishable on playing strength.
+
 ## 7. JiangJun methods: non-transitivity measurements
 
-JiangJun observes that a game's space of strategies has a transitive axis, along which stronger beats weaker, wrapped in non-transitive cycles where A beats B, B beats C and C beats A. Those cycles are widest at intermediate skill and narrow at the top and the bottom, which is the shape the spinning-top picture refers to. The practical consequence is that an agent trained only against its own most recent version can go round a cycle instead of improving, while appearing to win.
+@FIG inline|jiangjun-fig3|research/papers/figures/sources/jiangjun-fig3.png|The spinning-top geometry, measured for Xiangqi rather than argued for. On the left the game geometry, with an example of a non-transitive triple among AlphaZero agents inset. On the right the profile of real Xiangqi play: the horizontal axis is Nash cluster size, a measure of how much non-transitivity exists at a given strength, and it is widest in the middle of the rating range. Reproduced from Li et al. (2023), Figure 3. This is the same game as this project, which is why it is reproduced here rather than redrawn from the general description in Czarnecki et al.
 
-@FIG inline|f4|research/papers/figures/f4.png|The shape Czarnecki et al. report for real games. Non-transitive cycles are widest at intermediate strength and narrow at both extremes, so an agent trained only against its own latest checkpoint can circulate inside the wide region instead of climbing. Schematic, redrawn from the description in that paper and carrying no data of its own.
+JiangJun observes that a game's space of strategies has a transitive axis, along which stronger beats weaker, wrapped in non-transitive cycles where A beats B, B beats C and C beats A. Those cycles are widest at intermediate skill and narrow at the top and the bottom, which is the shape the spinning-top picture refers to. The practical consequence is that an agent trained only against its own most recent version can go round a cycle instead of improving, while appearing to win.
 
 The measurements are cheap and their inputs already exist, subject to section 9.2.
 
@@ -187,6 +195,8 @@ The measurements are cheap and their inputs already exist, subject to section 9.
 **What it would establish.** Something sharper than the present wording. At the moment the result is reported as overlapping confidence intervals, which is a statement about measurement precision. Nash clustering would instead say whether the paradigms occupy one layer of the strategy space rather than a ladder, which is a structural claim about the game.
 
 **Limitation, and it is a real one.** Czarnecki et al. generated roughly a thousand agents per game by sweeping search depth and simulation count in order to cover the skill range deliberately, and they included agents that try to lose. We have six paradigms plus a floor and an engine. Cluster sizes computed over a pool that small describe the pool, not Xiangqi, so the claim must be phrased as a statement about the agents compared.
+
+@FIG inline|jiangjun-fig7|research/papers/figures/sources/jiangjun-fig7.png|Nash distributions over a population, compared between AlphaZero on the left and JiangJun on the right. Each band is one population: weight spread across many agents indicates non-transitivity at that level, weight concentrated on few indicates a clear best response. Reproduced from Li et al. (2023), Figure 7. Experiment B1 computes the same quantity over this project's pool, which is roughly fifty times smaller.
 
 ### 7.2 B2, counting three-cycles
 
@@ -208,7 +218,11 @@ The measurements are cheap and their inputs already exist, subject to section 9.
 
 **Caution.** Three checkpoints admit only one possible three-cycle, so the outcome is a single observation rather than a measurement. The checkpoints also differ in training length, which is a confound: a cycle among them could reflect the stage of training rather than non-transitivity in the game.
 
+@FIG inline|jiangjun-fig6|research/papers/figures/sources/jiangjun-fig6.png|Payoff matrices and the low-dimensional gamescapes derived from them, at three points in training. Red indicates the row agent beating the column agent. A pool with a strict strength ordering would show a clean split either side of the diagonal; these do not. Reproduced from Li et al. (2023), Figure 6.
+
 ### 7.4 B4, relative population performance
+
+@FIG inline|jiangjun-fig5|research/papers/figures/sources/jiangjun-fig5.png|What the measurement looks like when it is run for a whole training run. On the left, population Elo rising and then flattening; on the right, relative population performance, which stays near zero and fluctuates rather than trending, meaning later populations were not reliably better than earlier ones. Reproduced from Li et al. (2023), Figure 5. Experiment B4 computes the right-hand quantity for a handful of checkpoints rather than a thousand.
 
 **Cost:** a round-robin, which section 9.6 prices at 44 to 74 hours on the laptop, followed by one Nash computation. **Status:** the most expensive item proposed, and the only one that needs a scope decision first.
 
@@ -217,6 +231,8 @@ The measurements are cheap and their inputs already exist, subject to section 9.
 **What it would establish.** The strongest objection to a four-paradigm comparison is that it compares individual trained artifacts rather than the paradigms themselves: a different seed or a different stopping point might have given a different ranking. Treating each paradigm's checkpoints as a population and comparing populations addresses that objection directly, with one equation.
 
 **Limitation.** We have at most two or three checkpoints per paradigm, and they were not saved with this use in mind. Populations of that size make the measure noisy, and the result would have to be presented with that stated.
+
+@FIG inline|jiangjun-tab1|research/papers/figures/sources/jiangjun-tab1.png|Opponent selection strategies across eleven published algorithms. This project's self-play arm uses the first row, the latest checkpoint only, which is the cheapest strategy and the one most exposed to cycling. Reproduced from Li et al. (2023), Table 1.
 
 ## 8. Infeasible methods
 
@@ -271,33 +287,50 @@ The round-robin that experiment B4 needs is priced as follows. The joint league 
 
 The neural agents play deterministically. This has already distorted a result once: before opening randomisation was added, a hundred-game match between two of them consisted of two distinct games repeated fifty times each, and the confidence interval computed from 100 games was overstated by roughly a factor of seven. Every new experiment must randomise openings, and results obtained with and without randomisation must not be pooled.
 
-## 10. Figures and the discipline that governs them
+## 10. Figures, their sources and the discipline that governs them
 
-Four figures appear above. Each is a schematic: it shows a structure and
-reports no measurement, so drawing it is honest. All four are generated by
-scripts/make_figures.py and can be regenerated from that file, which also means
-a label can be corrected without redrawing anything by hand.
+The figures in this document come from two places, and the distinction matters
+more than it may appear.
 
-Two further figures belong in this document and are deliberately absent.
+Three are drawn by scripts/make_figures.py and are schematics: they show a
+structure and report no measurement, so drawing them is honest. They are
+Figure 1, the shared apparatus; the three-cycle in section 7.2; and the warm
+start diagram in section 9.1. Each regenerates from that script, so a label can
+be corrected without redrawing anything.
 
-@TABLE t9|The two remaining figures. Both report measurements, which is why neither may be drawn by hand or by an image model.
+Nine are reproduced from the two source papers and are other people's
+measurements. Every one names its source in its own caption, and none is
+presented as a result of this project. They were cut from the papers in the
+repository at 300 dpi by scripts/extract_paper_figures.py rather than captured
+from the screen, because a screen capture is fixed at the screen's resolution
+and the smallest came out at about 70 dpi for the width used here.
+
+Reproducing a figure with its source named is fair use in a supervisory report.
+If any of them is to appear in a submitted paper, the licence of that paper has
+to be checked first, since not every preprint permits it.
+
+One figure that belongs in this document is deliberately absent.
+
+@TABLE t9|The figure this document still lacks, and why it may not be drawn by hand or by an image model.
 | Figure | Placement | What it must show | Why it is not here |
 |---|---|---|---|
-| F5. Fitted ratings with intervals | Section 5 | The ratings of Table 6 as points with their 95 per cent intervals drawn to scale, so that the overlap between the top two is visible rather than asserted | It reports measurements. It must be plotted from results/exp1_agent3_v2/exp1_elo.csv rather than drawn, because a drawn version would show tidy separated bars, which is the opposite of the point |
-| F6. pass@k curves | Section 6.3, once A3 has run | pass@k against k for the base and the descendant network, with the number of positions sampled and the centipawn margin stated | The data does not exist. It is the output of experiment A3, which has not been run, and drawing a plausible crossover before measuring one would be inventing the central result |
+| Fitted ratings with intervals | Section 5 | The ratings of Table 6 as points with their 95 per cent intervals drawn to scale, so that the overlap between the top two is visible rather than asserted | It reports this project's own measurements. It must be plotted from results/exp1_agent3_v2/exp1_elo.csv, because a drawn version would show tidy separated bars, which is the opposite of the point |
 
-That division is the same standard this document applies to its numbers. An
-image model asked for a chart produces plausible curves, and a reader cannot
-tell an invented curve from a measured one. In a project whose argument is that
-results are often reported as stronger than their evidence supports, a drawn
-curve presented as data would undermine the argument it was meant to
-illustrate.
+This project's own pass@k curves are not listed even as a gap, because the data
+does not exist: they are the output of experiment A3, which has not been run.
+Drawing a plausible crossover before measuring one would be inventing the
+central result.
 
-One practical note on how these four were made, because an earlier attempt
-failed instructively. They were first specified as prompts for an image model,
-with the labels to be added afterwards in a word processor. The generated first
-figure came back as five empty rectangles, which is exactly what the prompt
-asked for and exactly as useless as it sounds: a box-and-arrow diagram carries
-its meaning in its labels, and an image model cannot be told to put a given
-word in a given box. An image model remains the right tool for an illustration;
-it is the wrong tool for a diagram.
+That standard is the same one this document applies to its numbers. An image
+model asked for a chart produces plausible curves, and a reader cannot tell an
+invented curve from a measured one. In a project whose argument is that results
+are often reported as stronger than their evidence supports, a drawn curve
+presented as data would undermine the argument it was meant to illustrate.
+
+The same lesson arrived from the other direction while these figures were being
+made. The three schematics were first specified as prompts for an image model,
+and the first result came back as five empty rectangles, which is exactly what
+the prompt asked for, because it forbade text. Five further rounds produced the
+visual style used here but never the details that carry the meaning: two search
+trees that had to be identical came out different every time. An image model is
+the right tool for an illustration and the wrong tool for a diagram.

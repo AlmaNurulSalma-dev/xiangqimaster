@@ -310,37 +310,12 @@ def f3():
     save(fig, "f3.png")
 
 
-# --- F4. The spinning top --------------------------------------------------
-def f4():
-    import numpy as np
-    fig, ax = axes(4.2, 5.2, (0, 42), (0, 52))
-    y = np.linspace(0, 1, 400)
-    # Pointed at both ends and widest in the middle. The exponent above one is
-    # what makes the top a spike rather than a dome: the narrow top is the part
-    # that carries the argument, since it is where the cycles disappear.
-    w = np.sin(np.pi * y) ** 1.35
-    cx, base, height, half = 24.0, 6.0, 38.0, 9.0
-    xs = np.concatenate([cx + half * w, (cx - half * w)[::-1]])
-    ys = np.concatenate([base + height * y, (base + height * y)[::-1]])
-    ax.fill(xs, ys, facecolor=TINT["selfplay"], edgecolor=INK["selfplay"],
-            linewidth=LW, zorder=2)
-
-    arrow(ax, (9.0, base), (9.0, base + height), color=SLATE)
-    ax.text(6.4, base + height / 2, "transitive strength", ha="center",
-            va="center", fontsize=9.0, rotation=90)
-
-    ax.add_patch(FancyArrowPatch((cx - half, 3.0), (cx + half, 3.0),
-                                 arrowstyle="<|-|>", mutation_scale=9,
-                                 linewidth=LW, color=SLATE, zorder=3))
-    ax.text(cx, 0.8, "extent of non-transitivity", ha="center", va="center",
-            fontsize=9.0)
-    ax.text(cx + half + 1.4, base + height * 0.5, "intermediate skill",
-            ha="left", va="center", fontsize=9.0)
-    save(fig, "f4.png")
-
-
+# F4, the spinning top, used to be drawn here as a schematic redrawn from the
+# description in Czarnecki et al. It was dropped once JiangJun's own Figure 3
+# went into the document: that one is the measured profile of Xiangqi itself,
+# the same game as this project, so a schematic of the same idea beside it would
+# only invite the reader to compare a drawing with a measurement.
 if __name__ == "__main__":
     f1()
     f2()
     f3()
-    f4()
