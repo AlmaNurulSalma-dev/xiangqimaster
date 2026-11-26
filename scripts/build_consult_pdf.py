@@ -100,6 +100,35 @@ S = dict(
 )
 ROMAN = ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X",
          "XI", "XII", "XIII", "XIV", "XV", "XVI", "XVII", "XVIII"]
+
+#: --single typesets one wide column and drops the IEEE conventions: headings
+#: stay in sentence case and are set flush left, tables are numbered in arabic
+#: and captioned below rather than above in small caps, and the type is a little
+#: larger because a 514 pt measure needs more leading than a 248 pt one. Used for
+#: documents written to be read rather than submitted. The two-column build is
+#: unchanged and is still the default.
+SINGLE = "--single" in _sys.argv[1:]
+if SINGLE:
+    LM = RM = 72.0
+    COLW = SPANW = PW - LM - RM
+    S["title"].alignment = TA_LEFT
+    S["title"].fontSize, S["title"].leading = 17, 21
+    S["auth"].alignment = S["meta"].alignment = TA_LEFT
+    S["h1"].alignment = TA_LEFT
+    S["h1"].fontName, S["h1"].fontSize, S["h1"].leading = "TM-B", 12.5, 15
+    S["h1"].spaceBefore, S["h1"].spaceAfter = 15, 5
+    S["h2"].fontName, S["h2"].fontSize, S["h2"].leading = "TM-B", 11, 13.5
+    S["h2"].spaceBefore, S["h2"].spaceAfter = 11, 3
+    for k in ("body", "flat", "bul"):
+        S[k].fontSize, S[k].leading = 10.5, 14.4
+    S["body"].firstLineIndent = 0
+    S["body"].spaceAfter = S["flat"].spaceAfter = 7
+    S["cap"].fontSize, S["cap"].leading = 9, 11.2
+    S["tcap"].alignment = TA_LEFT
+    S["tcap"].fontSize, S["tcap"].leading = 9, 11.2
+    S["tcap"].spaceAfter, S["tcap"].spaceBefore = 0, 4
+    for k in ("cell", "cellh"):
+        S[k].fontSize, S[k].leading = 8.6, 10.6
 FIGN, TABN, EQN = {}, {}, {}
 
 
@@ -134,6 +163,9 @@ def inline(t, esc=True):
     return t
 
 
+CELLFS = 8.6 if SINGLE else 7.8
+
+
 def col_widths(rows, width, pad=5.5):
     """Column widths that never break a word: every column is at least as wide
     as its longest single word, and the slack is shared out by preferred width."""
@@ -145,12 +177,12 @@ def col_widths(rows, width, pad=5.5):
             raw = r[i] if i < len(r) else ""
             txt = re.sub(r"[*`]", "", raw)
             fn = "TM-B" if ri == 0 else "TM"
-            full = pdfmetrics.stringWidth(txt, fn, 7.8)
+            full = pdfmetrics.stringWidth(txt, fn, CELLFS)
             # short labels (dates, statuses) are atomic: never let them wrap
             if len(txt) <= 12:
                 mw = max(mw, full)
             for word in txt.split():
-                mw = max(mw, pdfmetrics.stringWidth(word, fn, 7.8))
+                mw = max(mw, pdfmetrics.stringWidth(word, fn, CELLFS))
             pw = max(pw, full)
         minw.append(mw + pad)
         prefw.append(max(pw + pad, mw + pad))
@@ -182,8 +214,14 @@ def mk_table(caption, rows, num, width):
         ("LEFTPADDING", (0, 0), (-1, -1), 2.5),
         ("RIGHTPADDING", (0, 0), (-1, -1), 2.5),
     ]))
-    out = [Paragraph("TABLE %s" % ROMAN[num], S["tnum"]),
-           Paragraph(inline(caption).upper(), S["tcap"]), t, Spacer(1, 6)]
+    if SINGLE:
+        out = [Spacer(1, 4), t,
+               Paragraph("Table %d.&nbsp; %s" % (num, inline(caption)),
+                         S["tcap"]),
+               Spacer(1, 10)]
+    else:
+        out = [Paragraph("TABLE %s" % ROMAN[num], S["tnum"]),
+               Paragraph(inline(caption).upper(), S["tcap"]), t, Spacer(1, 6)]
     return out
 
 
@@ -220,16 +258,24 @@ def fig_parts(path, width, num, caption):
         iw, ih = im.size
     w = width
     h = w * ih / iw
-    if h > 560:
-        h = 560; w = h * iw / ih
+    # A square or portrait figure at full measure is nearly a page tall in a
+    # one-column report, and KeepTogether then pushes it to the next page and
+    # leaves half of this one blank. Cap the height instead.
+    cap_h = 290.0 if SINGLE else 560.0
+    if h > cap_h:
+        h = cap_h; w = h * iw / ih
     img = Image(full, width=w, height=h)
     img.hAlign = "CENTER"
-    cap = Paragraph("Fig. %d.&nbsp; %s" % (num, inline(caption)), S["cap"])
+    cap = Paragraph("%s %d.&nbsp; %s" % ("Figure" if SINGLE else "Fig.",
+                                     num, inline(caption)), S["cap"])
     return img, cap, h
 
 
 def cols(top):
     h = BODYH - top
+    if SINGLE:
+        return [Frame(LM, BM, SPANW, h, id="L", leftPadding=0, rightPadding=0,
+                      topPadding=0, bottomPadding=0)]
     return [Frame(LM, BM, COLW, h, id="L", leftPadding=0, rightPadding=0,
                   topPadding=0, bottomPadding=0),
             Frame(LM + COLW + GUT, BM, COLW, h, id="R", leftPadding=0,
@@ -253,7 +299,8 @@ def prescan(lines):
             FIGN[s2.split("|")[1].strip()] = f
         elif s2.startswith("@TABLE "):
             t += 1
-            TABN[s2.split("|")[0][7:].strip()] = ROMAN[t]
+            TABN[s2.split("|")[0][7:].strip()] = (str(t) if SINGLE
+                                                  else ROMAN[t])
         elif s2.startswith("@EQ "):
             e += 1
             EQN[s2.split("|")[1].strip()] = e
@@ -395,7 +442,17 @@ def build():
             flush(); story.append(Paragraph(inline(s2[4:]), S["h2"])); i += 1
         elif s2.startswith("## "):
             flush()
-            story.append(Paragraph(inline(s2[3:]).upper(), S["h1"])); i += 1
+            if SINGLE and in_title:
+                for k, m in enumerate(meta):
+                    titleblk.append(Paragraph(inline(m),
+                                              S["auth"] if k == 0 else S["meta"]))
+                meta = []
+                titleblk.append(Spacer(1, 10))
+                story.extend(titleblk); titleblk = []
+                in_title = False
+            story.append(Paragraph(
+                inline(s2[3:]) if SINGLE else inline(s2[3:]).upper(),
+                S["h1"])); i += 1
         elif re.match(r"^[-*] ", s2):
             flush()
             items = []
@@ -404,7 +461,8 @@ def build():
                                       leftIndent=12))
                 i += 1
             story.append(ListFlowable(items, bulletType="bullet", start="square",
-                                      bulletFontSize=3.4, leftIndent=11))
+                                      bulletFontSize=5.0 if SINGLE else 3.4,
+                                      leftIndent=14 if SINGLE else 11))
             story.append(Spacer(1, 3))
         elif re.match(r"^\d+\. ", s2):
             flush()
@@ -440,6 +498,16 @@ def build():
     TH = 18.0
     for fl in title_flow:
         TH += fl.wrap(SPANW, 400)[1] + getattr(fl.style, "spaceAfter", 0)
+    if SINGLE:
+        single = PageTemplate(id="first", frames=cols(0), onPage=deco)
+        doc.addPageTemplates([single,
+                              PageTemplate(id="main", frames=cols(0),
+                                           onPage=deco)] + templates)
+        doc.build(story)
+        print("wrote", OUT, os.path.getsize(OUT), "bytes")
+        print("single column | figures %d | tables %d | equations %d"
+              % (fign, tabn, eqn))
+        return
     first = PageTemplate(id="first",
                          frames=[Frame(LM, PH - TM_ - TH, SPANW, TH, id="T",
                                        leftPadding=0, rightPadding=0,

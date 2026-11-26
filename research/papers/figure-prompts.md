@@ -1,5 +1,14 @@
 # Figure prompts for `implementable-ideas.docx`
 
+> **Superseded for F1 to F4.** These four are now drawn by
+> `scripts/make_figures.py` and appear in `research/papers/implementable-ideas.pdf`.
+> The prompts are kept because they record what each figure has to show, and
+> because they are the reference for any future illustration that genuinely
+> suits an image model. They are no longer how these four get made. The reason
+> is recorded in section 10 of the document: the generated F1 came back as five
+> empty rectangles, which is what the prompt asked for, because the prompts
+> forbid text and a box-and-arrow diagram carries its meaning in its labels.
+
 Four schematic diagrams to be generated with an image model, plus two figures
 that **must not** be generated that way. Table 9 of the document records where
 each one is placed.
