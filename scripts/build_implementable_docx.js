@@ -104,14 +104,15 @@ body.push(H1('1. Purpose of this document'));
 body.push(P('This document answers one question: of everything in the two papers, what can we actually build and run on this project at the scale available, and what can we not. Every item is listed with its cost, what it would answer, and its limitations. Where an idea is attractive but not feasible, we say so and give the reason.'));
 body.push(P('We use the two papers for different purposes. JiangJun (Li et al., Transactions on Machine Learning Research, July 2023) is the closest prior work in the same game, and it supplies both the structure of the paper and a set of population-level measurements. The Tsinghua paper (Yue et al., NeurIPS 2025 Oral, arXiv 2504.13837) supplies a research style: take a method that is known to work, and measure what it is actually doing rather than trying to improve it.'));
 body.push(P('*Technical terms are kept throughout, and each is explained once at first use.*'));
-body.push(P('**What changed in this revision.** Section 2 now records that the head-to-head matrices which feed experiments B1, B2 and B4 were repaired rather than re-measured, and that the six published Elo tables are separately centred. Section 6 now carries the measured cost of the round-robin that experiment B4 needs, which moves B4 from cheap to expensive. Section 8 is new and records the writing conventions now settled for this project.'));
+body.push(P('**What changed in this revision.** Experiment A1 was pointed at the wrong pair of checkpoints and has been retargeted; section 5.1 explains why, and it is the more important of these changes. Section 2 now records that the head-to-head matrices which feed experiments B1, B2 and B4 were repaired rather than re-measured, and that the six published Elo tables are separately centred. Section 6 now carries the measured cost of the round-robin that experiment B4 needs, which moves B4 from cheap to expensive. Section 8 is new and records the writing conventions now settled for this project.'));
 
 body.push(H1('2. What the project already has'));
 body.push(P('Every experiment proposed in this document uses only the following. None requires new training.'));
 body.push(table(
   ['Asset', 'Detail', 'Relevance'],
   [
-    ['Trained checkpoints', 'il_agent2_phase1 (imitation); ppo_agent1/2 with and without self-play; mcts_agent3, mcts_agent3_v2, mcts_agent3_v2.best; distill_pikafish; distill_big', 'Ten policies, including three MCTS checkpoints from one training run'],
+    ['Trained checkpoints', 'il_agent2_phase1 (imitation); ppo_agent1/2 with and without self-play, saved as SB3 .zip; mcts_agent3, mcts_agent3_v2, mcts_agent3_v2.best; distill_pikafish; distill_big', 'Ten policies, including three MCTS checkpoints from one training run'],
+    ['How each was initialised', 'ppo_agent1 from random weights; ppo_agent2 from the imitation checkpoint but **only its shared body**, with fresh policy and value heads; mcts_agent3_v2 from the **whole** imitation network', 'Decides which pairs can be compared as base-and-descendant — see 5.1'],
     ['Pikafish engine', 'Open-source UCI Xiangqi engine, runs on CPU', 'Scores any move to centipawn precision; acts as the verifier'],
     ['Held-out test split', '14,137 games / 1,163,111 positions, disjoint at whole-game level', 'Positions for move-level analysis'],
     ['Head-to-head matrices', 'Six pools, repaired and verified — see the caution below', 'Input to the population-level measurements'],
@@ -127,16 +128,18 @@ body.push(P('A second limitation compounds it: the six published Elo tables are 
 body.push(BREAK());
 body.push(H1('3. From the Tsinghua paper'));
 body.push(P('The paper\'s finding, in one sentence: reinforcement learning makes a language model more likely to sample a good answer, but it does not give the model answers the base model could not already produce. The evidence is pass@k — sample k answers and ask whether any one of them is correct. At k = 1 the trained model wins; at large k the base model catches up and overtakes it.'));
-body.push(P('The structure transfers directly, because the comparison is a model against the model it was built from. We already have two such pairs trained.'));
+body.push(P('The structure transfers only where the comparison really is a model against the model it was built from, and we have **one** such pair rather than the two we first assumed. Section 5.1 sets out why the PPO checkpoint does not qualify.'));
 
-body.push(H2('3.1 Experiment A1 — Policy entropy of imitation versus imitation-then-PPO'));
+body.push(H2('3.1 Experiment A1 — Policy entropy of the imitation network and the MCTS network trained from it'));
 body.push(P('**Cost:** minutes. One inference pass over held-out positions.'));
-body.push(P('**What it would answer:** why self-play reinforcement learning degraded the imitation policy by about 245 Elo. Entropy here means the Shannon entropy of the policy head\'s probability distribution over legal moves, so a low value means the network concentrates its probability on a few moves. The Tsinghua paper shows that RL training sharpens the distribution. If the PPO-fine-tuned network has markedly lower entropy than the imitation network it started from, that gives us a mechanism for the drop rather than merely a restatement of it.'));
+body.push(P('**The pair.** mcts_agent3_v2 was initialised from the *whole* imitation network and then trained further by self-play, so its policy head is a continued version of the imitation policy head. That is the Tsinghua structure: a base model and a model trained on top of it.'));
+body.push(P('**What it would answer:** whether further self-play training sharpened the policy distribution it inherited. Entropy here means the Shannon entropy of the policy head\'s probability distribution over legal moves, so a low value means the network concentrates its probability on a few moves. The Tsinghua paper shows that RL training sharpens the distribution. If the MCTS network has markedly lower entropy than the imitation network it started from, we have a mechanism rather than a restatement — and we can ask whether that sharpening helped or hurt.'));
+body.push(P('**What it can no longer answer, and this is a correction.** An earlier version of this document used A1 to explain why reinforcement learning "degraded the imitation policy by about 245 Elo". The figure itself is sound: in the same pool, IL_only rates 1688.9 ± 47.2 and the IL-initialised PPO agent with a self-play opponent rates 1444.2 ± 39.9, a gap of 244.7 whose intervals do not overlap. But that gap is not a degradation *of the imitation policy*, because the PPO policy head was never the imitation policy. See 5.1.'));
 body.push(P('**Limitation:** entropy alone does not prove causation. The Tsinghua authors anticipated exactly this objection, which is why experiment A2 exists.'));
 
 body.push(H2('3.2 Experiment A2 — The entropy-matched control'));
 body.push(P('**Cost:** hours.'));
-body.push(P('**What it would answer:** whether reduced entropy is the explanation or merely a symptom. We raise the temperature of the PPO policy until its entropy matches the imitation policy\'s, then re-run the evaluation. If the entropy-matched agent recovers its strength, entropy collapse is the mechanism. If it does not, something else is responsible, and the paper must say so.'));
+body.push(P('**What it would answer:** whether reduced entropy is the explanation or merely a symptom. We raise the temperature of the sharpened policy until its entropy matches the imitation policy\'s, then re-run the evaluation. If the entropy-matched agent recovers its strength, entropy collapse is the mechanism. If it does not, something else is responsible, and the paper must say so. This runs on whichever pair A1 shows a sharpening in.'));
 body.push(P('**Why it matters methodologically:** this is the move that makes the Tsinghua paper credible. It names the most plausible alternative explanation for its own result, builds the experiment that would have supported it, runs it, and reports that it does not hold. A finding that survives its own best counter-test is far stronger than one that was never tested.'));
 
 body.push(H2('3.3 Experiment A3 — Move-level pass@k'));
@@ -198,9 +201,12 @@ body.push(BULLET('**The spinning-top profile over human play.** JiangJun binned 
 body.push(BREAK());
 body.push(H1('5. Limitations that apply to all of the above'));
 
-body.push(H2('5.1 A confound that must be fixed before the main comparison'));
-body.push(P('The MCTS agent is warm-started from the imitation checkpoint, but it is then trained further. Its weights are therefore not the imitation network\'s, and this was verified by comparing the two checkpoints, whose first convolutional layer differs in both checksum and mean. The convenient description "the same network, with and without search" is false of that agent, and a reviewer would identify it immediately.'));
-body.push(P('The fix costs nothing. We run the analysis with MCTS searching the frozen imitation checkpoint, since the search agent takes a network as an argument. The trained MCTS agent is then kept as a separate arm, where it answers a different and also useful question: how much of its strength comes from search, and how much from the additional training.'));
+body.push(H2('5.1 Two confounds about what was warm-started from what'));
+body.push(P('Both of these are about the same mistake, made twice: assuming a warm start was complete when it was partial, or that it was absent when it was not. Each had already reached a document before anyone read the training code.'));
+body.push(P('**The MCTS agent is not the imitation network with search bolted on.** It is warm-started from the imitation checkpoint and then trained further, so its weights are not the imitation network\'s. This was verified by comparing the two checkpoints, whose first convolutional layer differs in both checksum and mean. The convenient description "the same network, with and without search" is false of that agent, and a reviewer would identify it immediately. The fix costs nothing: we run the analysis with MCTS searching the frozen imitation checkpoint, since the search agent takes a network as an argument. The trained MCTS agent is then kept as a separate arm, where it answers a different and also useful question — how much of its strength comes from search, and how much from the additional training.'));
+body.push(P('**The PPO agent is not a fine-tuned imitation policy at all.** Warm-starting PPO from the imitation checkpoint transfers *only the shared body*, the input convolution and the residual tower. The policy and value heads are the reinforcement-learning library\'s own, and they start from fresh weights. The two networks therefore share a feature extractor and nothing else. The results files name that agent ILPPO, and the name is what carried the assumption.'));
+body.push(P('This matters for the analysis rather than for the rating. The 244.7-Elo gap between the imitation agent and the IL-initialised PPO agent is real and its intervals do not overlap. What we cannot say is that reinforcement learning *degraded the imitation policy*, because there was no imitation policy for it to degrade — only an imitation representation, which it kept. Any sentence of the form "RL made the imitation policy worse" has to go, in this document and in the paper.'));
+body.push(P('It also removes one of the two base-and-descendant pairs we thought we had. Only mcts_agent3_v2 is a true continuation of the imitation network, because MCTS training loads the whole network rather than its body. Experiments A1, A2 and A4 depend on that relationship and now run on that pair. A3 and A5 do not depend on it, because they compare a network\'s own move ranking against the engine or against the move the search agent chose.'));
 
 body.push(H2('5.2 The premise is not yet established at the strength level'));
 body.push(P('The proposed analysis begins from the observation that search was the only intervention that moved playing strength. At present the supporting numbers are MCTS at 1690.9 ± 92.1 against imitation at 1597.1 ± 79.8, and those intervals overlap. The repaired head-to-head matrix agrees with that reading: MCTS scores 0.50 against imitation, which is a draw rather than a win. The hypothesis that MCTS would rate highest is therefore **not supported** by what we have. The pass@k analysis does not depend on that gap being statistically significant, but the paper must not claim that it is.'));
@@ -224,7 +230,7 @@ body.push(P('So experiment B4 is not a few hours of compute. It is either a 74-h
 body.push(table(
   ['Order', 'Experiment', 'Cost', 'What it buys'],
   [
-    ['1', 'A1 — policy entropy', 'minutes', 'A mechanism for the project\'s strongest finding'],
+    ['1', 'A1 — policy entropy, imitation vs the MCTS network trained from it', 'minutes', 'Whether further training sharpened the inherited policy'],
     ['2', 'B1 + B2 — Nash clustering and three-cycles', '~1 hour', 'A structural claim replacing "the intervals overlap"'],
     ['3', 'A3 + A4 + A5 — pass@k, prior probability, distillation contrast', 'hours to a day', 'The supervisor\'s requested direction, in full'],
     ['4', 'A2 — entropy-matched control', 'hours', 'Kills the best alternative explanation'],
@@ -234,7 +240,7 @@ body.push(table(
   [760, 3700, 1300, 3600],
 ));
 body.push(CAP('Table 2. Items 1 to 5 together cost about a day. Item 6 costs between two and three days of continuous running, and needs the scope decision above first.'));
-body.push(P('If only one item is attempted, it should be the first. It takes minutes, and it supplies a mechanism for the finding that self-play reinforcement learning degraded the imitation policy.'));
+body.push(P('If only one item is attempted, it should be the first. It takes minutes, it runs on the one base-and-descendant pair we actually have, and it is the cheapest way to find out whether the Tsinghua structure says anything about this project at all. If the MCTS network\'s entropy is not lower than the imitation network\'s, the whole A-series needs rethinking, and we would rather learn that in an afternoon than after writing it up.'));
 
 body.push(H1('7. Questions for the supervisor'));
 body.push(BULLET('Should the pass@k analysis go into the CoG paper, or be held back as the separate analysis paper? The conference paper is already at its eight-page limit, so including it would displace existing material.'));

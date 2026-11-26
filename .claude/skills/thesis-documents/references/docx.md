@@ -20,13 +20,61 @@ LibreOffice is **not** installed and the skill's `soffice.py` helper fails here
 (it uses `AF_UNIX`, which Windows lacks). `pdftoppm` is absent too. What works:
 
 ```powershell
-# Word via COM: convert and report the page count
+# Word via COM: statistics only. This part works and returns in seconds.
 $w = New-Object -ComObject Word.Application; $w.Visible = $false
 $d = $w.Documents.Open($src, $false, $true)
 $d.ComputeStatistics(2)          # pages;  0 = words;  $d.Tables.Count
-$d.ExportAsFixedFormat($out, 17) # 17 = PDF
 $d.Close(0); $w.Quit()
 ```
+
+**Do not ask Word to export the PDF.** Both `ExportAsFixedFormat($out, 17)` and
+`SaveAs2($out, 17)` hang indefinitely here — tried twice, two different code
+paths, same result, with `DisplayAlerts = 0` set. The statistics come back first,
+so a single script appears to work and then never returns.
+
+The hang is worse than a failure, because the stranded `WINWORD.EXE` keeps a lock
+on the source file, so the **next rebuild fails with `EBUSY`** and the document
+cannot be replaced. Stopping the background task does not release it.
+
+**`$w.Quit()` does not end the process either**, even on a run that never touches
+the PDF export. Every COM session here leaves a `WINWORD.EXE` behind, so end it
+explicitly after each one:
+
+```powershell
+Get-Process WINWORD -ErrorAction SilentlyContinue | Stop-Process -Force
+```
+
+The sandbox may refuse that, on the grounds that it could discard the user's own
+unsaved work. Before asking them to close Word, check whether the process is
+actually Claude's: an instance created by `New-Object -ComObject` has an **empty
+`MainWindowTitle`** and a `StartTime` matching the call.
+
+```powershell
+Get-Process WINWORD | Select-Object Id, StartTime, MainWindowTitle | Format-List
+```
+
+If it is headless and its start time is yours, say so and ask to end it — the
+user may not have Word open at all, in which case the whole concern is moot. This
+project's user does not use Word interactively.
+
+What to do instead, in order:
+
+1. Get the page, word and table counts from the statistics call above. Then
+   `$d.Close(0)` and stop.
+2. Verify the structure from the XML — heading order, column widths summing to
+   the content width (9360 for Letter with 1-inch margins), no `w:val="solid"`
+   shading, no literal `•`, no unparsed `**` markers. See `verification.md`.
+3. `pandoc -t plain file.docx` and read it, and `pandoc -s -o preview.html` then
+   dump each table cell with its character count to catch a cell that will wrap
+   to an unreasonable height. (Note: `--embed-resources` does not exist in the
+   pandoc 2.12 installed here; it is `--self-contained`.)
+4. Send the file to the user with `SendUserFile` and name what you could not
+   check. Row heights and heading spacing are not verifiable here, and saying so
+   is better than implying the pages were read. The page count *is* trustworthy —
+   it comes from Word's own layout engine, not from a guess.
+
+The browser pane cannot stand in for this: it renders a local `file://` document
+as a static snapshot, and the page tools refuse to act on that tab.
 
 ```bash
 # then render the PDF to images with PyMuPDF in the project venv
