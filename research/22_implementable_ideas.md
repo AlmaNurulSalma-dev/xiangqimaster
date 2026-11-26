@@ -8,7 +8,7 @@
 
 This document sets out which methods from two recommended papers can be run on this project, what each would cost, what each would establish, and what the results could not be claimed to show. It is written to be self-contained. Every technical term is defined where it first appears, and every number states the file it was read from, so that a reader can check any claim against the repository without asking the author.
 
-Section 2 identifies the two papers and where to obtain them. Section 3 defines the vocabulary. Section 4 describes the project and the hardware. Section 5 reports the measurements that already exist, with their sources, and says plainly which of them support a claim and which do not. Sections 6 and 7 set out the proposed experiments from each paper. Section 8 lists what is out of reach and why. Section 9 collects the limitations that apply to everything above. Section 10 accounts for the figures: which are drawn here, which are reproduced from the source papers and under what terms, and which one is deliberately absent.
+Section 2 identifies the two papers and where to obtain them. Section 3 defines the vocabulary. Section 4 describes the project and the hardware. Section 5 reports the measurements that already exist, with their sources, and says plainly which of them support a claim and which do not. Sections 6 and 7 set out the proposed experiments from each paper. Section 8 lists what is out of reach and why. Section 9 collects the limitations that apply to everything above. Section 10 accounts for the figures: where each is reproduced from, under what terms, and which two are deliberately absent.
 
 One convention is used throughout and is worth stating once. Where a rating or a score is given, its 95 per cent confidence interval and the number of games behind it are given with it. Where two intervals overlap, the document says the comparison is not established rather than reporting the larger number as a result. This project's methodological argument is about results that look stronger than their evidence, so applying that standard to its own numbers is not optional.
 
@@ -63,8 +63,6 @@ These terms are used repeatedly below. They are collected here so that the body 
 ## 4. The project and its hardware
 
 The project compares four ways of deciding a Xiangqi move on one shared implementation, so that the method is the only thing that differs. One board representation, one action space, one network architecture and one evaluation tournament are shared across all four. A random player sets the floor and the open-source engine Pikafish sets the ceiling. The question is not which agent is strongest in absolute terms, which is already known, but how much each paradigm contributes when everything around it is held constant.
-
-@FIG inline|f1|research/papers/figures/f1.png|All four paradigms are implemented over one shared environment and evaluated in one league, so the decision function is the only component that changes between arms. The figure is a schematic and reports no measurement.
 
 Every proposed experiment in this document uses assets that already exist. None requires training a new model from scratch.
 
@@ -206,8 +204,6 @@ The measurements are cheap and their inputs already exist, subject to section 9.
 
 **Limitation.** With around ten agents the number of possible three-cycles is small, so the measurement is coarse. It can show that cycles exist. It cannot support a claim about how non-transitivity varies with skill.
 
-@FIG inline|f3|research/papers/figures/f3.png|A non-transitive cycle. A beats B, B beats C and C beats A, so no ordering of the three by strength exists. The diagonal of the cubed binarised payoff matrix counts cycles of this form.
-
 ### 7.3 B3, cycling among the project's own MCTS checkpoints
 
 **Cost:** a few hours of play between three existing checkpoints. **Status:** runnable.
@@ -255,8 +251,6 @@ Both of these are the same mistake made twice: assuming a warm start was complet
 
 **The MCTS agent is not the imitation network with search added to it.** It is warm-started from the imitation checkpoint and then trained further, so its weights are not the imitation network's. This was checked by comparing the two checkpoints, whose first convolutional layer differs in both checksum and mean. The convenient description "the same network, with and without search" is false of that agent and a reviewer would see it at once. The fix costs nothing, because the search agent takes a network as an argument: run the analysis with search over the frozen imitation checkpoint, and keep the trained agent as a separate arm answering a different question, namely how much of its strength comes from search and how much from the extra training.
 
-@FIG inline|f2|research/papers/figures/f2.png|What each descendant inherited. Warm-starting PPO transfers only the shared body, so its policy head was never the imitation policy. MCTS training loads the whole network, which is why it is the only base-and-descendant pair available to sections 6.1, 6.2 and 6.4.
-
 One consequence for section 6 is worth repeating. Only mcts_agent3_v2 is a true continuation of the imitation network, because MCTS training loads the whole network. Experiments A1, A2 and A4 depend on that relationship and use that pair. A3 and A5 do not depend on it, since they compare a network's own move ranking against the engine or against the move the search agent chose.
 
 ### 9.2 The head-to-head matrices were repaired, not re-measured
@@ -287,20 +281,11 @@ The round-robin that experiment B4 needs is priced as follows. The joint league 
 
 The neural agents play deterministically. This has already distorted a result once: before opening randomisation was added, a hundred-game match between two of them consisted of two distinct games repeated fifty times each, and the confidence interval computed from 100 games was overstated by roughly a factor of seven. Every new experiment must randomise openings, and results obtained with and without randomisation must not be pooled.
 
-## 10. Figures, their sources and the discipline that governs them
+## 10. Figure sources and the discipline that governs them
 
-The figures in this document come from two places, and the distinction matters
-more than it may appear.
-
-Three are drawn by scripts/make_figures.py and are schematics: they show a
-structure and report no measurement, so drawing them is honest. They are
-Figure 1, the shared apparatus; the three-cycle in section 7.2; and the warm
-start diagram in section 9.1. Each regenerates from that script, so a label can
-be corrected without redrawing anything.
-
-Nine are reproduced from the two source papers and are other people's
-measurements. Every one names its source in its own caption, and none is
-presented as a result of this project. They were cut from the papers in the
+Every figure in this document is reproduced from one of the two source papers,
+and every one is other people's measurement rather than a result of this
+project. Each caption names its source. They were cut from the papers in the
 repository at 300 dpi by scripts/extract_paper_figures.py rather than captured
 from the screen, because a screen capture is fixed at the screen's resolution
 and the smallest came out at about 70 dpi for the width used here.
@@ -309,28 +294,17 @@ Reproducing a figure with its source named is fair use in a supervisory report.
 If any of them is to appear in a submitted paper, the licence of that paper has
 to be checked first, since not every preprint permits it.
 
-One figure that belongs in this document is deliberately absent.
+Two figures that belong in this document are absent, and the reason is the same
+in both cases.
 
-@TABLE t9|The figure this document still lacks, and why it may not be drawn by hand or by an image model.
+@TABLE t9|The figures this document still lacks. Both report this project's own measurements, which is why neither may be drawn by hand or by an image model.
 | Figure | Placement | What it must show | Why it is not here |
 |---|---|---|---|
-| Fitted ratings with intervals | Section 5 | The ratings of Table 6 as points with their 95 per cent intervals drawn to scale, so that the overlap between the top two is visible rather than asserted | It reports this project's own measurements. It must be plotted from results/exp1_agent3_v2/exp1_elo.csv, because a drawn version would show tidy separated bars, which is the opposite of the point |
-
-This project's own pass@k curves are not listed even as a gap, because the data
-does not exist: they are the output of experiment A3, which has not been run.
-Drawing a plausible crossover before measuring one would be inventing the
-central result.
+| Fitted ratings with intervals | Section 5 | The ratings of Table 6 as points with their 95 per cent intervals drawn to scale, so that the overlap between the top two is visible rather than asserted | It must be plotted from results/exp1_agent3_v2/exp1_elo.csv. A drawn version would show tidy separated bars, which is the opposite of the point |
+| This project's own pass@k curves | Section 6.3 | pass@k against k for the base and the descendant network, with the number of positions sampled and the centipawn margin stated | The data does not exist. It is the output of experiment A3, which has not been run, and drawing a plausible crossover before measuring one would be inventing the central result |
 
 That standard is the same one this document applies to its numbers. An image
 model asked for a chart produces plausible curves, and a reader cannot tell an
 invented curve from a measured one. In a project whose argument is that results
 are often reported as stronger than their evidence supports, a drawn curve
 presented as data would undermine the argument it was meant to illustrate.
-
-The same lesson arrived from the other direction while these figures were being
-made. The three schematics were first specified as prompts for an image model,
-and the first result came back as five empty rectangles, which is exactly what
-the prompt asked for, because it forbade text. Five further rounds produced the
-visual style used here but never the details that carry the meaning: two search
-trees that had to be identical came out different every time. An image model is
-the right tool for an illustration and the wrong tool for a diagram.
