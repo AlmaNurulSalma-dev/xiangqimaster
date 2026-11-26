@@ -235,60 +235,78 @@ def f1():
 
 # --- F2. What transferred from what ---------------------------------------
 def f2():
-    fig, ax = axes(9.0, 4.8, (0, 100), (0, 53))
-    bw, bh = 19.0, 21.0
+    # Colour carries provenance here, and it is borrowed from F1 on purpose:
+    # green is the imitation arm there, so a green compartment is one that came
+    # from the imitation network and a white one started from fresh weights.
+    IL = INK["imitation"]
+    BODY = TINT["imitation"]
+    HEADS = "#B7DCC4"
 
-    def split_box(x, y, upper_fc, label, upper_text, lower_text):
-        box(ax, x, y, bw, bh * 2 / 3, MID)
-        box(ax, x, y + bh * 2 / 3, bw, bh / 3, upper_fc)
-        ax.text(x + bw / 2, y + bh + 2.6, label, ha="center", va="center",
-                fontsize=11.0, fontweight="bold")
-        ax.text(x + bw / 2, y + bh * 5 / 6, upper_text, ha="center", va="center",
-                fontsize=8.8)
-        ax.text(x + bw / 2, y + bh / 3, lower_text, ha="center", va="center",
-                fontsize=8.8)
+    fig, ax = axes(9.0, 4.9, (0, 100), (0, 54))
+    bw, bh = 20.0, 21.0
+
+    def split_box(x, y, label, heads_fc, heads_text, body_text, heads_ec=None):
+        ax.add_patch(Rectangle((x, y), bw, bh * 2 / 3, facecolor=BODY,
+                               edgecolor=IL, linewidth=LW, zorder=2))
+        ax.add_patch(Rectangle((x, y + bh * 2 / 3), bw, bh / 3,
+                               facecolor=heads_fc,
+                               edgecolor=heads_ec or IL, linewidth=LW, zorder=2))
+        ax.text(x + bw / 2, y + bh + 2.4, label, ha="center", va="center",
+                fontsize=11.0, fontweight="bold", color="black")
+        ax.text(x + bw / 2, y + bh * 5 / 6, heads_text, ha="center",
+                va="center", fontsize=8.8, color="black")
+        ax.text(x + bw / 2, y + bh / 3, body_text, ha="center", va="center",
+                fontsize=8.8, color="black")
 
     # The whole-network descendant goes above and the body-only one below, so
-    # that the broad band rises and the thin arrow falls. With the two swapped
-    # they cross in mid-air, which reads as though both transfers were the same.
-    split_box(5, 16, DARK, "il_agent2_phase1", "policy and\nvalue heads",
+    # that its arrows rise and the single arrow falls. With the two swapped they
+    # cross in mid-air, which reads as though both transfers were the same.
+    split_box(4, 16, "il_agent2_phase1", HEADS, "policy and\nvalue heads",
               "shared body\nconv and\nresidual tower")
-    split_box(70, 29, DARK, "mcts_agent3_v2", "policy and\nvalue heads",
+    split_box(70, 29, "mcts_agent3_v2", HEADS, "policy and\nvalue heads",
               "shared body")
-    split_box(70, 3, "white", "ppo_agent2", "fresh\nheads", "shared body")
+    split_box(70, 3, "ppo_agent2", "white", "fresh\nheads", "shared body",
+              heads_ec=SLATE)
 
     # One arrow per compartment that actually moves. An earlier version drew the
     # whole-network transfer as a broad tapering band, which looked like a
     # different kind of thing rather than two transfers instead of one.
-    arrow(ax, (24.5, 34.0), (69.4, 44.0))   # heads   -> mcts heads
-    arrow(ax, (24.5, 25.0), (69.4, 36.0))   # body    -> mcts body
-    ax.text(46, 42.0, "heads", ha="center", va="center", fontsize=10.0)
-    ax.text(46, 28.6, "body", ha="center", va="center", fontsize=10.0)
+    arrow(ax, (24.4, 34.0), (69.4, 44.0), color=IL)   # heads -> mcts heads
+    arrow(ax, (24.4, 25.0), (69.4, 36.0), color=IL)   # body  -> mcts body
+    ax.text(46, 42.2, "heads", ha="center", va="center", fontsize=10.0,
+            color="black")
+    ax.text(46, 28.8, "body", ha="center", va="center", fontsize=10.0,
+            color="black")
 
-    arrow(ax, (24.5, 20.0), (69.4, 10.0))   # body    -> ppo body
-    ax.text(46, 13.4, "body only, heads start fresh", ha="center", va="center",
-            fontsize=10.0)
+    arrow(ax, (24.4, 20.0), (69.4, 10.0), color=IL)   # body  -> ppo body
+    ax.text(46, 13.6, "body only, heads start fresh", ha="center", va="center",
+            fontsize=10.0, color="black")
     save(fig, "f2.png")
 
 
 # --- F3. A three-cycle -----------------------------------------------------
 def f3():
+    # Amber is the self-play arm in F1, and cycling is what self-play against a
+    # single latest checkpoint risks, so the cycle is drawn in that colour. F3
+    # and F4 share it because they are two views of the same phenomenon.
+    ink, tint = INK["selfplay"], TINT["selfplay"]
     fig, ax = axes(4.4, 4.4, (0, 50), (0, 50))
     r = 5.0
     pts = {"A": (25, 40), "B": (40, 14), "C": (10, 14)}
-    for name, (x, y) in pts.items():
-        ax.add_patch(Circle((x, y), r, facecolor=GREY, edgecolor="black",
-                            linewidth=LW, zorder=2))
-        ax.text(x, y, name, ha="center", va="center", fontsize=12)
     for a, b in (("A", "B"), ("B", "C"), ("C", "A")):
         ax.add_patch(FancyArrowPatch(pts[a], pts[b], arrowstyle="-|>",
-                                     mutation_scale=11, linewidth=LW,
-                                     color="black", shrinkA=r * 5.6,
+                                     mutation_scale=11, linewidth=1.1,
+                                     color=ink, shrinkA=r * 5.6,
                                      shrinkB=r * 5.6,
                                      connectionstyle="arc3,rad=-0.22",
                                      zorder=3))
+    for name, (x, y) in pts.items():
+        ax.add_patch(Circle((x, y), r, facecolor=tint, edgecolor=ink,
+                            linewidth=LW, zorder=4))
+        ax.text(x, y, name, ha="center", va="center", fontsize=12,
+                color="black", zorder=5)
     ax.text(38.5, 30.0, "beats", ha="center", va="center", fontsize=9.0,
-            rotation=-60)
+            rotation=-60, color="black")
     save(fig, "f3.png")
 
 
@@ -304,15 +322,16 @@ def f4():
     cx, base, height, half = 24.0, 6.0, 38.0, 9.0
     xs = np.concatenate([cx + half * w, (cx - half * w)[::-1]])
     ys = np.concatenate([base + height * y, (base + height * y)[::-1]])
-    ax.fill(xs, ys, facecolor=GREY, edgecolor="black", linewidth=LW, zorder=2)
+    ax.fill(xs, ys, facecolor=TINT["selfplay"], edgecolor=INK["selfplay"],
+            linewidth=LW, zorder=2)
 
-    arrow(ax, (9.0, base), (9.0, base + height))
+    arrow(ax, (9.0, base), (9.0, base + height), color=SLATE)
     ax.text(6.4, base + height / 2, "transitive strength", ha="center",
             va="center", fontsize=9.0, rotation=90)
 
     ax.add_patch(FancyArrowPatch((cx - half, 3.0), (cx + half, 3.0),
                                  arrowstyle="<|-|>", mutation_scale=9,
-                                 linewidth=LW, color="black", zorder=3))
+                                 linewidth=LW, color=SLATE, zorder=3))
     ax.text(cx, 0.8, "extent of non-transitivity", ha="center", va="center",
             fontsize=9.0)
     ax.text(cx + half + 1.4, base + height * 0.5, "intermediate skill",
