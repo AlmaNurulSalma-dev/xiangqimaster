@@ -92,7 +92,7 @@ const CAP = (text) => new Paragraph({
 const body = [];
 
 body.push(new Paragraph({
-  children: [new TextRun({ text: 'What Can Be Implemented from the JiangJun and Tsinghua Papers',
+  children: [new TextRun({ text: 'JiangJun and Tsinghua Methods: An Implementation Assessment',
     bold: true, size: 32, color: '000000', font: SERIF })],
   spacing: { after: 90, line: 264 },
 }));
@@ -102,10 +102,10 @@ body.push(new Paragraph({
   spacing: { after: 280, line: 264 },
 }));
 
-body.push(H1('1. What can be run, and what it costs'));
+body.push(H1('1. Proposed experiments and their cost'));
 body.push(P('Everything below uses checkpoints, data and tools already on disk. None of it requires new training. The two papers serve different purposes: JiangJun supplies population-level measurements, and the Tsinghua paper supplies a way of asking what a method is actually doing rather than trying to improve it.'));
 body.push(table(
-  ['Order', 'Experiment', 'Cost', 'What it buys'],
+  ['Order', 'Experiment', 'Cost', 'Contribution'],
   [
     ['1', 'A1 — policy entropy, imitation vs the MCTS network trained from it', 'minutes', 'Whether further training sharpened the inherited policy'],
     ['2', 'B1 + B2 — Nash clustering and three-cycles', '~1 hour', 'A structural claim, replacing "the intervals overlap"'],
@@ -118,7 +118,7 @@ body.push(table(
 ));
 body.push(CAP('Items 1 to 5 together cost about a day. Item 6 costs two to three days of continuous running.'));
 
-body.push(H1('2. From the Tsinghua paper'));
+body.push(H1('2. Tsinghua methods: policy sharpening and pass@k'));
 body.push(P('The paper finds that reinforcement learning makes a model more likely to sample a good answer, but does not give it answers the base model could not already produce. The evidence is pass@k: sample k answers and ask whether any is correct. At k = 1 the trained model wins; at large k the base model overtakes it.'));
 body.push(P('**A1, policy entropy.** mcts_agent3_v2 was initialised from the whole imitation network and then trained further, so its policy head is a continuation of the imitation policy head. We can therefore ask whether that further training sharpened the distribution it inherited, which is what the Tsinghua paper reports for language models. One inference pass over held-out positions answers it, and entropy alone does not prove causation — hence A2.'));
 body.push(P('**A2, the entropy-matched control.** We raise the temperature of the sharpened policy until its entropy matches the imitation policy\'s, then re-run the evaluation. If strength recovers, entropy collapse is the mechanism; if not, something else is, and we would say so. This is the move that makes the Tsinghua paper credible: it builds the experiment that would have supported the obvious alternative explanation, runs it, and reports that it does not hold.'));
@@ -126,19 +126,19 @@ body.push(P('**A3, move-level pass@k.** Take the imitation network\'s top-k move
 body.push(P('**A4, the prior probability.** Record the probability the imitation policy assigns to the move the search agent chose. If it is consistently high, search is selecting from inside the prior rather than escaping it. Included in A3.'));
 body.push(P('**A5, the distillation contrast.** Distillation from a stronger teacher is not bounded the way reinforcement learning is, so the distilled model\'s pass@k curve should sit above its base model everywhere. Without that contrast the finding reads as "RL disappoints"; with it, the finding becomes that the boundary is set by where the knowledge comes from. We already have distill_pikafish, trained on engine-generated games, which is exactly that control. One complication is worth anticipating: the existing results suggest the engine-taught network was not stronger than the human-taught one, so the contrast may not fire.'));
 
-body.push(H1('3. From the JiangJun paper'));
+body.push(H1('3. JiangJun methods: non-transitivity measurements'));
 body.push(P('JiangJun observes that a game\'s strategy space has a transitive axis, where stronger beats weaker, wrapped in non-transitive cycles, where A beats B, B beats C and C beats A. Those cycles are widest at intermediate skill, so an agent trained only against its own latest checkpoint can cycle rather than improve.'));
 body.push(P('**B1, Nash clustering.** Find the Nash equilibrium of the payoff matrix, take the strategies it puts weight on as a cluster, remove them and repeat. Cluster index measures transitive strength and cluster size measures how much non-transitivity exists at that strength. This would let us say whether the paradigms occupy one layer of the strategy space rather than a ladder, which is a structural claim rather than a statement about measurement precision. The limitation is real: the original work generated about a thousand agents per game to cover the skill range, and we have six paradigms plus a floor and an engine, so the claim must be about the agents compared rather than about Xiangqi.'));
 body.push(P('**B2, three-cycles.** Binarise the payoff matrix and the diagonal of its cube counts the three-cycles through each agent. Exact, and one line of code. With around ten agents it is coarse: it can show cycles exist, not how non-transitivity varies with skill.'));
-body.push(P('**B3, do our own MCTS checkpoints cycle?** JiangJun\'s motivating result is that three successive AlphaZero checkpoints from one self-play run beat each other in a cycle. We hold three MCTS checkpoints from our own run. If they cycle, that is an independent replication on a different system at a far smaller scale. Three checkpoints give only one possible cycle, so it would be a single observation, and they differ in training length, which is a confound.'));
+body.push(P('**B3, cycling among our own MCTS checkpoints.** JiangJun\'s motivating result is that three successive AlphaZero checkpoints from one self-play run beat each other in a cycle. We hold three MCTS checkpoints from our own run. If they cycle, that is an independent replication on a different system at a far smaller scale. Three checkpoints give only one possible cycle, so it would be a single observation, and they differ in training length, which is a confound.'));
 body.push(P('**B4, relative population performance.** v(A,B) compares two populations rather than two agents, as the value of the Nash equilibrium of the matrix between them; a positive value means population A genuinely improved on B rather than cycling around it. This addresses the strongest objection to a four-paradigm comparison, that it compares trained artifacts rather than paradigms. It needs the round-robin, which is the 44–74 hours in the table, and we have at most two or three checkpoints per paradigm, which makes the measure noisy.'));
 
-body.push(H1('4. Not feasible at this scale'));
+body.push(H1('4. Infeasible methods'));
 body.push(BULLET('**Training the JiangJun algorithm.** Their system ran on 90 V100 GPUs, 78 generating self-play. One epoch exceeds this project\'s entire compute budget.'));
 body.push(BULLET('**Exploitability as they compute it.** Their best responses were AlphaZero agents trained for about 150,000 steps on 40 V100 GPUs. A cheaper proxy is possible, using Pikafish at a fixed depth as a probe opponent, but it must be named differently and described as a lower bound.'));
 body.push(BULLET('**The spinning-top profile over human play.** They binned over ten thousand human games by published Elo. Our corpus has no rating tags, so ratings would have to be fitted first — possible, arguably stronger, but separate work.'));
 
-body.push(H1('5. What constrains the results'));
+body.push(H1('5. Constraints on the results'));
 body.push(BULLET('**The PPO agent is not a fine-tuned imitation policy.** Warm-starting PPO from the imitation checkpoint transfers only the shared body; the policy and value heads start fresh. So the 244.7-Elo gap between the two is real — 1688.9 ± 47.2 against 1444.2 ± 39.9 in the same pool, intervals not overlapping — but it is not reinforcement learning degrading the imitation policy, because that policy was never carried over. Only mcts_agent3_v2 is a true continuation, which is why A1 uses it.'));
 body.push(BULLET('**The MCTS agent is not the imitation network with search added.** It is warm-started and then trained further; the two checkpoints\' first convolutional layer differs in checksum and mean. For the analysis we run MCTS over the frozen imitation checkpoint, and keep the trained agent as a separate arm.'));
 body.push(BULLET('**The head-to-head matrices were repaired, not re-measured.** The original files mixed win rate and score; values were recovered against the Elo table\'s score column and verified by refitting to within 0.05 Elo. Also, the six Elo tables are each re-centred on 1500, so they cannot be quoted against one another — the same agent reads 1523.6, 1460.3, 1584.5 and 1473.7 across four pools.'));
@@ -149,7 +149,7 @@ body.push(BULLET('**Scale and determinism.** Every result comes from one consume
 // --- document ------------------------------------------------------------
 const doc = new Document({
   creator: 'Alma Nurul Salma',
-  title: 'What Can Be Implemented from the JiangJun and Tsinghua Papers',
+  title: 'JiangJun and Tsinghua Methods: An Implementation Assessment',
   styles: {
     default: {
       document: {
