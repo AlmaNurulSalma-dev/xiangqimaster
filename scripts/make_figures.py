@@ -40,6 +40,15 @@ MID = "#bfbfbf"
 DARK = "#8c8c8c"
 LW = 0.9
 
+# F1's palette, settled by the author over five rounds with an image model. The
+# rule that made it stop looking like an infographic: boxes stay white with a
+# thin slate outline, and colour appears only inside the small pictograms.
+SLATE = "#3A4A58"
+INK = {"search": "#2F5C8A", "imitation": "#2E6B45",
+       "selfplay": "#9A6B16", "guided": "#5B3D7A"}
+TINT = {"search": "#D3E2F2", "imitation": "#D6EBDD",
+        "selfplay": "#F2E3C4", "guided": "#E2D7EC"}
+
 
 def axes(w, h, xlim, ylim):
     fig, ax = plt.subplots(figsize=(w, h))
@@ -56,9 +65,9 @@ def box(ax, x, y, w, h, fc="white"):
                            linewidth=LW, zorder=2))
 
 
-def arrow(ax, p, q, lw=LW, shrink=0.0):
+def arrow(ax, p, q, lw=LW, shrink=0.0, color="black"):
     ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=9,
-                                 linewidth=lw, color="black",
+                                 linewidth=lw, color=color,
                                  shrinkA=shrink, shrinkB=shrink, zorder=3))
 
 
@@ -70,33 +79,157 @@ def save(fig, name):
 
 
 # --- F1. The shared apparatus --------------------------------------------
+# The pictograms. Each takes a centre and a half-size so that the two trees are
+# literally the same function called twice: an image model could not be made to
+# draw them identically across five attempts, and their identity is the claim
+# the fourth box makes.
+def _tree(ax, cx, cy, s, key, alternate=False):
+    """A symmetric three-level binary tree: 1 root, 2, then 4 leaves."""
+    ink, tint = INK[key], TINT[key]
+    levels = [[0.0], [-1.0, 1.0], [-1.5, -0.5, 0.5, 1.5]]
+    r = 0.165 * s
+    pts = []
+    for li, xs in enumerate(levels):
+        y = cy + s * (0.85 - li * 0.85)
+        pts.append([(cx + x * s * 0.62, y) for x in xs])
+    for i, (x, y) in enumerate(pts[1]):
+        ax.plot([pts[0][0][0], x], [pts[0][0][1], y], color=ink, lw=LW, zorder=3)
+    for i, (x, y) in enumerate(pts[2]):
+        px, py = pts[1][i // 2]
+        ax.plot([px, x], [py, y], color=ink, lw=LW, zorder=3)
+    for li, row in enumerate(pts):
+        for j, (x, y) in enumerate(row):
+            # Alternating fills read as the two players taking turns, which is
+            # what adversarial search is. Kept from the image model's version.
+            dark = alternate and (li % 2 == 0)
+            ax.add_patch(Circle((x, y), r, facecolor=ink if dark else tint,
+                                edgecolor=ink, linewidth=LW, zorder=4))
+
+
+def _sheets(ax, cx, cy, s, key):
+    """A short stack of game records with an arrow leaving it."""
+    ink, tint = INK[key], TINT[key]
+    w, h = 1.05 * s, 1.35 * s
+    for k in (2, 1, 0):
+        off = 0.17 * s * k
+        ax.add_patch(Rectangle((cx - w / 2 - off + 0.2 * s, cy - h / 2 + off),
+                               w, h, facecolor=tint, edgecolor=ink,
+                               linewidth=LW, zorder=3 + (2 - k)))
+    for k in range(3):
+        y = cy + 0.34 * s - k * 0.33 * s
+        ax.plot([cx - 0.28 * s, cx + 0.42 * s], [y, y], color=ink, lw=LW,
+                zorder=7)
+    ax.add_patch(FancyArrowPatch((cx + 0.95 * s, cy), (cx + 1.75 * s, cy),
+                                 arrowstyle="-|>", mutation_scale=8,
+                                 linewidth=LW, color=ink, zorder=5))
+
+
+def _cycle(ax, cx, cy, s, key):
+    """Two squares with a closed loop of arrows between them."""
+    ink, tint = INK[key], TINT[key]
+    d = 0.46 * s
+    for sx in (-1.0, 1.0):
+        ax.add_patch(Rectangle((cx + sx * 0.95 * s - d / 2, cy - d / 2), d, d,
+                               facecolor=tint, edgecolor=ink, linewidth=LW,
+                               zorder=4))
+    for rad, y in ((-0.55, 1.0), (-0.55, -1.0)):
+        a = (cx - 0.95 * s, cy + y * 0.1 * s)
+        b = (cx + 0.95 * s, cy + y * 0.1 * s)
+        p, q = (a, b) if y > 0 else (b, a)
+        ax.add_patch(FancyArrowPatch(p, q, arrowstyle="-|>", mutation_scale=8,
+                                     linewidth=LW, color=ink,
+                                     shrinkA=9, shrinkB=9,
+                                     connectionstyle="arc3,rad=%.2f" % rad,
+                                     zorder=3))
+
+
+def _grid(ax, cx, cy, s, nx=9, ny=10):
+    """An empty board grid, taller than it is wide. Nothing inside it."""
+    w = s * 0.86
+    h = w * (ny - 1) / (nx - 1)
+    x0, y0 = cx - w / 2, cy - h / 2
+    for i in range(nx):
+        x = x0 + w * i / (nx - 1)
+        ax.plot([x, x], [y0, y0 + h], color=SLATE, lw=0.55, zorder=3)
+    for j in range(ny):
+        y = y0 + h * j / (ny - 1)
+        ax.plot([x0, x0 + w], [y, y], color=SLATE, lw=0.55, zorder=3)
+
+
+def _matrix(ax, cx, cy, s, n=6):
+    """A round-robin matrix whose shaded diagonal is the unplayed self-pairings."""
+    w = s * 0.86
+    c = w / n
+    x0, y0 = cx - w / 2, cy - w / 2
+    for i in range(n):
+        for j in range(n):
+            fc = SLATE if i == j else "white"
+            ax.add_patch(Rectangle((x0 + j * c, y0 + (n - 1 - i) * c), c, c,
+                                   facecolor=fc, edgecolor=SLATE, linewidth=0.55,
+                                   zorder=3))
+
+
 def f1():
-    fig, ax = axes(9.0, 4.4, (0, 100), (0, 49))
-    box(ax, 4, 11, 16, 27, GREY)
-    ax.text(12, 24.5, "Shared\nenvironment", ha="center", va="center", fontsize=12.5)
-    ax.text(12, 8.0, "board representation\naction space\nnetwork architecture",
-            ha="center", va="center", fontsize=9.2)
+    fig, ax = axes(9.0, 5.2, (0, 100), (0, 57))
 
-    box(ax, 80, 11, 16, 27, GREY)
-    ax.text(88, 24.5, "Shared\nevaluation\nleague", ha="center", va="center", fontsize=12.5)
-    ax.text(88, 8.0, "colour-balanced\nrandomised openings",
-            ha="center", va="center", fontsize=9.2)
+    def panel(x, y, w, h):
+        ax.add_patch(Rectangle((x, y), w, h, facecolor="white",
+                               edgecolor=SLATE, linewidth=LW, zorder=2))
 
-    names = ["Adversarial search", "Imitation of human play",
-             "Self-play reinforcement\nlearning",
-             "Search guided by a\nlearned network"]
-    ys = [34.0, 26.5, 19.0, 11.5]
-    # The incoming arrows land at four separate points on the league's edge.
-    # Converging them all on one point draws a black blob where the heads meet.
-    targets = [33.0, 27.5, 22.0, 16.5]
-    for name, y, ty in zip(names, ys, targets):
-        box(ax, 36, y, 28, 6.0)
-        ax.text(50, y + 3.0, name, ha="center", va="center", fontsize=10.2)
-        arrow(ax, (20, 24.5), (35.4, y + 3.0))
-        arrow(ax, (64.6, y + 3.0), (79.6, ty))
+    # left and right columns: the apparatus every arm shares
+    panel(3, 10, 19, 34)
+    _grid(ax, 12.5, 33.5, 15.0)
+    ax.text(12.5, 20.0, "Shared\nenvironment", ha="center", va="center",
+            fontsize=12.5, color="black")
+    ax.text(12.5, 6.4, "board representation\naction space\nnetwork architecture",
+            ha="center", va="center", fontsize=9.6, color="black")
 
-    ax.text(50, 44.5, "Random player, the floor", ha="center", va="center", fontsize=10.2)
-    ax.text(50, 4.0, "Pikafish engine, the ceiling", ha="center", va="center", fontsize=10.2)
+    panel(78, 10, 19, 34)
+    _matrix(ax, 87.5, 33.5, 15.0)
+    ax.text(87.5, 19.0, "Shared\nevaluation\nleague", ha="center", va="center",
+            fontsize=12.5, color="black")
+    ax.text(87.5, 6.8, "colour-balanced\nrandomised openings",
+            ha="center", va="center", fontsize=9.6, color="black")
+
+    # the four methods, each box white with its pictogram in its own colour
+    boxes = [
+        ("Adversarial search", "search", "tree_alt"),
+        ("Imitation of human play", "imitation", "sheets"),
+        ("Self-play reinforcement learning", "selfplay", "cycle"),
+        ("Search guided by a learned network", "guided", "tree_net"),
+    ]
+    bx, bw, bh, gap = 35, 30, 9.2, 1.5
+    top = 48.5
+    targets = [40.0, 35.0, 30.0, 25.0]
+    for k, (label, key, glyph) in enumerate(boxes):
+        y = top - (k + 1) * bh - k * gap
+        panel(bx, y, bw, bh)
+        gy = y + bh * 0.66
+        ty = y + bh * 0.21
+        if glyph == "tree_alt":
+            _tree(ax, bx + bw / 2, gy, 2.6, key, alternate=True)
+        elif glyph == "sheets":
+            _sheets(ax, bx + bw / 2 - 1.0, gy, 2.3, key)
+        elif glyph == "cycle":
+            _cycle(ax, bx + bw / 2, gy, 2.4, key)
+        else:
+            _tree(ax, bx + bw / 2 - 3.4, gy, 2.6, key)
+            ax.add_patch(Rectangle((bx + bw / 2 + 2.6, gy - 0.85), 3.6, 1.7,
+                                   facecolor=TINT[key], edgecolor=INK[key],
+                                   linewidth=LW, zorder=4))
+            ax.add_patch(FancyArrowPatch((bx + bw / 2 + 2.4, gy),
+                                         (bx + bw / 2 + 0.3, gy),
+                                         arrowstyle="-|>", mutation_scale=8,
+                                         linewidth=LW, color=INK[key], zorder=4))
+        ax.text(bx + bw / 2, ty, label, ha="center", va="center", fontsize=10.2,
+                color="black")
+        arrow(ax, (22.4, 27.0), (34.4, y + bh / 2), color=SLATE)
+        arrow(ax, (bx + bw + 0.4, y + bh / 2), (77.4, targets[k]), color=SLATE)
+
+    ax.text(50, 52.8, "Random player, the floor", ha="center", va="center",
+            fontsize=10.2, color="black")
+    ax.text(50, 4.0, "Pikafish engine, the ceiling", ha="center", va="center",
+            fontsize=10.2, color="black")
     save(fig, "f1.png")
 
 
