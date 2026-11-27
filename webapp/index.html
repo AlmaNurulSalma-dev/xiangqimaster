@@ -641,8 +641,24 @@
     display:flex;flex-direction:column;
     background:var(--panel);border:var(--bd) solid var(--line);
     box-shadow:var(--sh-lg);padding:16px}
-  .rosterhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+  .rosterhead{display:flex;align-items:flex-start;justify-content:space-between;
+    gap:16px;margin-bottom:12px}
   .rosterhead .ptitle{margin:0}
+  /* The dialog's first line has to read as a title, not as a panel label.
+     It used to be .ptitle — 8px, muted — which is the same styling every
+     small label in the app wears, so against eight large colour portraits it
+     was never what the eye landed on first. Full-contrast ink, nearly twice
+     the size, and sentence case: PIXEL CAPS WITH LETTER-SPACING are fine for
+     a two-word tag and slow to read for anything longer.
+     Both sizes are capped in vh like everything else in this card: the eight
+     cards shrink with the window, and a header fixed in px would eat a bigger
+     share of a short screen until the bottom row went under the fold. Measured
+     at 1366x768 the old 10px header left 34px of slack, so this one has to fit
+     inside that. The subtitle deliberately has no max-width: at 68ch it wrapped
+     to two lines, which alone cost more than the budget. */
+  .rtitle{font-family:var(--pix);font-size:clamp(11px,1.7vh,15px);line-height:1.5;
+    letter-spacing:1px;color:var(--ink);margin:0}
+  .rsub{font-size:clamp(10px,1.3vh,12px);line-height:1.6;color:var(--muted);margin:4px 0 0}
   .rosterx{border:var(--bd-sm) solid var(--line);background:var(--panel2);cursor:pointer;
     font:inherit;font-size:16px;padding:3px 10px;color:var(--ink)}
   .rosterx:hover{background:var(--red);color:#fff}
@@ -1161,7 +1177,10 @@
 <div class="roster" id="roster" role="dialog" aria-modal="true" aria-labelledby="rosterTitle">
   <div class="rostercard">
     <div class="rosterhead">
-      <span class="ptitle" id="rosterTitle">CHOOSE RED</span>
+      <div>
+        <h2 class="rtitle" id="rosterTitle">Choose Red</h2>
+        <p class="rsub" id="rosterSub"></p>
+      </div>
       <button class="rosterx" id="rosterClose" aria-label="Close">&#10005;</button>
     </div>
     <div class="rostergrid" id="rosterGrid"></div>
@@ -2420,9 +2439,16 @@ function renderVersus(){
    The dropdowns said "Minimax d2"; this says who that is and why it exists.
    The <select> elements stay as the source of truth — everything else still
    reads their value — but the roster is what anyone actually touches. */
-function openRoster(selectId,title){
+function openRoster(selectId,title,sub){
   const sel=$(selectId), grid=$('rosterGrid');
   $('rosterTitle').textContent=title;
+  // The subtitle carries the one thing the portraits cannot say: what the
+  // choice costs you. In Play vs AI it also says the dialog cannot be skipped,
+  // which is otherwise only discoverable by hunting for a close button that
+  // rosterIsMandatory() has deliberately removed.
+  const subEl=$('rosterSub');
+  subEl.textContent=sub||'';
+  subEl.hidden=!sub;
   grid.innerHTML='';
   rosterOrder(sel).forEach(name=>{
     const c=agentChars[name]||{};
@@ -2460,10 +2486,11 @@ $('roster').addEventListener('click',e=>{ if(e.target===$('roster')) closeRoster
 function pickFor(side){
   if(humanMode){
     if(humanSide===side) return;                 // that tile is you
-    openRoster('oppSel','CHOOSE YOUR OPPONENT');
+    openRoster('oppSel','Choose your opponent','Eight players, from a distracted teenager to a master nobody beats. Pick one to start the game.');
   } else {
     openRoster(side==='red'?'redSel':'blackSel',
-      side==='red'?'CHOOSE RED':'CHOOSE BLACK');
+      side==='red'?'Choose Red':'Choose Black',
+      'Pick the agent that plays this side. You are watching, not playing.');
   }
 }
 ['red','black'].forEach(side=>{
@@ -2595,7 +2622,7 @@ function setMode(human){
     oppChosen=false; $('oppSel').selectedIndex=-1;
     renderOppGrid(); renderVersus(); renderStartBtn();
     say('Choose who you are playing against.');
-    openRoster('oppSel','CHOOSE YOUR OPPONENT');
+    openRoster('oppSel','Choose your opponent','Eight players, from a distracted teenager to a master nobody beats. Pick one to start the game.');
   } else {
     say('Pick two models and press Play.');
   }
@@ -2648,7 +2675,7 @@ $('humanStartBtn').addEventListener('click',()=>{
   // while a game is running this button is the way back to the setup, which is
   // the only honest way to change side or opponent mid-game
   if($('humanControls').classList.contains('locked')){ soundUI(); setMode(true); return; }
-  if(!oppChosen){ soundUI(); openRoster('oppSel','CHOOSE YOUR OPPONENT'); return; }
+  if(!oppChosen){ soundUI(); openRoster('oppSel','Choose your opponent','Eight players, from a distracted teenager to a master nobody beats. Pick one to start the game.'); return; }
   beginHumanGame(null);
 });
 
@@ -2718,7 +2745,7 @@ grid.addEventListener('click', async(e)=>{
      was preselected. Now the reach is what opens the roster. */
   if(humanMode && !oppChosen && !humanSessionId){
     soundUI(); say('Choose who you are playing against.');
-    openRoster('oppSel','CHOOSE YOUR OPPONENT');
+    openRoster('oppSel','Choose your opponent','Eight players, from a distracted teenager to a master nobody beats. Pick one to start the game.');
     return;
   }
   if(humanMode && !humanSessionId && !awaitingMove){
