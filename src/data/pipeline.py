@@ -163,6 +163,51 @@ def _example_count(games: list[Game], mirror: bool) -> int:
     return plies * (2 if mirror else 1)
 
 
+def dedupe_games(games: list[Game]) -> tuple[list[Game], dict]:
+    """Drop games whose move sequence is a verbatim repeat of an earlier one.
+
+    The raw corpus (CGLemon's dpxq + WXF dumps) was never deduplicated: its
+    README says illegal-move games were removed but duplicates were not checked.
+    Measured on ``data/raw``, 141,514 parsed games hold only 109,551 distinct
+    move sequences, and 31,238 of the repeats are the same game present in BOTH
+    files. Because :func:`split_games` splits by position in the list and not by
+    content, those repeats put identical games on either side of the train/test
+    boundary, which inflates held-out accuracy.
+
+    The key is the full move sequence. Two different games cannot share one: a
+    sequence of (from, to) pairs determines the position after every ply, so an
+    identical sequence is the identical game. The outcome is deliberately NOT
+    part of the key — repeats carrying disagreeing outcomes are a labelling
+    conflict in the source, so they are counted and reported rather than kept as
+    two training signals that contradict each other. The first occurrence in
+    (sorted-file, file-order) order wins, which keeps the result reproducible.
+    """
+    seen: dict[tuple, int] = {}          # move sequence -> index of the keeper
+    unique: list[Game] = []
+    duplicates = 0
+    conflicting_outcomes = 0
+    repeats_per_key: dict[tuple, int] = {}
+    for game in games:
+        key = game.moves
+        if key in seen:
+            duplicates += 1
+            repeats_per_key[key] = repeats_per_key.get(key, 1) + 1
+            if unique[seen[key]].outcome != game.outcome:
+                conflicting_outcomes += 1
+            continue
+        seen[key] = len(unique)
+        unique.append(game)
+    stats = {
+        "games_in": len(games),
+        "unique_games": len(unique),
+        "duplicate_copies_dropped": duplicates,
+        "distinct_sequences_with_repeats": len(repeats_per_key),
+        "max_copies_of_one_sequence": max(repeats_per_key.values(), default=1),
+        "duplicates_with_conflicting_outcome": conflicting_outcomes,
+    }
+    return unique, stats
+
+
 def spot_check_validity(
     records: list[tuple[str, list[str]]],
     *,
@@ -235,6 +280,7 @@ def build_dataset(
     splits_dir: str | None = None,
     materialize_tensors: bool = True,
     spot_check: int = 0,
+    dedupe: bool = False,
 ) -> BuildResult:
     """Run the pipeline: scan ``raw_dir`` → (validate)/filter → split → persist.
 
@@ -261,6 +307,13 @@ def build_dataset(
     kept = [g for g in games if len(g.moves) <= max_plies]
     too_long = len(games) - len(kept)
 
+    # Content-level dedupe, after the length filters so their counts stay
+    # comparable with the pre-dedupe manifest. Off by default: the published D1
+    # figures were produced without it and must stay reproducible.
+    dedupe_stats: dict | None = None
+    if dedupe:
+        kept, dedupe_stats = dedupe_games(kept)
+
     train_games, val_games, test_games = split_games(kept, fractions, seed=seed)
     splits = dict(zip(SPLIT_NAMES, (train_games, val_games, test_games)))
 
@@ -281,6 +334,8 @@ def build_dataset(
         "mirror": mirror,
         "draw_value": draw_value,
         "validated": validate,
+        "deduped": bool(dedupe),
+        "dedupe": dedupe_stats,
         "split_sizes": {
             "train_games": len(train_games),
             "val_games": len(val_games),
@@ -362,6 +417,11 @@ def main(argv: list[str] | None = None) -> None:
         "--materialize", action="store_true",
         help="also build in-memory tensor datasets (only for small corpora)",
     )
+    parser.add_argument(
+        "--dedupe", action="store_true",
+        help="drop games whose move sequence repeats an earlier game's "
+             "(the raw dumps were never deduplicated; see dedupe_games)",
+    )
     parser.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = parser.parse_args(argv)
 
@@ -373,6 +433,7 @@ def main(argv: list[str] | None = None) -> None:
         validate=args.validate,
         spot_check=args.spot_check,
         mirror=args.mirror,
+        dedupe=args.dedupe,
         seed=args.seed,
         splits_dir=args.out,
         materialize_tensors=args.materialize,
@@ -382,6 +443,14 @@ def main(argv: list[str] | None = None) -> None:
     if sc:
         print(f"  spot-check        : {sc['sampled']} sampled, {sc['invalid']} "
               f"illegal ({sc['legal_rate'] * 100:.1f}% legal)")
+    dd = result.manifest.get("dedupe")
+    if dd:
+        print(f"  dedupe            : {dd['games_in']} in -> "
+              f"{dd['unique_games']} unique "
+              f"({dd['duplicate_copies_dropped']} copies dropped, "
+              f"{dd['duplicates_with_conflicting_outcome']} with a conflicting "
+              f"outcome, worst sequence seen "
+              f"{dd['max_copies_of_one_sequence']}x)")
     sizes = result.manifest["split_sizes"]
     print(f"  split (games)     : train {sizes['train_games']} / "
           f"val {sizes['val_games']} / test {sizes['test_games']}")
@@ -397,6 +466,7 @@ __all__ = [
     "load_raw_records",
     "save_split_jsonl",
     "load_split_jsonl",
+    "dedupe_games",
     "spot_check_validity",
     "build_dataset",
     "main",
