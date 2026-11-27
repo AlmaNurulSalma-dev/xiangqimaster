@@ -514,6 +514,15 @@
   .rail{display:flex;flex-direction:column;gap:14px;min-height:0;height:100%;
     overflow-y:auto}
   .rail .panel{margin-top:0}
+  /* Bottom-align with the left column. In Play the graph panel is hidden, so
+     the setup panel was the rail's only child but sized to its content and
+     stopped 34px above the MOVES panel opposite it — two bordered boxes
+     flanking the board, ending at different heights. It now takes the rail's
+     full height in that case, and the toggle hugs the foot of the box so the
+     slack falls between the action and the option rather than below both. */
+  .rail:has(> .graphpanel.empty) .panel{flex:1 1 auto;
+    display:flex;flex-direction:column}
+  .rail:has(> .graphpanel.empty) .panel .varyrow{margin-top:auto}
   .rail .movespanel{flex:1;min-height:0;display:flex;flex-direction:column}
   .rail .movespanel .movelist{flex:1;min-height:0;max-height:none}
   /* the comparison is a guest in this column: useful, but it must not push the
@@ -821,7 +830,14 @@
     color:var(--muted);display:block;margin-bottom:3px}
   .oppwhy b{color:var(--ink)}
   .oppwhy i{font-style:normal;color:var(--gold);font-weight:700}
-  .oppwhy .story{display:block;color:var(--ink);font-size:13px;margin:2px 0 5px}
+  /* The description block held four sizes in one paragraph, and the ranking
+     was upside down: the blurb — the sentence actually worth reading — was
+     13px against the name's 14.6px and the method line's 14.6px, so the most
+     technical line in the box was set as large as its heading. The blurb now
+     takes the paragraph's own size, and the method line is marked as the aside
+     it is. Level stays a small pixel tag, like every other tag on the page. */
+  .oppwhy .story{display:block;color:var(--ink);margin:3px 0 6px}
+  .oppwhy .how{display:block;font-size:.85em;color:var(--muted);line-height:1.4}
   .oppwhy .ag{font-family:var(--pix);font-size:8px;color:var(--muted);
     display:block;margin-bottom:3px;letter-spacing:.5px}
   .oppcard.on{outline:3px solid var(--gold);outline-offset:-3px;background:var(--panel)}
@@ -2454,7 +2470,10 @@ function showOppWhy(name){
   const lvl=c.level?`<span class="lvlword">${LEVEL_WORD[c.level]||''}`
     +`${c.elo?' &middot; '+c.elo:''}</span>`:'';
   // the Elo is on the tile's meter, two inches away
-  $('oppWhy').innerHTML=head+story+lvl+(c.why||'');
+  // c.why went in as a bare text node, so it inherited the paragraph's size
+  // and read as loud as the name. Wrapped, it can be styled as the aside it is.
+  const how=c.why?`<span class="how">${c.why}</span>`:'';
+  $('oppWhy').innerHTML=head+story+lvl+how;
 }
 /* The story used to be printed under the matchup as well as under the roster
    — the same two sentences, twice, on the same screen. It is kept where it
