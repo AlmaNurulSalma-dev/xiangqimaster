@@ -243,8 +243,7 @@
      It used to be a three-row box as tall as a control panel, which is a lot
      of vertical budget spent on a sentence. */
   .verdictline{display:flex;align-items:baseline;gap:10px}
-  .verdictline .ttl{font-family:var(--pix);font-size:8px;letter-spacing:1px;
-    color:var(--muted);flex:none}
+  .verdictline .ttl{flex:none}   /* look: the shared panel-title rule */
   .verdictline .verdict{font-size:17px;font-weight:700;flex:1;min-width:0;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .verdictline .plyc{font-family:var(--pix);font-size:8px;letter-spacing:1px;
@@ -516,8 +515,25 @@
   .setup summary::before{content:"\25B8 ";color:var(--accent)}
   .setup[open] summary::before{content:"\25BE "}
   .setup summary:hover{color:var(--ink)}
-  .ptitle{font-family:var(--pix);font-size:8px;letter-spacing:1px;color:var(--muted);
-    margin:0 0 12px}
+  /* ───────── panel titles ─────────
+     One role, one look. These are the name of the box they sit in — "THE
+     MATCHUP", "MOVES", "YOUR SIDE", "WHO IS AHEAD" — and they were the least
+     emphasised pixel text in their own panels: 8px in --muted, the same grey
+     the app uses for de-emphasised CONTENT, so the muted colour said nothing
+     about the role. Measured on the live page, "MOVES" sat at contrast 6.1
+     against body text in the same box at 5.19 and the same 8px, while the
+     strength tags ("LEARNING", "STEADY") were full-ink 8px — the titles read
+     as less important than the content they were labelling.
+     Full ink and 10px fixes that at the role level rather than per panel.
+     Four rules used to repeat these five properties; now they declare the look
+     once and keep only their own layout. */
+  .ptitle,
+  .verdictline .ttl,
+  label.fld,
+  .graphhead .title,
+  .legend .title{font-family:var(--pix);font-size:10px;letter-spacing:1px;
+    color:var(--ink);line-height:1.4}
+  .ptitle{margin:0 0 12px}
 
   /* ───────── the versus card: who is actually playing ─────────
      Replaces the old "two Model dropdowns" form. Each side is a fighter
@@ -896,8 +912,7 @@
   @media (max-height:560px){ .parkband{display:none} }
   @media (prefers-reduced-motion:reduce){ #heroBoard{opacity:.1} }
 
-  label.fld{display:block;font-family:var(--pix);font-size:8px;color:var(--muted);
-    margin:14px 0 6px;letter-spacing:1px}
+  label.fld{display:block;margin:14px 0 6px}  /* look: shared panel-title rule */
   select{width:100%;padding:10px;background:var(--panel2);color:var(--ink);
     border:var(--bd-sm) solid var(--line);font:inherit;font-size:17px;cursor:pointer}
   .playbtn{width:100%;margin-top:16px;padding:14px;border:3px solid var(--line);
@@ -950,7 +965,7 @@
     padding:8px 12px 9px;box-shadow:var(--sh-lg);flex:none}
   .graphhead{display:flex;justify-content:space-between;align-items:baseline;
     margin-bottom:7px;flex-wrap:wrap;gap:8px}
-  .graphhead .title{font-family:var(--pix);font-size:8px;letter-spacing:1px;color:var(--muted)}
+  /* .graphhead .title takes the shared panel-title rule */
   /* One height, always. It used to collapse when empty, which was right when
      this was a big band at the foot of the page — but here it would resize
      the board the moment a game started, and a board that jumps under your
@@ -972,7 +987,6 @@
      be here is now the panel's tooltip. */
   .legend{display:flex;align-items:center;gap:12px;font-size:14px;
     color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden}
-  .legend .title{font-family:var(--pix);font-size:8px;letter-spacing:1px}
   .legend .src{margin-left:auto;font-family:var(--pix);font-size:8px;
     letter-spacing:1px;overflow:hidden;text-overflow:ellipsis}
   .legend span{display:flex;align-items:center;gap:6px}
