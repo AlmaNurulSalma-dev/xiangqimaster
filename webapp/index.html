@@ -242,8 +242,15 @@
   /* One line, not a framed panel: the label, the verdict, the move number.
      It used to be a three-row box as tall as a control panel, which is a lot
      of vertical budget spent on a sentence. */
-  .verdictline{display:flex;align-items:baseline;gap:10px}
+  /* "WHO IS AHEAD" labels the reading beside it; it is not the first half of
+     a sentence that the reading finishes. Same size, same ink and a plain gap
+     let it be read as one run of words — "WHO IS AHEAD Starting position" —
+     so the two are separated by a rule, the ordinary way of writing
+     label | value, rather than by yet another colour. */
+  .verdictline{display:flex;align-items:baseline;gap:12px}
   .verdictline .ttl{flex:none}   /* look: the shared panel-title rule */
+  .verdictline .verdict{padding-left:12px;
+    border-left:var(--bd-sm) solid var(--line)}
   .verdictline .verdict{font-size:17px;font-weight:700;flex:1;min-width:0;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .verdictline .plyc{font-family:var(--pix);font-size:8px;letter-spacing:1px;
