@@ -499,7 +499,13 @@
      what they need, the move list takes everything left over and scrolls
      inside itself. That is the fix for having to scroll the PAGE — and lose
      the board — just to read the moves. */
-  .rail{display:flex;flex-direction:column;gap:14px;min-height:0;height:100%}
+  /* overflow-y as the backstop: on a short window the setup panel is taller
+     than the column, and with nothing catching it the whole PAGE scrolled —
+     which moves the board, the one thing that should never move. Containing
+     it here costs the rail a scrollbar and keeps the board where it was.
+     The vh-scaled portraits below are what usually stop it being needed. */
+  .rail{display:flex;flex-direction:column;gap:14px;min-height:0;height:100%;
+    overflow-y:auto}
   .rail .panel{margin-top:0}
   .rail .movespanel{flex:1;min-height:0;display:flex;flex-direction:column}
   .rail .movespanel .movelist{flex:1;min-height:0;max-height:none}
@@ -755,7 +761,13 @@
     border:var(--bd-sm) solid var(--line);background:var(--panel)}
   /* A drawn portrait replaces the 8×8 sigil where one exists; the sigil stays
      the fallback, so the roster works with any number of them drawn. */
-  .oppcard .face{width:100%;height:auto;aspect-ratio:1/1;image-rendering:pixelated;
+  /* Sized from the window's HEIGHT, not the rail's width. With width:100% and
+     a square aspect ratio these eight portraits were as tall as the column was
+     wide, so a short screen shrank nothing and the panel pushed past the
+     bottom. Capping the height in vh lets the row give way on a 700px screen
+     and keeps the portraits their old size on a tall one. */
+  .oppcard .face{height:clamp(44px,8.5vh,78px);width:auto;max-width:100%;
+    aspect-ratio:1/1;margin:0 auto;image-rendering:pixelated;
     border:var(--bd-sm) solid var(--line);background:var(--panel);display:block}
   .fighter .face{width:100%;max-width:136px;height:auto;aspect-ratio:1/1;
     margin:0 auto 7px;display:block;image-rendering:pixelated;
