@@ -798,7 +798,14 @@
      face touch, and a C with its gap closed is a D — a reader actually read
      "Copyist" as "Dopyist". Names are the one thing on this screen that must
      survive a glance from across a room. */
-  .oppcard .nm{display:block;font-weight:700;font-size:13px;line-height:1.15;
+  /* 13px put these a step below comparable text everywhere else on the page:
+     measured by rendered cap height, the rail's content came out at 9px
+     against 10-11px for the dropdown, the verdict and the toggle beside it.
+     Raising it outright costs 51px at a 700px-tall window, where the column
+     is already short, and nothing at 768 and above — so it grows with the
+     window instead, the same way the portraits and the roster title do. */
+  .oppcard .nm{display:block;font-weight:700;font-size:clamp(13px,1.9vh,15px);
+    line-height:1.15;
     letter-spacing:.3px;overflow-wrap:break-word;hyphens:none}
   /* persona, agent and Elo are read one at a time, under the grid */
   .oppcard .pr,.oppcard .el{display:none}
@@ -819,8 +826,8 @@
     display:block;margin-bottom:3px;letter-spacing:.5px}
   .oppcard.on{outline:3px solid var(--gold);outline-offset:-3px;background:var(--panel)}
   .oppcard[disabled]{opacity:.45;cursor:not-allowed}
-  .oppwhy{font-size:13px;color:var(--muted);line-height:1.35;margin:0 0 8px;
-    min-height:5em}
+  .oppwhy{font-size:clamp(13px,1.9vh,15px);color:var(--muted);line-height:1.35;
+    margin:0 0 8px;min-height:5em}
   /* while a game is on, the setup is history: it says so instead of pretending
      it can still be changed */
   .setuplock{font-size:14px;color:var(--muted);margin:0 0 8px;line-height:1.35}
