@@ -28,9 +28,15 @@ data/raw/*
 data/processed/*
 # large persisted splits (reproducible from raw + seed)
 data/splits/*.jsonl
+# the deduplicated rebuild, and the control that reproduces the published
+# manifest without --dedupe; same rule, same reason
+data/splits_dedup/*.jsonl
+data/splits_control/*.jsonl
 !data/**/.gitkeep
 # tiny; kept as the dataset-stats record for the thesis
 !data/splits/dataset_manifest.json
+!data/splits_dedup/dataset_manifest.json
+!data/splits_control/dataset_manifest.json
 
 # ─── Model checkpoints & large artifacts ──────────────────
 results/checkpoints/*
