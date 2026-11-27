@@ -71,6 +71,28 @@ python -m src.training.il_train --limit-train 2000 --limit-val 500 --epochs 1
 Useful flags: `--mirror` (left-right augmentation), `--batch-size`,
 `--num-workers` (parallel data loading; use >0 on Linux/Colab), `--seed`.
 
+#### Stopping and resuming (a laptop that gets shut down)
+
+`--epochs` is the **total** the run is meant to reach, not a fresh allowance on
+each restart. So a 30-epoch run that cannot be done in one sitting is simply the
+same command again with `--resume`, as many times as it takes:
+
+```bash
+python -m src.training.il_train --splits data/splits --epochs 30 --device cuda \
+    --num-workers 4 --save-every 500 --resume --save results/checkpoints/il.pt
+```
+
+It prints how many epochs the checkpoint has already seen and how many are left,
+and when the target is reached it trains nothing. The checkpoint carries the
+network weights, the optimizer state and the epoch count (§6.1), and is written
+atomically — a machine dying mid-write leaves the previous checkpoint intact
+rather than a truncated file. With `--save-every N` the most that can be lost is
+the last N optimizer steps.
+
+Checkpoints written before this format (`il_agent2_phase1.pt` among them) hold
+weights only. They still load everywhere, but they carry no epoch count, so
+resuming from one restarts the numbering and says so rather than guessing.
+
 > Rebuild the splits first if `data/splits/` is empty:
 > `python -m src.data.pipeline --raw data/raw --out data/splits --notation iccs`.
 

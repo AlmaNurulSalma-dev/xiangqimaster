@@ -28,7 +28,8 @@ from src.data.data_loader import make_dataloader
 from src.data.pipeline import load_split_jsonl
 from src.data.wxf_parser import Game
 from src.models.network import PolicyValueNetwork
-from src.training.imitation import load_network, save_checkpoint, train_imitation
+from src.training.imitation import (load_network, load_training_state,
+                                    save_checkpoint, train_imitation)
 from src.utils.config import (
     IL_BATCH_SIZE,
     IL_EPOCHS,
@@ -97,10 +98,25 @@ def train_from_splits(
     # Resume from an existing checkpoint if asked (Colab restart), else build a
     # fresh network at the requested size (channels/num_blocks let us scale up).
     network = None
+    opt_state, epochs_done = None, 0
     if resume and save_path is not None and os.path.isfile(save_path):
         network = load_network(save_path, channels=channels, num_blocks=num_blocks,
                                device=device)
+        opt_state, epochs_done = load_training_state(save_path)
         print(f"resuming from {save_path}")
+        if epochs_done:
+            # --epochs is the TOTAL the run is meant to reach, not a fresh
+            # allowance each restart. Without this a laptop that is shut down
+            # nightly trains for ever, and nothing in the log says how many
+            # epochs the weights have actually seen.
+            print(f"  {epochs_done} epoch(s) already done; "
+                  f"{max(0, epochs - epochs_done)} to go"
+                  + ("" if opt_state else "  (no optimizer state in this "
+                                          "checkpoint — it predates the "
+                                          "resumable format)"))
+        else:
+            print("  weights only: this checkpoint carries no epoch count or "
+                  "optimizer state, so the epoch numbering restarts")
     else:
         network = PolicyValueNetwork(channels=channels, num_blocks=num_blocks)
     n_params = sum(p.numel() for p in network.parameters())
@@ -108,6 +124,12 @@ def train_from_splits(
 
     if save_path is not None:
         os.makedirs(os.path.dirname(save_path) or ".", exist_ok=True)
+
+    # Filled in by train_imitation as soon as the optimizer exists, so the two
+    # checkpoint callbacks below can save it with the weights.
+    opt_box: dict = {}
+    # Total epochs the weights have seen, across every restart.
+    done_box: dict = {"n": epochs_done}
 
     def _report(stats, net):
         acc = "n/a" if stats.val_accuracy is None else f"{stats.val_accuracy:.3f}"
@@ -117,20 +139,29 @@ def train_from_splits(
             f"| val top-1 {acc}",
             flush=True,
         )
+        done_box["n"] = stats.epoch + 1
         if save_path is not None:  # checkpoint every epoch (survive disconnects)
-            save_checkpoint(net, save_path)
+            save_checkpoint(net, save_path, optimizer=opt_box.get("opt"),
+                            epoch=done_box["n"])
 
     def _checkpoint_steps(step, net):
         # Intra-epoch checkpoint: overwrite save_path every `save_every` steps.
+        # epochs_done stays at the last COMPLETED epoch: a mid-epoch checkpoint
+        # has not finished the one it is inside, and claiming it had would skip
+        # the rest of that epoch on the next resume.
         if save_path is not None and save_every and step % save_every == 0:
-            save_checkpoint(net, save_path)
+            save_checkpoint(net, save_path, optimizer=opt_box.get("opt"),
+                            epoch=done_box["n"])
             print(f"  [checkpoint] step {step} -> {save_path}", flush=True)
 
     network, history = train_imitation(
         train_loader,
         val_loader,
         network=network,
-        epochs=epochs,
+        epochs=max(0, epochs - epochs_done),
+        start_epoch=epochs_done,
+        optimizer_state=opt_state,
+        on_optimizer_ready=lambda o: opt_box.__setitem__("opt", o),
         learning_rate=learning_rate,
         device=device,
         seed=seed,

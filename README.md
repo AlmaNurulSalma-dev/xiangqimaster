@@ -53,7 +53,8 @@ python -m src.data.pipeline --raw data/raw --out data/splits --notation iccs --s
 
 # Agent 2 Phase 1 — imitation learning (GPU recommended)
 python -m src.training.il_train --splits data/splits --epochs 30 --device cuda \
-    --save results/checkpoints/il_agent2_phase1.pt        # --resume to continue
+    --save results/checkpoints/il_agent2_phase1.pt        # --resume to continue;
+    #   --epochs is the TOTAL to reach, so re-run with --resume until it is done
 
 # Agent 2 Phase 2 — PPO fine-tune from the IL checkpoint
 python -m src.training.ppo_train --timesteps 500000 \

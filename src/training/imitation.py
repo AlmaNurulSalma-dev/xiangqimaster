@@ -13,6 +13,7 @@ accuracy on a held-out set (40-55% is typical for professional imitation).
 
 from __future__ import annotations
 
+import os
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -122,6 +123,8 @@ def train_imitation(
     device: str | torch.device = "cpu",
     seed: int | None = None,
     start_epoch: int = 0,
+    optimizer_state: dict | None = None,
+    on_optimizer_ready: Callable[[torch.optim.Optimizer], None] | None = None,
     on_epoch_end: Callable[[EpochStats, PolicyValueNetwork], None] | None = None,
     on_batch_end: Callable[[int, PolicyValueNetwork], None] | None = None,
 ) -> tuple[PolicyValueNetwork, list[EpochStats]]:
@@ -144,6 +147,18 @@ def train_imitation(
     optimizer = torch.optim.AdamW(
         network.parameters(), lr=learning_rate, weight_decay=weight_decay
     )
+    # Restoring the optimizer matters more than it looks: AdamW's per-parameter
+    # moment estimates are what make its steps the size they are, and a fresh
+    # optimizer takes them from zero, so the first steps after every resume are
+    # mis-scaled. On a machine that gets shut down often, that penalty is paid
+    # again at each restart.
+    if optimizer_state is not None:
+        optimizer.load_state_dict(optimizer_state)
+    # Hands the optimizer to the caller so its checkpoint callbacks can save it
+    # alongside the weights. A parameter rather than a wider callback signature,
+    # so every existing on_epoch_end/on_batch_end keeps working untouched.
+    if on_optimizer_ready is not None:
+        on_optimizer_ready(optimizer)
 
     history: list[EpochStats] = []
     step_offset = 0
@@ -167,9 +182,64 @@ def train_imitation(
     return network, history
 
 
-def save_checkpoint(network: PolicyValueNetwork, path: str) -> None:
-    """Save network weights for use as the Agent 2 Phase 2 initialization."""
-    torch.save(network.state_dict(), path)
+CHECKPOINT_FORMAT = "il-training-state/1"
+
+
+def save_checkpoint(
+    network: PolicyValueNetwork,
+    path: str,
+    *,
+    optimizer: torch.optim.Optimizer | None = None,
+    epoch: int | None = None,
+) -> None:
+    """Save a checkpoint, atomically.
+
+    With neither ``optimizer`` nor ``epoch`` this writes the bare
+    ``state_dict`` it always wrote: PPO, MCTS, the dashboard and the eval
+    scripts all read these files, and a weights-only checkpoint is what the
+    Agent 2 Phase 2 initialization wants.
+
+    With them it writes a wrapped dict that also carries the optimizer state
+    and the number of epochs already finished, so an interrupted run can pick
+    up where it stopped instead of restarting its epoch count from zero.
+    :func:`load_network` reads both shapes.
+
+    The write goes to a temporary file and is renamed into place. ``torch.save``
+    straight to ``path`` leaves a half-written file if the machine dies
+    mid-write — and the whole point of checkpointing here is surviving exactly
+    that. ``os.replace`` is atomic, so the checkpoint is either the old one or
+    the new one, never a corrupt mixture.
+    """
+    payload: dict | dict[str, torch.Tensor]
+    if optimizer is None and epoch is None:
+        payload = network.state_dict()
+    else:
+        payload = {
+            "format": CHECKPOINT_FORMAT,
+            "model": network.state_dict(),
+            "optimizer": optimizer.state_dict() if optimizer is not None else None,
+            "epochs_done": epoch,
+        }
+    part = f"{path}.part"
+    torch.save(payload, part)
+    os.replace(part, path)
+
+
+def load_training_state(path: str) -> tuple[dict | None, int]:
+    """Return ``(optimizer_state, epochs_done)`` from a checkpoint.
+
+    A weights-only checkpoint — anything written before this format existed,
+    including every run already on disk — has neither, so it yields
+    ``(None, 0)`` and resuming from it behaves as it always did: the weights
+    survive, the optimizer restarts. That is the honest answer rather than a
+    guess at how far such a run had got.
+    """
+    if not os.path.isfile(path):
+        return None, 0
+    blob = torch.load(path, map_location="cpu", weights_only=False)
+    if isinstance(blob, dict) and blob.get("format") == CHECKPOINT_FORMAT:
+        return blob.get("optimizer"), int(blob.get("epochs_done") or 0)
+    return None, 0
 
 
 def load_network(
@@ -186,7 +256,14 @@ def load_network(
     ``ppo_train.transfer_il_weights``.
     """
     network = PolicyValueNetwork(channels=channels, num_blocks=num_blocks)
-    network.load_state_dict(torch.load(path, map_location=device))
+    blob = torch.load(path, map_location=device, weights_only=False)
+    # Either shape save_checkpoint writes: the bare state_dict every other
+    # consumer already expects, or the wrapped training state a resumable run
+    # saves. Unwrapping here means PPO, MCTS, the dashboard and the eval
+    # scripts need no change and keep loading whichever they are handed.
+    if isinstance(blob, dict) and blob.get("format") == CHECKPOINT_FORMAT:
+        blob = blob["model"]
+    network.load_state_dict(blob)
     return network
 
 
@@ -197,4 +274,6 @@ __all__ = [
     "train_imitation",
     "save_checkpoint",
     "load_network",
+    "load_training_state",
+    "CHECKPOINT_FORMAT",
 ]

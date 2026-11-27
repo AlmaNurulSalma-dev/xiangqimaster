@@ -65,9 +65,11 @@ def test_checkpoint_written_each_epoch(tmp_path):
 
     real_save = il.save_checkpoint
 
-    def spy(net, path):
+    def spy(net, path, **kw):
+        # **kw: save_checkpoint also takes optimizer= and epoch= so a resumed
+        # run can continue its epoch count. The spy only counts calls.
         seen["count"] = seen.get("count", 0) + 1
-        real_save(net, path)
+        real_save(net, path, **kw)
 
     il.save_checkpoint = spy
     try:
@@ -87,15 +89,28 @@ def test_resume_loads_existing_checkpoint(tmp_path):
     train_from_splits(
         str(tmp_path), epochs=1, batch_size=8, seed=0, save_path=str(save_path)
     )
-    weights_after_first = torch.load(str(save_path))
-    # Resuming picks up the saved weights (starting point) rather than re-init.
+    first = torch.load(str(save_path), weights_only=False)
+    assert first["epochs_done"] == 1          # the count rides in the file
+
+    # ``epochs`` is the TOTAL the run is meant to reach, not a fresh allowance
+    # on every restart: asking for 3 after 1 is done runs the remaining 2.
+    # The old reading ("3 more each time") is why a machine that gets shut
+    # down nightly would train for ever and no log would say how far it got.
     net, history = train_from_splits(
-        str(tmp_path), epochs=1, batch_size=8, seed=0,
+        str(tmp_path), epochs=3, batch_size=8, seed=0,
         save_path=str(save_path), resume=True,
     )
-    assert len(history) == 1
+    assert [h.epoch for h in history] == [1, 2]    # continues the numbering
+    assert torch.load(str(save_path), weights_only=False)["epochs_done"] == 3
+
+    # Resuming a run that already reached the target trains nothing.
+    _net, history = train_from_splits(
+        str(tmp_path), epochs=3, batch_size=8, seed=0,
+        save_path=str(save_path), resume=True,
+    )
+    assert history == []
     # Sanity: the resumed run produced a valid network and updated the file.
-    assert set(net.state_dict().keys()) == set(weights_after_first.keys())
+    assert set(net.state_dict().keys()) == set(first["model"].keys())
 
 
 def test_load_network_round_trips_weights(tmp_path):
