@@ -72,7 +72,7 @@ CONTINUITY = {
     "thirties": "The red stool stays on his right shoulder held by his right hand and the thermos stays in his left hand at his side exactly as in the reference picture; only the legs and the height of the body change.",
     "forties": "The left hand keeps the wooden tray held flat and level at hip height, the pieces stay in it, and the rolled newspaper stays in her right hand exactly as in the reference picture; the tray must not tilt, and only the legs and the height of the body change.",
     "grandpa": "The right hand keeps carrying the birdcage out to the side at hip height and the flat board stays under his left arm exactly as in the reference picture; the cage must not change hands or shape, and it stays at the same height above the ground.",
-    "grandma": "The right hand keeps the open circular fan raised beside her shoulder, fully open and the same size, and the loudspeaker stays clipped at her left hip exactly as in the reference picture; only the legs and the height of the body change.",
+    "grandma": "The open circular fan is raised BEHIND her, on the trailing side, level with the back of her head and clearly behind it — it must NOT be in front of her face, not beside her cheek and not across her chest; her forearm is bent back over her shoulder to hold it there. The fan is the same size, the same red with a gold rim, and open to the same width as in the reference picture, and the loudspeaker is the same small box in the same colours clipped at her left hip. Only the legs and the height of the body change.",
 }
 
 ORDER = ["boy", "girl", "teen", "twenties", "thirties", "forties", "grandpa", "grandma"]
