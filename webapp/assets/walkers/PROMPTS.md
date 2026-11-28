@@ -52,7 +52,12 @@ it.
 > nearest-neighbour: hard square pixels clearly visible, absolutely no
 > anti-aliasing, no gradients, no blur, no soft shadows, no outline glow.
 > **Full body, head to feet, strict side view in profile, facing to the
-> viewer's RIGHT, walking.** The figure stands on an invisible ground line at
+> viewer's RIGHT, walking.** True profile, as flat as a silhouette: exactly
+> ONE eye and ONE ear visible, the nose in outline against the background, the
+> far shoulder completely hidden behind the near one, the far arm hidden behind
+> the torso except where it swings past it, and the chest NOT facing the
+> viewer. Never a three-quarter view, never any part of the far side of the
+> body showing past the near side. The figure stands on an invisible ground line at
 > the very bottom of the image, both feet at or just above that line, and fills
 > about 85% of the image height with a small even margin of empty space above
 > the head and on both sides. Flat lighting from the front, no cast shadow on
@@ -172,8 +177,9 @@ a hand will not survive.
 > tracksuit: a loose white and deep blue zip jacket with a straight colour-block
 > stripe down each sleeve, matching tracksuit trousers, and white slide sandals
 > worn over white socks.
-> PROPS: in his left hand, held up in front of his chest, is a flat black
-> rectangular smartphone he is glancing down at, with large over-ear headphones
+> PROPS: in his near hand, held up beside his chin and seen edge-on from the
+> side, is a flat black rectangular smartphone he is glancing down at — his
+> shoulders stay square to the side, he only lowers his eyes, with large over-ear headphones
 > pushed down around his neck, the band clear in profile. Under his right arm,
 > clamped against his ribs, is a folding wooden xiangqi board closed like a
 > briefcase, its hinge line visible down the middle.
@@ -210,9 +216,11 @@ a hand will not survive.
 > green short-sleeved shirt, the apron ties visible at her waist, dark blue
 > trousers rolled once at the ankle, and flat dark shoes. Her black hair is cut
 > short and practical.
-> PROPS: in her left hand she carries a shallow open wooden tray, held flat and
-> level in front of her hip, with xiangqi pieces as a layer of round discs
-> inside it, red and black, clearly circular. Her right hand holds a folded
+> PROPS: in her left hand she carries a shallow open wooden tray, held out to
+> her side at hip height and tilted towards the viewer just enough to show the
+> xiangqi pieces lying in it as a layer of round discs, red and black, clearly
+> circular. The tray is beside her, not across her body, and it must not force
+> her torso to turn towards the viewer. Her right hand holds a folded
 > newspaper rolled into a tube, tucked against her side.
 
 ### 7. `grandpa.png` — the grandfather
