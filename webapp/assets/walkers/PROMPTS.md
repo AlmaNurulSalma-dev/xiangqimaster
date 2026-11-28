@@ -125,6 +125,11 @@ Paste exactly one of these after the character block.
 > level, eyes looking ahead to the right. The character, the clothing, the
 > colours, the props and the overall size must match the attached reference
 > picture exactly; only the legs and the height of the body differ from it.
+> IMPORTANT: the reference picture shows this person mid-stride with the legs
+> wide apart. Do NOT copy that stance. Copy the person from it — the face, the
+> clothes, the colours, the props, the size — and draw them in the different
+> moment described above, with the legs closed and nearly touching. If the
+> legs in your picture are as far apart as in the reference, it is wrong.
 
 If a character carries something in a fixed hand (a birdcage, a stool), say so
 again in the pose block: *"the right hand keeps holding the birdcage in both
