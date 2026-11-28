@@ -225,7 +225,12 @@
     box-shadow:0 -10px 0 var(--bg)}
   .rail .graphpanel > div:first-of-type{flex:1;min-height:0}
   .rail #chart{height:100%;min-height:110px}
-  .boardcol{--boardw:min(calc((100vh - 190px) * .9),calc(100vw - 800px),900px);
+  /* 190px was the chrome above and below the board — the verdict line, the
+     move note, the line under it and the gaps. Hiding the move note before a
+     game starts freed height the board took, and at a 700px-tall window the
+     column then stood 5px proud of the viewport and the whole page scrolled.
+     200px is that allowance measured again with the note gone. */
+  .boardcol{--boardw:min(calc((100vh - 200px) * .9),calc(100vw - 800px),900px);
     display:flex;flex-direction:column;align-items:center;justify-content:center;
     gap:9px;min-height:0}
   /* --boardw is a plain length, never a percentage: the board column is an
@@ -528,7 +533,22 @@
      slack falls between the action and the option rather than below both. */
   .rail:has(> .graphpanel.empty) .panel{flex:1 1 auto;
     display:flex;flex-direction:column}
-  .rail:has(> .graphpanel.empty) .panel .varyrow{margin-top:auto}
+  /* Measured down the panel, the gaps ran 6 / 4 / 8 / 16 / 28px: the spacing
+     grew as the eye travelled and the last one — the play button to the toggle
+     under it — was the widest space in the box, because the toggle was pushed
+     to the floor with margin-top:auto and absorbed all the slack from
+     stretching the panel. The toggle now sits a fixed step below the button,
+     and the slack goes into the description block instead: it has a minimum
+     height and text of varying length already, so height there is invisible,
+     while a gap is not. */
+  /* The display value is set inline from JS (setMode writes 'flex' or 'none'),
+     and an inline style beats a rule here — so the direction is declared
+     unconditionally and only the growing is conditional. Declaring display
+     in the :has rule instead silently did nothing. */
+  #humanControls{flex-direction:column}
+  .rail:has(> .graphpanel.empty) #humanControls{flex:1 1 auto;min-height:0}
+  .rail:has(> .graphpanel.empty) #humanControls .oppwhy{flex:1 1 auto;margin-bottom:0}
+  .rail:has(> .graphpanel.empty) .panel .varyrow{margin-top:16px}
   .rail .movespanel{flex:1;min-height:0;display:flex;flex-direction:column}
   .rail .movespanel .movelist{flex:1;min-height:0;max-height:none}
   /* the comparison is a guest in this column: useful, but it must not push the
@@ -770,7 +790,7 @@
      jacket, and the persona/agent/Elo crammed next to them made every card a
      paragraph. The detail now lives in one line under the grid, for whichever
      one you are pointing at, which is the only one you are reading anyway. */
-  .oppgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:4px 0 8px}
+  .oppgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0}
   .oppcard{display:flex;flex-direction:column;gap:4px;align-items:stretch;
     text-align:center;padding:4px;
     background:var(--panel2);border:var(--bd-sm) solid var(--line);cursor:pointer;
@@ -788,7 +808,7 @@
      wide, so a short screen shrank nothing and the panel pushed past the
      bottom. Capping the height in vh lets the row give way on a 700px screen
      and keeps the portraits their old size on a tall one. */
-  .oppcard .face{height:clamp(44px,8.5vh,78px);width:auto;max-width:100%;
+  .oppcard .face{height:clamp(44px,8.1vh,78px);width:auto;max-width:100%;
     aspect-ratio:1/1;margin:0 auto;image-rendering:pixelated;
     border:var(--bd-sm) solid var(--line);background:var(--panel);display:block}
   .fighter .face{width:100%;max-width:136px;height:auto;aspect-ratio:1/1;
@@ -832,8 +852,13 @@
   .oppcard .lvl i{width:5px;height:5px;background:var(--line);opacity:.22}
   .oppcard .lvl i.on{opacity:1;background:var(--accent)}
   .oppcard.on .lvl i.on{background:var(--gold)}
-  .oppwhy .lvlword{font-family:var(--pix);font-size:8px;letter-spacing:.5px;
-    color:var(--muted);display:block;margin-bottom:3px}
+  /* The strength line is the one thing in this box that decides the choice, and
+     it was the quietest: 8px in --muted, below the flavour text, set like the
+     de-emphasised tags. It now follows the name directly — who, then how hard —
+     and is the only part of the block in full ink besides the name. The story
+     is flavour and the method line is an aside, so they read in that order. */
+  .oppwhy .lvlword{font-family:var(--pix);font-size:10px;letter-spacing:.5px;
+    color:var(--ink);display:block;margin:4px 0 0}
   .oppwhy b{color:var(--ink)}
   .oppwhy i{font-style:normal;color:var(--gold);font-weight:700}
   /* The description block held four sizes in one paragraph, and the ranking
@@ -842,7 +867,7 @@
      technical line in the box was set as large as its heading. The blurb now
      takes the paragraph's own size, and the method line is marked as the aside
      it is. Level stays a small pixel tag, like every other tag on the page. */
-  .oppwhy .story{display:block;color:var(--ink);margin:3px 0 6px}
+  .oppwhy .story{display:block;color:var(--ink);margin:6px 0 6px}
   .oppwhy .how{display:block;font-size:.85em;color:var(--muted);line-height:1.4}
   .oppwhy .ag{font-family:var(--pix);font-size:8px;color:var(--muted);
     display:block;margin-bottom:3px;letter-spacing:.5px}
@@ -2496,13 +2521,24 @@ function showOppWhy(name){
     ? `<b>${c.name}</b>${c.nick?` <i>&ldquo;${c.nick}&rdquo;</i>`:''}`
     : name;
   const story=c.blurb?`<span class="story">${c.blurb}</span>`:'';
-  const lvl=c.level?`<span class="lvlword">${LEVEL_WORD[c.level]||''}`
+  // The tooltip says what the rating is and is not. The tables behind these
+  // numbers are each centred on their own pool, so they are good to about a
+  // hundred points; an agent with no rated run shows no number rather than a
+  // borrowed one, and says so here.
+  const eloTip=c.elo
+    ? `Approximate rating from this project's own matches. The ratings come `
+      +`from separate experiments, so treat them as good to about ±100.`
+    : `This agent has not been in a rated run yet, so it has no rating to `
+      +`show. Its difficulty band is set from how it plays.`;
+  const lvl=c.level?`<span class="lvlword" title="${eloTip}">${LEVEL_WORD[c.level]||''}`
     +`${c.elo?' &middot; '+c.elo:''}</span>`:'';
   // the Elo is on the tile's meter, two inches away
   // c.why went in as a bare text node, so it inherited the paragraph's size
   // and read as loud as the name. Wrapped, it can be styled as the aside it is.
   const how=c.why?`<span class="how">${c.why}</span>`:'';
-  $('oppWhy').innerHTML=head+story+lvl+how;
+  // name → strength → story → method: the strength is what the choice turns
+  // on, so it follows the name instead of sitting under the flavour text.
+  $('oppWhy').innerHTML=head+lvl+story+how;
 }
 /* The story used to be printed under the matchup as well as under the roster
    — the same two sentences, twice, on the same screen. It is kept where it
@@ -2691,7 +2727,10 @@ function setMode(human){
   $('modeWatchBtn').classList.toggle('on',!human);
   $('modePlayBtn').classList.toggle('on',human);
   $('watchControls').style.display=human?'none':'block';
-  $('humanControls').style.display=human?'block':'none';
+  // 'flex', not 'block': the setup panel lays its rows out as a flex column so
+  // the description can absorb the slack when the panel is stretched to meet
+  // the left column's foot. See #humanControls in the stylesheet.
+  $('humanControls').style.display=human?'flex':'none';
   $('restartBtn').disabled=true;
   game=null; idx=0; lastDurationS=null;
   resetGameOver(); clearBoard();

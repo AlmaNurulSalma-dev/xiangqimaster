@@ -76,10 +76,23 @@ _SESSIONS_LOCK = threading.Lock()
 # the names are what tell them apart, and together they read as a ladder of how
 # much time a life allows for thinking, which is exactly what search depth is.
 # The AGENT NAME is never replaced by it — that is what the thesis measured,
-# and every card still prints it. Elo values are the
-# project's own measured results (see research/13_advisor_consultation.md,
-# Section VIII); only agents actually available on this machine are exposed
-# to the frontend (filtered against AGENT_NAMES below).
+# and every card still prints it. Only agents actually available on this
+# machine are exposed to the frontend (filtered against AGENT_NAMES below).
+#
+# About the Elo values, and why every one of them wears a "~":
+# they are read off the per-experiment tables in results/*/exp1_elo.csv, and
+# those tables are each centred on their own pool — they are NOT one scale.
+# Measured across the six of them, Random, which is the same policy every
+# time and cannot get stronger or weaker, scores anywhere from 1173 to 1382,
+# a spread of 210 points; Minimax_d2 spans 124. So a figure here is good to
+# roughly a hundred points, and printing an exact one would claim a precision
+# the data does not carry. An agent with no rated run gets no number at all
+# rather than a borrowed one.
+#
+# The run that will replace all of this with one absolute, Pikafish-anchored
+# scale is scripts/run_joint_round_robin.py, whose output lives in
+# results/league/. It stands at 6 of 55 pairs, and no agent has met the
+# anchor yet, so it cannot be quoted either.
 # "level" is those same Elo values said in a way a stranger can act on: 1 is
 # the floor, 5 is the engine. It is a reading aid on the cards, printed BESIDE
 # the Elo and never instead of it — the numbers are the thesis result, and the
@@ -94,7 +107,11 @@ _CHARACTERS = {
     "Minimax d1": {
         "name": "The Courier", "nick": "Quick Hand",
         "blurb": "A delivery rider, helmet still on, engine still running. He slaps the piece down and he is gone — one glance is all the time his day allows.",
-        "persona": "Classical search", "elo": "~1460", "level": 2,
+        # No Elo: d1 has never been in a rated run. It carried d2's "~1460",
+        # which cannot be right — same evaluation, a third of the search — and
+        # was a number nobody measured. The joint league (results/league) is
+        # the run that will give it one; it stands at 6 of 55 pairs.
+        "persona": "Classical search", "elo": None, "level": 2,
         "why": "Classical alpha-beta search, one ply deep. No learning of any kind.",
     },
     "Minimax d2": {
@@ -106,7 +123,10 @@ _CHARACTERS = {
     "Minimax d3": {
         "name": "The Retiree", "nick": "Cold Tea",
         "blurb": "A retiree with a big thermos and nowhere else to be. He has not moved in five minutes; his tea went cold and he does not care.",
-        "persona": "Classical search", "elo": "~1460", "level": 3,
+        # No Elo, for the same reason as d1 — and here the borrowed number was
+        # the more misleading of the two, since d3 searches deeper than the d2
+        # it was copied from.
+        "persona": "Classical search", "elo": None, "level": 3,
         "why": "The same classical search, three plies deep — slower, and harder to beat.",
     },
     "IL (human)": {
