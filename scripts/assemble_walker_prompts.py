@@ -67,7 +67,12 @@ for m in re.finditer(r"^### \d+\. `(\w+)\.png`.*?\n\n((?:> .*\n)+)", text, re.M)
 CONTINUITY = {
     "boy": "The left hand keeps holding the skipping rope and the right arm keeps the rolled cloth board clamped under it exactly as in the reference picture; only the legs and the height of the body change.",
     "girl": "The right hand keeps holding the jianzi up beside her head and the pouch stays on her left shoulder exactly as in the reference picture; only the legs and the height of the body change.",
-    "teen": "The left hand keeps holding the phone up in front of his chest, the headphones stay around his neck and the folding board stays clamped under his right arm exactly as in the reference picture; only the legs and the height of the body change.",
+    # "in front of his chest" is what forced the three-quarter view that
+    # teen_a had to be regenerated to fix. The props block was corrected to
+    # "beside his chin, seen edge-on"; this sentence was not, so every B block
+    # ended by contradicting it. It also said the left hand where the props
+    # block says the near one.
+    "teen": "The near hand keeps holding the phone up beside his chin and seen edge-on from the side, never in front of his chest, the headphones stay around his neck and the folding board stays clamped under his right arm exactly as in the reference picture; only the legs and the height of the body change.",
     "twenties": "The right hand keeps holding the milk tea cup and the tote stays on her left shoulder with the board corner standing out of it exactly as in the reference picture; only the legs and the height of the body change.",
     "thirties": "The red stool stays on his right shoulder held by his right hand and the thermos stays in his left hand at his side exactly as in the reference picture; only the legs and the height of the body change.",
     "forties": "The left hand keeps the wooden tray held flat and level at hip height, the pieces stay in it, and the rolled newspaper stays in her right hand exactly as in the reference picture; the tray must not tilt, and only the legs and the height of the body change.",
