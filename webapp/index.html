@@ -391,6 +391,12 @@
   .reviewline .gr{margin:0 2px 0 7px}
   .movenote{margin:0;font-size:16px;line-height:1.45;color:var(--muted);
     min-height:1.45em;text-align:center}
+  /* The min-height above reserves a line so the board does not jump when a
+     move note appears — right during a game, wasteful before one. Empty, it
+     still cost 23px plus a 9px column gap, which is most of the 51px hole
+     between the board and the line under it. No move note can appear before
+     a game starts, so there is nothing to reserve for yet. */
+  #app:not(.inplay) .movenote{display:none}
   .movenote b{font-family:var(--pix);font-size:9px;letter-spacing:1px;
     padding:2px 6px;color:#fff;margin-right:7px;white-space:nowrap}
   .movenote b.g-brilliant{background:#17a2a2} .movenote b.g-best{background:#2ea043}
@@ -1568,14 +1574,35 @@ function applyStatus(frame,announce){
 }
 // the strip is vertical now, and Red grows upward from the bottom — Red's end
 // of the board — so the bar points at the side it is talking about
+/* An engine score is quoted in centipawns, and "cp" tells a visitor nothing:
+   it is the unit of a different game's literature, abbreviated. The board has
+   a unit of its own that anyone can see — the soldier (兵/卒), which is what
+   the piece-value table this file already carries scores as 1. So 100 cp is
+   "about a soldier's worth", and that is how the score is said out loud.
+   The raw number is not thrown away: it moves to the readout's tooltip, where
+   someone who wants it can find it and nobody else has to step over it. */
+const soldiersOf=cp=>(Math.abs(cp)/100).toFixed(1);
+const soldierWord=cp=>soldiersOf(cp)==='1.0'?'soldier':'soldiers';
+function scoreTooltip(cp,mate){
+  if(mate) return 'The engine sees a forced mate from here.';
+  if(!cp) return 'The engine rates the position dead level.';
+  return `Engine score ${cp>0?'+':'−'}${Math.abs(cp)} centipawns, counted from `
+    + `Red's side — worth about ${soldiersOf(cp)} ${soldierWord(cp)}.`;
+}
 function updateEval(f){ $('evalRed').style.height=(f.fill*100).toFixed(1)+'%';
-  const cp=f.redCp, extra=f.mate?'':(cp>=0?`  (+${cp} cp)`:`  (−${-cp} cp)`);
+  const cp=f.redCp;
   const col=cp>0?'var(--red)':cp<0?'var(--blue)':'var(--muted)';
-  $('verdict').innerHTML=`<span style="color:${col}">${f.label}${extra}</span>`;
+  const v=$('verdict');
+  // f.label is already plain language — "Balanced", "Red: slight advantage",
+  // "Black has a forced mate" — so it can carry the line on its own.
+  v.innerHTML=`<span style="color:${col}">${f.label}</span>`;
+  v.title=scoreTooltip(cp,f.mate);
   // the bar is the headline readout, so it has to announce itself too
   const bar=$('evalBar');
   bar.setAttribute('aria-valuenow',Math.round(f.fill*100));
-  bar.setAttribute('aria-valuetext',f.label+(f.mate?'':`, ${cp} centipawns`)); }
+  bar.setAttribute('aria-valuetext',
+    f.label+(f.mate?'':`, about ${soldiersOf(cp)} ${soldierWord(cp)} `
+      +`${cp>0?'to Red':cp<0?'to Black':'either way'}`)); }
 
 /* big eval curve */
 const chart=$('chart'), cx=chart.getContext('2d');
@@ -1748,7 +1775,8 @@ function showGameOver(f){
   const sw=biggestSwing();
   $('goStats').innerHTML=`${game.plies} moves`
     + (lastDurationS?` · played in ${lastDurationS}s`:'')
-    + (sw?`<br>biggest swing at move ${sw.at} (${sw.delta} cp)`:'');
+    + (sw?`<br>biggest swing at move ${sw.at} — worth about `
+        +`${soldiersOf(sw.delta)} ${soldierWord(sw.delta)}`:'');
   $('gover').classList.add('show');
   (winner==='draw'?soundDraw:soundWin)();
   $('goAgain').focus();
@@ -2126,7 +2154,8 @@ function renderCompare(d){
     const isBest=a===best&&d.distinct>1;
     const cp=a.redCp;
     const cpTxt=Math.abs(cp)>=25000?(cp>0?'Red mates':'Black mates')
-      :(cp>0?'+'+cp:''+cp)+' cp';
+      :!cp?'level'
+      :`${cp>0?'Red':'Black'} +${soldiersOf(cp)}`;
     const note=a.opinion&&a.opinion.top.length
       ? (a.followedInstinct
           ? `network agreed (${Math.round(a.opinion.top[0].p*100)}%)`
