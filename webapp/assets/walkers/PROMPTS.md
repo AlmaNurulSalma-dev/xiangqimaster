@@ -239,3 +239,109 @@ the props must not move hands or change shape, and the colours must not drift.
 If anything but the legs and arms moves, regenerate frame B with frame A
 attached as a reference — that is the failure the two-frame cycle cannot hide,
 because the eye is looking straight at it twice a second.
+
+---
+
+## The street they walk along
+
+Eight people walking in a void looks like a sprite sheet, not a place. They
+need a pavement under them and something behind it.
+
+This is **one wide strip**, in the same shape as the existing
+`webapp/assets/landing/park.png` (3074×378, roughly 8:1). That shape is not
+decoration: the loader is a wide band across the middle of the screen, the
+walkers cross it left to right, and a tall image would be cropped to this
+anyway.
+
+### The two rules that matter more than the art
+
+**1. The ground line is a contract.** The walkers are drawn standing on the
+bottom edge of their own sprite. The scene must therefore have one dead-level
+horizontal pavement, and its top edge — the line the feet touch — must sit at a
+stated height, because the front end positions every walker against it. The
+prompt below fixes it at **62% of the way down the image**. If the generated
+scene puts it somewhere else, either regenerate or crop to move it, do not
+fudge it per walker.
+
+**2. It must be quiet.** This is the backdrop to a loading bar, a title and
+eight moving figures. Everything the eye should catch is in front of it. A
+scene with strong colour, busy detail or hard contrast will fight all of them
+and win. Ask for muted and low contrast on purpose — if it looks slightly too
+plain on its own, it is correct in place.
+
+### The prompt — prepend the style block first, then this
+
+Use the same style block as the walkers, with one change: **the background is
+not magenta here.** This image is the background. Say so, or the model will
+give you a magenta sky.
+
+> SCENE, not a character. A very wide horizontal panoramic strip, aspect ratio
+> 8:1, of an ordinary Chinese city street beside a small public park, present
+> day, seen straight on from the side like the backdrop of a side-scrolling
+> game. Flat side-on elevation, no perspective vanishing point, no camera tilt,
+> no horizon curvature.
+>
+> COMPOSITION IN HORIZONTAL BANDS, from the bottom of the image upward:
+> — The bottom 38% is a flat paved footpath in pale warm grey, drawn as large
+> square paving slabs with simple darker grout lines, perfectly level, running
+> the full width with no steps, no kerbs, no slopes and no obstacles.
+> — The line where that pavement begins, its top edge, must sit at exactly 62%
+> of the image height measured from the top. This line must be perfectly
+> horizontal and unbroken from the left edge to the right edge.
+> — Immediately above the pavement, a low band of park: a neat clipped hedge,
+> and behind it a row of plane trees with straight trunks and rounded canopies
+> in muted jade green, their tops reaching about a third of the way up the
+> image.
+> — Behind the trees, a row of low residential buildings in flat silhouette:
+> simple rectangular blocks four or five storeys high, plain windows as evenly
+> spaced rectangles, pitched roofs, drawn in a single flat muted tone slightly
+> darker than the sky so they read as distance and nothing more. No balconies
+> full of detail, no air-conditioning units, no washing lines, no shopfronts.
+> — The top 25% is a plain pale sky in flat rice-paper cream, with no clouds,
+> no sun, no birds and no gradient.
+>
+> FURNITURE, sparse and spread far apart so the middle of the strip stays open:
+> two or three plain park benches seen side-on, one simple street lamp, one low
+> concrete stone table with a flat top of the kind people play board games on,
+> and two or three large terracotta plant pots. Everything sits ON the pavement
+> or just behind it, never crossing the pavement's top edge line by more than a
+> little, and nothing stands in the centre of the image.
+>
+> MOOD AND CONTRAST: deliberately muted, low contrast, calm, slightly washed
+> out, like a quiet weekday morning. This is a background that other things
+> will be drawn on top of, so no element should be bright, saturated or
+> attention-grabbing. The pavement and the sky are the two lightest areas and
+> must stay clean and uncluttered, because text and figures are drawn over them.
+>
+> ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no vehicles,
+> no bicycles, no text, no numbers, no Chinese characters, no shop signs, no
+> banners, no posters, no logos, no watermark, no border, no frame, no vignette,
+> no foreground objects in front of the pavement, no rain, no snow, no fog.
+>
+> The strip must be seamless if repeated horizontally: the content at the far
+> left edge continues naturally into the content at the far right edge, with no
+> object cut in half at either edge and the pavement, hedge, treeline, building
+> line and sky all meeting at exactly the same heights on both edges.
+
+### Why no people in it
+
+The walkers are the people. A background with painted figures in it makes the
+parade read as part of the wallpaper, and the whole point is that the street
+fills up while the app loads. It also drifts: generated background people come
+out at a different size and style from the sprites and the mismatch is obvious
+once they stand next to each other.
+
+### Turning it into the backdrop file
+
+```python
+from PIL import Image
+im = Image.open("generated_scene.png").convert("RGB")
+w = round(im.width * 378 / im.height)
+im.resize((w, 378), Image.BOX).quantize(colors=64).save(
+    "webapp/assets/walkers/street.png", optimize=True)
+```
+
+Then check the contract: open `street.png`, measure where the pavement's top
+edge actually falls, and confirm it is 62% of 378 ≈ **234 px** from the top. If
+it is not, crop the sky rather than scaling the whole strip — scaling moves the
+walkers' feet off the paving and the parade starts floating.
