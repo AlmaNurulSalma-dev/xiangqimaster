@@ -1,0 +1,241 @@
+# Walkers — the loading screen parade
+
+Eight people on their way to the board, walking left to right across the
+loading screen while the bar fills. One appears every 12.5% of progress, so the
+crowd arriving **is** the progress bar; by the time the app is ready, all eight
+are on screen.
+
+These are **not** the roster portraits. Those are 128×128 busts with no legs,
+seen while you choose an opponent. These are full-body side-view walk sprites,
+a different crop and a different job: they are nobody in particular, just the
+park filling up. Keep them anonymous — if one reads as "that's The Retiree",
+the roster loses its surprise two seconds later.
+
+## What has to be generated
+
+Eight characters × **2 frames** = 16 images.
+
+Two frames is a complete walk cycle in this register: frame A with the left leg
+forward, frame B with the right leg forward, alternating about every 180 ms.
+The step reads as a step, and the slight hitch is correct for 16-bit pixel art
+— a smooth gait would look wrong next to the rest of the app. If you want it
+smoother later, add frames C and D (both legs together, body at its highest
+point, one for each direction of swing) and play A-C-B-D; do not bother unless
+the two-frame version looks stiff on screen.
+
+Everything else about the two frames must be **identical**: same character,
+same clothes, same colours, same props in the same hands, same height, same
+distance from the bottom edge. Only the legs, the arm swing and the body
+bob change. Generate frame A first, then paste frame A's own prompt again with
+the frame-B pose block swapped in, and attach frame A as a reference image if
+the tool allows it.
+
+---
+
+## The style block — prepend to EVERY request, unchanged
+
+> Pixel art walking character sprite in the style of a 16-bit side-scrolling
+> game. Rendered as if drawn on a 48×48 pixel grid and then upscaled with
+> nearest-neighbour: hard square pixels clearly visible, absolutely no
+> anti-aliasing, no gradients, no blur, no soft shadows, no outline glow.
+> **Full body, head to feet, strict side view in profile, facing to the
+> viewer's RIGHT, walking.** The figure stands on an invisible ground line at
+> the very bottom of the image, both feet at or just above that line, and fills
+> about 85% of the image height with a small even margin of empty space above
+> the head and on both sides. Flat lighting from the front, no cast shadow on
+> the ground.
+>
+> Strictly limited palette — use only these colours: ink black #1b1b2b,
+> obsidian #12121c, rice-paper cream #f4ecd8, cinnabar red #e23b2e, deep blue
+> #3b5bdb, jade green #2f9e6b, brass #c08a3e, gold #e8c25a, straw #d9b96a,
+> copper #b06a3b, white #ffffff.
+>
+> The background must be **one completely flat solid magenta #ff00ff**, filling
+> every pixel that is not the character. No scenery, no ground, no objects, no
+> furniture, no shadow, no texture, no border, no frame, no vignette. Magenta
+> must appear nowhere on the character itself.
+>
+> No lettering, no numbers, no Chinese characters, no signage, no logos, no
+> signature, no watermark anywhere in the image. Any pattern on clothing or
+> objects must be abstract geometry only.
+>
+> Setting and register: an ordinary Chinese city park or pavement, present day.
+> Ordinary people, warm and affectionate, never a caricature and never a
+> costume — no imperial robes, no kung-fu outfits, no conical hats.
+
+**Why magenta.** The generator will not give you clean transparency. A flat
+colour that appears nowhere else in the palette keys out perfectly in one line
+of Pillow. Say "#ff00ff" literally; "transparent background" produces a white
+one about half the time.
+
+---
+
+## The two pose blocks
+
+Paste exactly one of these after the character block.
+
+**FRAME A — left leg forward**
+
+> POSE: mid-stride with the LEFT leg forward and the RIGHT leg trailing behind,
+> both feet touching the ground line, legs clearly apart in an open scissor
+> shape. The right arm swings forward, the left arm swings back. The body is at
+> its lowest point of the walk. Head level, eyes looking ahead to the right.
+
+**FRAME B — right leg forward**
+
+> POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind,
+> both feet touching the ground line, legs clearly apart in an open scissor
+> shape — the mirror of the opposite step. The left arm swings forward, the
+> right arm swings back. The body is at its lowest point of the walk. Head
+> level, eyes looking ahead to the right. Identical character, clothing,
+> colours, props and height to the other frame; only the legs and arms differ.
+
+If a character carries something in a fixed hand (a birdcage, a stool), say so
+again in the pose block: *"the right hand keeps holding the birdcage in both
+frames; only the free arm swings."* Models drop props between frames otherwise.
+
+---
+
+## The eight characters
+
+Each block goes **after** the style block and **before** a pose block. Each
+person carries two things: one prop from Chinese park life, and one thing that
+says they are going to play xiangqi. The second is what ties the parade to the
+app; the first is what makes them a person. Both must be large and high
+contrast — these are drawn about 56 px tall on screen, so a detail smaller than
+a hand will not survive.
+
+### 1. `boy.png` — the boy, about eight
+
+> CHARACTER: a Chinese boy of about eight, small and wiry, walking with the
+> bouncy over-eager stride of a child who is ahead of the adult behind him. He
+> wears a bright cinnabar red short-sleeved t-shirt, dark blue knee-length
+> shorts, white socks pulled up and simple white trainers. His black hair is a
+> short blunt bowl cut. A red cloth scarf is knotted at his throat.
+> PROPS: in his left hand he holds a skipping rope, its wooden handles clear
+> and the slack of the rope hanging in a visible loop below his hand, trailing
+> near the ground. Under his right arm he carries a rolled-up cloth xiangqi
+> board, rolled into a tube about as long as his forearm, straw-coloured, with
+> a red tie around the middle.
+
+### 2. `girl.png` — the girl, about eight
+
+> CHARACTER: a Chinese girl of about eight, the same height as the boy, walking
+> briskly with her chin up. She wears a jade green t-shirt, a deep blue pleated
+> skirt over dark leggings, and white trainers. Her black hair is in two short
+> pigtails tied with gold bands, which lift slightly as she walks.
+> PROPS: in her raised right hand she holds a jianzi — the Chinese kicking
+> shuttlecock — a small weighted disc with a bold spray of bright feathers on
+> top, held up beside her head where it reads clearly. On her left shoulder
+> hangs a small drawstring cloth pouch, round and heavy at the bottom with
+> xiangqi pieces, its cord crossing her chest.
+
+### 3. `teen.png` — the teenager
+
+> CHARACTER: a Chinese teenager of about sixteen, lanky, shoulders a little
+> slouched, walking with an unhurried scuff. He wears the classic school
+> tracksuit: a loose white and deep blue zip jacket with a straight colour-block
+> stripe down each sleeve, matching tracksuit trousers, and white slide sandals
+> worn over white socks.
+> PROPS: in his left hand, held up in front of his chest, is a flat black
+> rectangular smartphone he is glancing down at, with large over-ear headphones
+> pushed down around his neck, the band clear in profile. Under his right arm,
+> clamped against his ribs, is a folding wooden xiangqi board closed like a
+> briefcase, its hinge line visible down the middle.
+
+### 4. `twenties.png` — the one in their twenties
+
+> CHARACTER: a Chinese woman in her mid-twenties on her way home from an office,
+> walking quickly and upright. She wears a plain white short-sleeved blouse, a
+> deep blue A-line skirt to the knee, and flat cream canvas shoes. Her black
+> hair is tied in a high ponytail that swings behind her.
+> PROPS: in her right hand she carries a tall clear-sided milk tea cup with a
+> domed lid, a fat straw standing up out of it and round tapioca pearls as a
+> dark band in the bottom third of the cup. Over her left shoulder is a large
+> flat canvas tote bag, and standing proud out of the top of the tote is the
+> corner of a folding xiangqi board.
+
+### 5. `thirties.png` — the one in their thirties
+
+> CHARACTER: a Chinese man in his mid-thirties, solid and relaxed, the classic
+> summer-evening neighbourhood uncle, walking with an easy roll. He wears a
+> white ribbed sleeveless vest, the singlet known as a wife-beater, over loose
+> dark blue knee-length shorts, with brown plastic slide sandals on bare feet.
+> He is slightly sunburnt on the shoulders.
+> PROPS: balanced on his right shoulder, held steady by his right hand, is a
+> folded red plastic park stool, its four legs clear against the sky. In his
+> left hand, down at his side, he carries a battered brass-coloured vacuum
+> thermos with a strap. A single unlit cigarette is tucked behind his right ear.
+
+### 6. `forties.png` — the one in their forties
+
+> CHARACTER: a Chinese woman in her forties, broad-shouldered and purposeful,
+> a shopkeeper who has stepped out from behind the counter, walking with a
+> determined forward lean. She wears a copper-brown work apron over a jade
+> green short-sleeved shirt, the apron ties visible at her waist, dark blue
+> trousers rolled once at the ankle, and flat dark shoes. Her black hair is cut
+> short and practical.
+> PROPS: in her left hand she carries a shallow open wooden tray, held flat and
+> level in front of her hip, with xiangqi pieces as a layer of round discs
+> inside it, red and black, clearly circular. Her right hand holds a folded
+> newspaper rolled into a tube, tucked against her side.
+
+### 7. `grandpa.png` — the grandfather
+
+> CHARACTER: a Chinese man in his seventies, thin and straight-backed, walking
+> slowly and evenly with small steps. He wears a loose pale cream short-sleeved
+> buttoned shirt tucked into high dark blue trousers belted above the waist,
+> and flat brown cloth shoes. He is bald on top with short white hair at the
+> sides and wears small round spectacles.
+> PROPS: in his right hand, carried out to the side at hip height, is a round
+> domed bamboo birdcage with clearly drawn vertical bars, a hook handle on top
+> and a small dark bird on the perch inside — this is the silhouette that must
+> read first. Under his left arm he carries a flat wooden xiangqi board like a
+> tray.
+
+### 8. `grandma.png` — the grandmother
+
+> CHARACTER: a Chinese woman in her seventies, short and sturdy, walking with a
+> brisk confident bounce, mid-conversation with someone off-screen. She wears a
+> bright cinnabar red short-sleeved dance top with a straight gold trim band at
+> the hem, loose black trousers, and white trainers. Her grey hair is pinned up
+> in a neat bun.
+> PROPS: in her raised right hand she holds a large open circular folding dance
+> fan, the kind used in public square dancing, bright red with a gold rim, open
+> wide and held up beside her shoulder where it is the biggest shape in the
+> sprite. Clipped at her left hip is a small rectangular portable loudspeaker
+> with a short aerial and a round grille.
+
+---
+
+## Turning a generated image into a sprite
+
+The generator returns roughly 1250×1250. Key out the magenta, trim to the
+figure, then downscale with `BOX` so the pixel blocks stay square — `LANCZOS`
+blurs them and the sprite stops looking like pixel art:
+
+```python
+from PIL import Image
+
+im = Image.open("generated.png").convert("RGBA")
+px = im.load()
+for y in range(im.height):                       # magenta → transparent
+    for x in range(im.width):
+        r, g, b, _ = px[x, y]
+        if r > 200 and g < 70 and b > 200:
+            px[x, y] = (0, 0, 0, 0)
+im = im.crop(im.getbbox())                       # trim to the figure
+w = round(im.width * 96 / im.height)             # 96px tall, keep the ratio
+im.resize((w, 96), Image.BOX).quantize(colors=64).save(
+    "webapp/assets/walkers/<name>_a.png", optimize=True)
+```
+
+File names are `<character>_a.png` and `<character>_b.png` — `boy_a.png`,
+`boy_b.png`, and so on for the eight names in the headings above.
+
+**Check the pair before accepting it.** Open frame A and frame B at the same
+size and flip between them. The head must not jump, the height must not change,
+the props must not move hands or change shape, and the colours must not drift.
+If anything but the legs and arms moves, regenerate frame B with frame A
+attached as a reference — that is the failure the two-frame cycle cannot hide,
+because the eye is looking straight at it twice a second.
