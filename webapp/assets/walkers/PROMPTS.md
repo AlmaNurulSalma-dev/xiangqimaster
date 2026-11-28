@@ -114,8 +114,11 @@ Paste exactly one of these after the character block.
 **FRAME B — passing pose, legs together**
 
 > POSE: the PASSING moment of the same walk, between two steps. The two legs
-> are close together and almost vertical, nearly touching, with NO gap of
-> background visible between them: the back foot is flat on the ground line
+> OVERLAP each other: seen from the side, the near leg passes directly IN
+> FRONT of the far leg and hides almost all of it, so the two legs read as a
+> single column with at most a thin sliver of the far leg showing at the
+> ankle. No gap of background between them at any height. The back foot is
+> flat on the ground line
 > carrying the weight, and the other foot is swinging past it with the heel
 > lifted and only the toe brushing the ground. This is the opposite of an open
 > stride — the legs must look closed, not scissored. The body is at its HIGHEST
@@ -130,6 +133,10 @@ Paste exactly one of these after the character block.
 > clothes, the colours, the props, the size — and draw them in the different
 > moment described above, with the legs closed and nearly touching. If the
 > legs in your picture are as far apart as in the reference, it is wrong.
+> TEST before you finish: the widest patch of background between the two legs
+> must be narrower than one tenth of the figure's width. Halfway between the
+> reference stride and a closed stance is still wrong — if you can see the
+> shape of two separate legs with daylight between them, close them further.
 
 If a character carries something in a fixed hand (a birdcage, a stool), say so
 again in the pose block: *"the right hand keeps holding the birdcage in both
