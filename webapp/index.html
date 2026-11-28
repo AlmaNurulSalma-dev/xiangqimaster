@@ -1104,8 +1104,12 @@
 <header>
   <h1>XIANGQI<span class="gpt">MASTER</span></h1>
   <div class="modebar" role="tablist" aria-label="Mode">
-    <button id="modePlayBtn" role="tab" aria-selected="true" class="on">&#9654; Play vs AI</button>
-    <button id="modeWatchBtn" role="tab" aria-selected="false">&#128065; Watch AI vs AI</button>
+    <!-- No icons: a 9px play triangle and a 9px eye at this size read as
+         specks, and neither says which mode it stands for. The words do. -->
+    <button id="modePlayBtn" role="tab" aria-selected="true" class="on"
+            title="Play a game yourself against one of the agents">You vs AI</button>
+    <button id="modeWatchBtn" role="tab" aria-selected="false"
+            title="Watch two agents play each other">AI vs AI</button>
   </div>
   <button class="back" id="backBtn">&#9664; menu</button>
 </header>
