@@ -1,0 +1,494 @@
+{
+  "test": "C:/Users/kinet/xiangqi-data-work/split_fair/test.jsonl",
+  "games": 420,
+  "positions": 32029,
+  "models": {
+    "IL": "results/checkpoints/il_dedup_phase1.pt",
+    "distil": "results/checkpoints/distill_pikafish.pt"
+  },
+  "bootstrap_reps": 10000,
+  "seed": 0,
+  "share_pct": {
+    "human": {
+      "cannon": {
+        "capture": 4.377,
+        "quiet": 18.315,
+        "all": 22.692
+      },
+      "chariot": {
+        "capture": 6.091,
+        "quiet": 23.307,
+        "all": 29.398
+      },
+      "horse": {
+        "capture": 3.853,
+        "quiet": 17.593,
+        "all": 21.446
+      },
+      "soldier": {
+        "capture": 2.186,
+        "quiet": 10.331,
+        "all": 12.517
+      },
+      "advisor": {
+        "capture": 0.231,
+        "quiet": 4.533,
+        "all": 4.764
+      },
+      "elephant": {
+        "capture": 1.002,
+        "quiet": 4.611,
+        "all": 5.614
+      },
+      "general": {
+        "capture": 0.112,
+        "quiet": 3.456,
+        "all": 3.569
+      }
+    },
+    "IL": {
+      "cannon": {
+        "capture": 3.893,
+        "quiet": 14.615,
+        "all": 18.508
+      },
+      "chariot": {
+        "capture": 7.281,
+        "quiet": 22.099,
+        "all": 29.38
+      },
+      "horse": {
+        "capture": 4.58,
+        "quiet": 19.785,
+        "all": 24.365
+      },
+      "soldier": {
+        "capture": 2.966,
+        "quiet": 10.759,
+        "all": 13.725
+      },
+      "advisor": {
+        "capture": 0.278,
+        "quiet": 4.555,
+        "all": 4.833
+      },
+      "elephant": {
+        "capture": 1.14,
+        "quiet": 4.624,
+        "all": 5.764
+      },
+      "general": {
+        "capture": 0.087,
+        "quiet": 3.338,
+        "all": 3.425
+      }
+    },
+    "distil": {
+      "cannon": {
+        "capture": 3.637,
+        "quiet": 16.588,
+        "all": 20.225
+      },
+      "chariot": {
+        "capture": 5.732,
+        "quiet": 22.957,
+        "all": 28.69
+      },
+      "horse": {
+        "capture": 4.527,
+        "quiet": 18.124,
+        "all": 22.651
+      },
+      "soldier": {
+        "capture": 3.157,
+        "quiet": 10.369,
+        "all": 13.525
+      },
+      "advisor": {
+        "capture": 0.306,
+        "quiet": 4.106,
+        "all": 4.412
+      },
+      "elephant": {
+        "capture": 1.14,
+        "quiet": 4.212,
+        "all": 5.351
+      },
+      "general": {
+        "capture": 0.097,
+        "quiet": 5.049,
+        "all": 5.145
+      }
+    }
+  },
+  "diff_pp": {
+    "IL": {
+      "cannon": {
+        "capture": {
+          "diff_pp": -0.484,
+          "ci95_pp": [
+            -0.743,
+            -0.223
+          ],
+          "p_two_sided": 0.0004
+        },
+        "quiet": {
+          "diff_pp": -3.7,
+          "ci95_pp": [
+            -4.228,
+            -3.173
+          ],
+          "p_two_sided": 0.0
+        },
+        "all": {
+          "diff_pp": -4.184,
+          "ci95_pp": [
+            -4.756,
+            -3.607
+          ],
+          "p_two_sided": 0.0
+        }
+      },
+      "chariot": {
+        "capture": {
+          "diff_pp": 1.19,
+          "ci95_pp": [
+            0.896,
+            1.482
+          ],
+          "p_two_sided": 0.0
+        },
+        "quiet": {
+          "diff_pp": -1.208,
+          "ci95_pp": [
+            -1.789,
+            -0.621
+          ],
+          "p_two_sided": 0.0
+        },
+        "all": {
+          "diff_pp": -0.019,
+          "ci95_pp": [
+            -0.616,
+            0.597
+          ],
+          "p_two_sided": 0.962
+        }
+      },
+      "horse": {
+        "capture": {
+          "diff_pp": 0.727,
+          "ci95_pp": [
+            0.486,
+            0.977
+          ],
+          "p_two_sided": 0.0
+        },
+        "quiet": {
+          "diff_pp": 2.192,
+          "ci95_pp": [
+            1.68,
+            2.715
+          ],
+          "p_two_sided": 0.0
+        },
+        "all": {
+          "diff_pp": 2.919,
+          "ci95_pp": [
+            2.388,
+            3.471
+          ],
+          "p_two_sided": 0.0
+        }
+      },
+      "soldier": {
+        "capture": {
+          "diff_pp": 0.781,
+          "ci95_pp": [
+            0.575,
+            0.993
+          ],
+          "p_two_sided": 0.0
+        },
+        "quiet": {
+          "diff_pp": 0.428,
+          "ci95_pp": [
+            -0.071,
+            0.91
+          ],
+          "p_two_sided": 0.0942
+        },
+        "all": {
+          "diff_pp": 1.208,
+          "ci95_pp": [
+            0.685,
+            1.723
+          ],
+          "p_two_sided": 0.0
+        }
+      },
+      "advisor": {
+        "capture": {
+          "diff_pp": 0.047,
+          "ci95_pp": [
+            0.007,
+            0.089
+          ],
+          "p_two_sided": 0.024
+        },
+        "quiet": {
+          "diff_pp": 0.022,
+          "ci95_pp": [
+            -0.257,
+            0.304
+          ],
+          "p_two_sided": 0.8946
+        },
+        "all": {
+          "diff_pp": 0.069,
+          "ci95_pp": [
+            -0.214,
+            0.355
+          ],
+          "p_two_sided": 0.6412
+        }
+      },
+      "elephant": {
+        "capture": {
+          "diff_pp": 0.137,
+          "ci95_pp": [
+            0.052,
+            0.229
+          ],
+          "p_two_sided": 0.0016
+        },
+        "quiet": {
+          "diff_pp": 0.012,
+          "ci95_pp": [
+            -0.246,
+            0.28
+          ],
+          "p_two_sided": 0.9286
+        },
+        "all": {
+          "diff_pp": 0.15,
+          "ci95_pp": [
+            -0.121,
+            0.429
+          ],
+          "p_two_sided": 0.2912
+        }
+      },
+      "general": {
+        "capture": {
+          "diff_pp": -0.025,
+          "ci95_pp": [
+            -0.054,
+            0.003
+          ],
+          "p_two_sided": 0.1048
+        },
+        "quiet": {
+          "diff_pp": -0.119,
+          "ci95_pp": [
+            -0.323,
+            0.088
+          ],
+          "p_two_sided": 0.2662
+        },
+        "all": {
+          "diff_pp": -0.144,
+          "ci95_pp": [
+            -0.345,
+            0.056
+          ],
+          "p_two_sided": 0.1654
+        }
+      }
+    },
+    "distil": {
+      "cannon": {
+        "capture": {
+          "diff_pp": -0.74,
+          "ci95_pp": [
+            -1.003,
+            -0.477
+          ],
+          "p_two_sided": 0.0
+        },
+        "quiet": {
+          "diff_pp": -1.727,
+          "ci95_pp": [
+            -2.352,
+            -1.119
+          ],
+          "p_two_sided": 0.0
+        },
+        "all": {
+          "diff_pp": -2.467,
+          "ci95_pp": [
+            -3.131,
+            -1.806
+          ],
+          "p_two_sided": 0.0
+        }
+      },
+      "chariot": {
+        "capture": {
+          "diff_pp": -0.359,
+          "ci95_pp": [
+            -0.663,
+            -0.049
+          ],
+          "p_two_sided": 0.0242
+        },
+        "quiet": {
+          "diff_pp": -0.35,
+          "ci95_pp": [
+            -1.048,
+            0.354
+          ],
+          "p_two_sided": 0.3348
+        },
+        "all": {
+          "diff_pp": -0.709,
+          "ci95_pp": [
+            -1.439,
+            0.028
+          ],
+          "p_two_sided": 0.0598
+        }
+      },
+      "horse": {
+        "capture": {
+          "diff_pp": 0.674,
+          "ci95_pp": [
+            0.406,
+            0.949
+          ],
+          "p_two_sided": 0.0
+        },
+        "quiet": {
+          "diff_pp": 0.531,
+          "ci95_pp": [
+            -0.117,
+            1.171
+          ],
+          "p_two_sided": 0.1116
+        },
+        "all": {
+          "diff_pp": 1.205,
+          "ci95_pp": [
+            0.525,
+            1.873
+          ],
+          "p_two_sided": 0.0004
+        }
+      },
+      "soldier": {
+        "capture": {
+          "diff_pp": 0.971,
+          "ci95_pp": [
+            0.7,
+            1.258
+          ],
+          "p_two_sided": 0.0
+        },
+        "quiet": {
+          "diff_pp": 0.037,
+          "ci95_pp": [
+            -0.485,
+            0.579
+          ],
+          "p_two_sided": 0.9036
+        },
+        "all": {
+          "diff_pp": 1.008,
+          "ci95_pp": [
+            0.445,
+            1.582
+          ],
+          "p_two_sided": 0.0004
+        }
+      },
+      "advisor": {
+        "capture": {
+          "diff_pp": 0.075,
+          "ci95_pp": [
+            0.021,
+            0.134
+          ],
+          "p_two_sided": 0.006
+        },
+        "quiet": {
+          "diff_pp": -0.428,
+          "ci95_pp": [
+            -0.718,
+            -0.131
+          ],
+          "p_two_sided": 0.0054
+        },
+        "all": {
+          "diff_pp": -0.353,
+          "ci95_pp": [
+            -0.649,
+            -0.056
+          ],
+          "p_two_sided": 0.0204
+        }
+      },
+      "elephant": {
+        "capture": {
+          "diff_pp": 0.137,
+          "ci95_pp": [
+            0.043,
+            0.236
+          ],
+          "p_two_sided": 0.0042
+        },
+        "quiet": {
+          "diff_pp": -0.4,
+          "ci95_pp": [
+            -0.73,
+            -0.068
+          ],
+          "p_two_sided": 0.0194
+        },
+        "all": {
+          "diff_pp": -0.262,
+          "ci95_pp": [
+            -0.607,
+            0.089
+          ],
+          "p_two_sided": 0.1496
+        }
+      },
+      "general": {
+        "capture": {
+          "diff_pp": -0.016,
+          "ci95_pp": [
+            -0.047,
+            0.015
+          ],
+          "p_two_sided": 0.361
+        },
+        "quiet": {
+          "diff_pp": 1.592,
+          "ci95_pp": [
+            1.329,
+            1.844
+          ],
+          "p_two_sided": 0.0
+        },
+        "all": {
+          "diff_pp": 1.577,
+          "ci95_pp": [
+            1.312,
+            1.828
+          ],
+          "p_two_sided": 0.0
+        }
+      }
+    }
+  }
+}
