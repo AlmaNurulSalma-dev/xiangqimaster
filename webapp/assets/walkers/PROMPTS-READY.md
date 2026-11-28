@@ -29,6 +29,8 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese boy of about eight, small and wiry, walking with the bouncy over-eager stride of a child who is ahead of the adult behind him. He wears a bright cinnabar red short-sleeved t-shirt, dark blue knee-length shorts, white socks pulled up and simple white trainers. His black hair is a short blunt bowl cut. A red cloth scarf is knotted at his throat.
 
 PROPS: in his left hand he holds a skipping rope, its wooden handles clear and the slack of the rope hanging in a visible loop below his hand, trailing near the ground. Under his right arm he carries a rolled-up cloth xiangqi board, rolled into a tube about as long as his forearm, straw-coloured, with a red tie around the middle.
@@ -49,13 +51,15 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese boy of about eight, small and wiry, walking with the bouncy over-eager stride of a child who is ahead of the adult behind him. He wears a bright cinnabar red short-sleeved t-shirt, dark blue knee-length shorts, white socks pulled up and simple white trainers. His black hair is a short blunt bowl cut. A red cloth scarf is knotted at his throat.
 
 PROPS: in his left hand he holds a skipping rope, its wooden handles clear and the slack of the rope hanging in a visible loop below his hand, trailing near the ground. Under his right arm he carries a rolled-up cloth xiangqi board, rolled into a tube about as long as his forearm, straw-coloured, with a red tie around the middle.
 
-POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind, both feet touching the ground line, legs clearly apart in an open scissor shape — the mirror of the opposite step. The left arm swings forward, the right arm swings back. The body is at its lowest point of the walk. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and height to the other frame; only the legs and arms differ.
+POSE: the PASSING moment of the same walk, between two steps. The two legs are close together and almost vertical, nearly touching, with NO gap of background visible between them: the back foot is flat on the ground line carrying the weight, and the other foot is swinging past it with the heel lifted and only the toe brushing the ground. This is the opposite of an open stride — the legs must look closed, not scissored. The body is at its HIGHEST point of the walk, so the head and shoulders sit slightly higher than in the open-stride frame, but the standing foot stays on the same ground line at the very bottom of the image. Arms hanging close to the body. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and size to the other frame; only the legs and the height of the body differ.
 
-The left hand keeps holding the skipping rope and the right arm keeps the rolled cloth board clamped under it in both frames; only the arm swing changes.
+The left hand keeps holding the skipping rope and the right arm keeps the rolled cloth board clamped under it in both frames; only the legs and the height of the body change.
 ```
 
 ## `girl_a.png`
@@ -70,6 +74,8 @@ The background must be one completely flat solid magenta #ff00ff, filling every 
 No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern on clothing or objects must be abstract geometry only.
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
+
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
 
 CHARACTER: a Chinese girl of about eight, the same height as the boy, walking briskly with her chin up. She wears a jade green t-shirt, a deep blue pleated skirt over dark leggings, and white trainers. Her black hair is in two short pigtails tied with gold bands, which lift slightly as she walks.
 
@@ -91,13 +97,15 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese girl of about eight, the same height as the boy, walking briskly with her chin up. She wears a jade green t-shirt, a deep blue pleated skirt over dark leggings, and white trainers. Her black hair is in two short pigtails tied with gold bands, which lift slightly as she walks.
 
 PROPS: in her raised right hand she holds a jianzi — the Chinese kicking shuttlecock — a small weighted disc with a bold spray of bright feathers on top, held up beside her head where it reads clearly. On her left shoulder hangs a small drawstring cloth pouch, round and heavy at the bottom with xiangqi pieces, its cord crossing her chest.
 
-POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind, both feet touching the ground line, legs clearly apart in an open scissor shape — the mirror of the opposite step. The left arm swings forward, the right arm swings back. The body is at its lowest point of the walk. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and height to the other frame; only the legs and arms differ.
+POSE: the PASSING moment of the same walk, between two steps. The two legs are close together and almost vertical, nearly touching, with NO gap of background visible between them: the back foot is flat on the ground line carrying the weight, and the other foot is swinging past it with the heel lifted and only the toe brushing the ground. This is the opposite of an open stride — the legs must look closed, not scissored. The body is at its HIGHEST point of the walk, so the head and shoulders sit slightly higher than in the open-stride frame, but the standing foot stays on the same ground line at the very bottom of the image. Arms hanging close to the body. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and size to the other frame; only the legs and the height of the body differ.
 
-The right hand keeps holding the jianzi up beside her head and the pouch stays on her left shoulder in both frames; only the arm swing changes.
+The right hand keeps holding the jianzi up beside her head and the pouch stays on her left shoulder in both frames; only the legs and the height of the body change.
 ```
 
 ## `teen_a.png`
@@ -112,6 +120,8 @@ The background must be one completely flat solid magenta #ff00ff, filling every 
 No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern on clothing or objects must be abstract geometry only.
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
+
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
 
 CHARACTER: a Chinese teenager of about sixteen, lanky, shoulders a little slouched, walking with an unhurried scuff. He wears the classic school tracksuit: a loose white and deep blue zip jacket with a straight colour-block stripe down each sleeve, matching tracksuit trousers, and white slide sandals worn over white socks.
 
@@ -133,13 +143,15 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese teenager of about sixteen, lanky, shoulders a little slouched, walking with an unhurried scuff. He wears the classic school tracksuit: a loose white and deep blue zip jacket with a straight colour-block stripe down each sleeve, matching tracksuit trousers, and white slide sandals worn over white socks.
 
 PROPS: in his left hand, held up in front of his chest, is a flat black rectangular smartphone he is glancing down at, with large over-ear headphones pushed down around his neck, the band clear in profile. Under his right arm, clamped against his ribs, is a folding wooden xiangqi board closed like a briefcase, its hinge line visible down the middle.
 
-POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind, both feet touching the ground line, legs clearly apart in an open scissor shape — the mirror of the opposite step. The left arm swings forward, the right arm swings back. The body is at its lowest point of the walk. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and height to the other frame; only the legs and arms differ.
+POSE: the PASSING moment of the same walk, between two steps. The two legs are close together and almost vertical, nearly touching, with NO gap of background visible between them: the back foot is flat on the ground line carrying the weight, and the other foot is swinging past it with the heel lifted and only the toe brushing the ground. This is the opposite of an open stride — the legs must look closed, not scissored. The body is at its HIGHEST point of the walk, so the head and shoulders sit slightly higher than in the open-stride frame, but the standing foot stays on the same ground line at the very bottom of the image. Arms hanging close to the body. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and size to the other frame; only the legs and the height of the body differ.
 
-The left hand keeps holding the phone up in front of his chest, the headphones stay around his neck and the folding board stays clamped under his right arm in both frames; only the arm swing changes.
+The left hand keeps holding the phone up in front of his chest, the headphones stay around his neck and the folding board stays clamped under his right arm in both frames; only the legs and the height of the body change.
 ```
 
 ## `twenties_a.png`
@@ -154,6 +166,8 @@ The background must be one completely flat solid magenta #ff00ff, filling every 
 No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern on clothing or objects must be abstract geometry only.
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
+
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
 
 CHARACTER: a Chinese woman in her mid-twenties on her way home from an office, walking quickly and upright. She wears a plain white short-sleeved blouse, a deep blue A-line skirt to the knee, and flat cream canvas shoes. Her black hair is tied in a high ponytail that swings behind her.
 
@@ -175,13 +189,15 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese woman in her mid-twenties on her way home from an office, walking quickly and upright. She wears a plain white short-sleeved blouse, a deep blue A-line skirt to the knee, and flat cream canvas shoes. Her black hair is tied in a high ponytail that swings behind her.
 
 PROPS: in her right hand she carries a tall clear-sided milk tea cup with a domed lid, a fat straw standing up out of it and round tapioca pearls as a dark band in the bottom third of the cup. Over her left shoulder is a large flat canvas tote bag, and standing proud out of the top of the tote is the corner of a folding xiangqi board.
 
-POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind, both feet touching the ground line, legs clearly apart in an open scissor shape — the mirror of the opposite step. The left arm swings forward, the right arm swings back. The body is at its lowest point of the walk. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and height to the other frame; only the legs and arms differ.
+POSE: the PASSING moment of the same walk, between two steps. The two legs are close together and almost vertical, nearly touching, with NO gap of background visible between them: the back foot is flat on the ground line carrying the weight, and the other foot is swinging past it with the heel lifted and only the toe brushing the ground. This is the opposite of an open stride — the legs must look closed, not scissored. The body is at its HIGHEST point of the walk, so the head and shoulders sit slightly higher than in the open-stride frame, but the standing foot stays on the same ground line at the very bottom of the image. Arms hanging close to the body. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and size to the other frame; only the legs and the height of the body differ.
 
-The right hand keeps holding the milk tea cup and the tote stays on her left shoulder with the board corner standing out of it in both frames; only the arm swing changes.
+The right hand keeps holding the milk tea cup and the tote stays on her left shoulder with the board corner standing out of it in both frames; only the legs and the height of the body change.
 ```
 
 ## `thirties_a.png`
@@ -196,6 +212,8 @@ The background must be one completely flat solid magenta #ff00ff, filling every 
 No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern on clothing or objects must be abstract geometry only.
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
+
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
 
 CHARACTER: a Chinese man in his mid-thirties, solid and relaxed, the classic summer-evening neighbourhood uncle, walking with an easy roll. He wears a white ribbed sleeveless vest, the singlet known as a wife-beater, over loose dark blue knee-length shorts, with brown plastic slide sandals on bare feet. He is slightly sunburnt on the shoulders.
 
@@ -217,13 +235,15 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese man in his mid-thirties, solid and relaxed, the classic summer-evening neighbourhood uncle, walking with an easy roll. He wears a white ribbed sleeveless vest, the singlet known as a wife-beater, over loose dark blue knee-length shorts, with brown plastic slide sandals on bare feet. He is slightly sunburnt on the shoulders.
 
 PROPS: balanced on his right shoulder, held steady by his right hand, is a folded red plastic park stool, its four legs clear against the sky. In his left hand, down at his side, he carries a battered brass-coloured vacuum thermos with a strap. A single unlit cigarette is tucked behind his right ear.
 
-POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind, both feet touching the ground line, legs clearly apart in an open scissor shape — the mirror of the opposite step. The left arm swings forward, the right arm swings back. The body is at its lowest point of the walk. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and height to the other frame; only the legs and arms differ.
+POSE: the PASSING moment of the same walk, between two steps. The two legs are close together and almost vertical, nearly touching, with NO gap of background visible between them: the back foot is flat on the ground line carrying the weight, and the other foot is swinging past it with the heel lifted and only the toe brushing the ground. This is the opposite of an open stride — the legs must look closed, not scissored. The body is at its HIGHEST point of the walk, so the head and shoulders sit slightly higher than in the open-stride frame, but the standing foot stays on the same ground line at the very bottom of the image. Arms hanging close to the body. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and size to the other frame; only the legs and the height of the body differ.
 
-The red stool stays on his right shoulder held by his right hand and the thermos stays in his left hand at his side in both frames; only the legs and the body bob change.
+The red stool stays on his right shoulder held by his right hand and the thermos stays in his left hand at his side in both frames; only the legs and the height of the body change.
 ```
 
 ## `forties_a.png`
@@ -238,6 +258,8 @@ The background must be one completely flat solid magenta #ff00ff, filling every 
 No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern on clothing or objects must be abstract geometry only.
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
+
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
 
 CHARACTER: a Chinese woman in her forties, broad-shouldered and purposeful, a shopkeeper who has stepped out from behind the counter, walking with a determined forward lean. She wears a copper-brown work apron over a jade green short-sleeved shirt, the apron ties visible at her waist, dark blue trousers rolled once at the ankle, and flat dark shoes. Her black hair is cut short and practical.
 
@@ -259,13 +281,15 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese woman in her forties, broad-shouldered and purposeful, a shopkeeper who has stepped out from behind the counter, walking with a determined forward lean. She wears a copper-brown work apron over a jade green short-sleeved shirt, the apron ties visible at her waist, dark blue trousers rolled once at the ankle, and flat dark shoes. Her black hair is cut short and practical.
 
 PROPS: in her left hand she carries a shallow open wooden tray, held flat and level in front of her hip, with xiangqi pieces as a layer of round discs inside it, red and black, clearly circular. Her right hand holds a folded newspaper rolled into a tube, tucked against her side.
 
-POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind, both feet touching the ground line, legs clearly apart in an open scissor shape — the mirror of the opposite step. The left arm swings forward, the right arm swings back. The body is at its lowest point of the walk. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and height to the other frame; only the legs and arms differ.
+POSE: the PASSING moment of the same walk, between two steps. The two legs are close together and almost vertical, nearly touching, with NO gap of background visible between them: the back foot is flat on the ground line carrying the weight, and the other foot is swinging past it with the heel lifted and only the toe brushing the ground. This is the opposite of an open stride — the legs must look closed, not scissored. The body is at its HIGHEST point of the walk, so the head and shoulders sit slightly higher than in the open-stride frame, but the standing foot stays on the same ground line at the very bottom of the image. Arms hanging close to the body. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and size to the other frame; only the legs and the height of the body differ.
 
-The left hand keeps the wooden tray held flat and level at hip height, the pieces stay in it, and the rolled newspaper stays in her right hand in both frames; the tray must not tilt.
+The left hand keeps the wooden tray held flat and level at hip height, the pieces stay in it, and the rolled newspaper stays in her right hand in both frames; the tray must not tilt, and only the legs and the height of the body change.
 ```
 
 ## `grandpa_a.png`
@@ -280,6 +304,8 @@ The background must be one completely flat solid magenta #ff00ff, filling every 
 No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern on clothing or objects must be abstract geometry only.
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
+
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
 
 CHARACTER: a Chinese man in his seventies, thin and straight-backed, walking slowly and evenly with small steps. He wears a loose pale cream short-sleeved buttoned shirt tucked into high dark blue trousers belted above the waist, and flat brown cloth shoes. He is bald on top with short white hair at the sides and wears small round spectacles.
 
@@ -301,13 +327,15 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese man in his seventies, thin and straight-backed, walking slowly and evenly with small steps. He wears a loose pale cream short-sleeved buttoned shirt tucked into high dark blue trousers belted above the waist, and flat brown cloth shoes. He is bald on top with short white hair at the sides and wears small round spectacles.
 
 PROPS: in his right hand, carried out to the side at hip height, is a round domed bamboo birdcage with clearly drawn vertical bars, a hook handle on top and a small dark bird on the perch inside — this is the silhouette that must read first. Under his left arm he carries a flat wooden xiangqi board like a tray.
 
-POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind, both feet touching the ground line, legs clearly apart in an open scissor shape — the mirror of the opposite step. The left arm swings forward, the right arm swings back. The body is at its lowest point of the walk. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and height to the other frame; only the legs and arms differ.
+POSE: the PASSING moment of the same walk, between two steps. The two legs are close together and almost vertical, nearly touching, with NO gap of background visible between them: the back foot is flat on the ground line carrying the weight, and the other foot is swinging past it with the heel lifted and only the toe brushing the ground. This is the opposite of an open stride — the legs must look closed, not scissored. The body is at its HIGHEST point of the walk, so the head and shoulders sit slightly higher than in the open-stride frame, but the standing foot stays on the same ground line at the very bottom of the image. Arms hanging close to the body. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and size to the other frame; only the legs and the height of the body differ.
 
-The right hand keeps carrying the birdcage out to the side at hip height and the flat board stays under his left arm in both frames; the cage must not change hands, height or shape.
+The right hand keeps carrying the birdcage out to the side at hip height and the flat board stays under his left arm in both frames; the cage must not change hands or shape, and it stays at the same height above the ground in both frames.
 ```
 
 ## `grandma_a.png`
@@ -322,6 +350,8 @@ The background must be one completely flat solid magenta #ff00ff, filling every 
 No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern on clothing or objects must be abstract geometry only.
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
+
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
 
 CHARACTER: a Chinese woman in her seventies, short and sturdy, walking with a brisk confident bounce, mid-conversation with someone off-screen. She wears a bright cinnabar red short-sleeved dance top with a straight gold trim band at the hem, loose black trousers, and white trainers. Her grey hair is pinned up in a neat bun.
 
@@ -343,11 +373,13 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+
 CHARACTER: a Chinese woman in her seventies, short and sturdy, walking with a brisk confident bounce, mid-conversation with someone off-screen. She wears a bright cinnabar red short-sleeved dance top with a straight gold trim band at the hem, loose black trousers, and white trainers. Her grey hair is pinned up in a neat bun.
 
 PROPS: in her raised right hand she holds a large open circular folding dance fan, the kind used in public square dancing, bright red with a gold rim, open wide and held up beside her shoulder where it is the biggest shape in the sprite. Clipped at her left hip is a small rectangular portable loudspeaker with a short aerial and a round grille.
 
-POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind, both feet touching the ground line, legs clearly apart in an open scissor shape — the mirror of the opposite step. The left arm swings forward, the right arm swings back. The body is at its lowest point of the walk. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and height to the other frame; only the legs and arms differ.
+POSE: the PASSING moment of the same walk, between two steps. The two legs are close together and almost vertical, nearly touching, with NO gap of background visible between them: the back foot is flat on the ground line carrying the weight, and the other foot is swinging past it with the heel lifted and only the toe brushing the ground. This is the opposite of an open stride — the legs must look closed, not scissored. The body is at its HIGHEST point of the walk, so the head and shoulders sit slightly higher than in the open-stride frame, but the standing foot stays on the same ground line at the very bottom of the image. Arms hanging close to the body. Head level, eyes looking ahead to the right. Identical character, clothing, colours, props and size to the other frame; only the legs and the height of the body differ.
 
-The right hand keeps the open circular fan raised beside her shoulder, fully open and the same size, and the loudspeaker stays clipped at her left hip in both frames; only the arm swing changes.
+The right hand keeps the open circular fan raised beside her shoulder, fully open and the same size, and the loudspeaker stays clipped at her left hip in both frames; only the legs and the height of the body change.
 ```

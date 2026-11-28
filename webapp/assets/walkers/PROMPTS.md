@@ -15,20 +15,33 @@ the roster loses its surprise two seconds later.
 
 Eight characters × **2 frames** = 16 images.
 
-Two frames is a complete walk cycle in this register: frame A with the left leg
-forward, frame B with the right leg forward, alternating about every 180 ms.
-The step reads as a step, and the slight hitch is correct for 16-bit pixel art
-— a smooth gait would look wrong next to the rest of the app. If you want it
-smoother later, add frames C and D (both legs together, body at its highest
-point, one for each direction of swing) and play A-C-B-D; do not bother unless
-the two-frame version looks stiff on screen.
+The two frames are the **contact** pose and the **passing** pose, alternating
+about every 180 ms. Frame A has the legs open in a scissor, both feet down,
+the body at its lowest. Frame B has the legs close together, one heel lifted,
+the body at its highest. The step reads as a step, and the slight hitch is
+correct for 16-bit pixel art — a smooth gait would look wrong next to the rest
+of the app. If you want it smoother later, add the two mirrored contact poses
+and play contact-passing-contact-passing; do not bother unless the two-frame
+version looks stiff on screen.
+
+> **This was not the first design, and the first one failed.** Frame B
+> originally asked for the mirrored contact pose — right leg forward instead of
+> left. In a strict side profile that is very nearly the SAME PICTURE: the two
+> legs trade places but the silhouette barely moves, and because every
+> character's props are pinned to named hands, the arm swing cannot change
+> either. All eight generated B frames came back as pixel-for-pixel duplicates
+> of their A frames — identical bounding boxes, identical foot spread, under
+> 0.1% of pixels differing by more than compression noise. The model was not
+> disobeying; the prompt was asking for something unobservable. Contact against
+> passing is the fix, and it has the side benefit that left and right never
+> enter into it.
 
 Everything else about the two frames must be **identical**: same character,
-same clothes, same colours, same props in the same hands, same height, same
-distance from the bottom edge. Only the legs, the arm swing and the body
-bob change. Generate frame A first, then paste frame A's own prompt again with
-the frame-B pose block swapped in, and attach frame A as a reference image if
-the tool allows it.
+same clothes, same colours, same props in the same hands, same distance from
+the bottom edge. Only the legs and the height of the body change. Generate
+frame A first, then paste frame A's own prompt again with the frame-B pose
+block swapped in, and attach frame A as a reference image if the tool allows
+it.
 
 ---
 
@@ -62,6 +75,12 @@ the tool allows it.
 > Setting and register: an ordinary Chinese city park or pavement, present day.
 > Ordinary people, warm and affectionate, never a caricature and never a
 > costume — no imperial robes, no kung-fu outfits, no conical hats.
+>
+> ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or
+> smear under or behind the feet, no horizontal ground line, no floor, no
+> pavement, no platform, no horizon. The area underneath the feet and all
+> around them must be exactly the same flat magenta as the rest of the
+> background, right up to the soles of the shoes.
 
 **Why magenta.** The generator will not give you clean transparency. A flat
 colour that appears nowhere else in the palette keys out perfectly in one line
@@ -74,25 +93,34 @@ one about half the time.
 
 Paste exactly one of these after the character block.
 
-**FRAME A — left leg forward**
+**FRAME A — contact pose, legs open**
 
 > POSE: mid-stride with the LEFT leg forward and the RIGHT leg trailing behind,
 > both feet touching the ground line, legs clearly apart in an open scissor
 > shape. The right arm swings forward, the left arm swings back. The body is at
 > its lowest point of the walk. Head level, eyes looking ahead to the right.
 
-**FRAME B — right leg forward**
+**FRAME B — passing pose, legs together**
 
-> POSE: mid-stride with the RIGHT leg forward and the LEFT leg trailing behind,
-> both feet touching the ground line, legs clearly apart in an open scissor
-> shape — the mirror of the opposite step. The left arm swings forward, the
-> right arm swings back. The body is at its lowest point of the walk. Head
-> level, eyes looking ahead to the right. Identical character, clothing,
-> colours, props and height to the other frame; only the legs and arms differ.
+> POSE: the PASSING moment of the same walk, between two steps. The two legs
+> are close together and almost vertical, nearly touching, with NO gap of
+> background visible between them: the back foot is flat on the ground line
+> carrying the weight, and the other foot is swinging past it with the heel
+> lifted and only the toe brushing the ground. This is the opposite of an open
+> stride — the legs must look closed, not scissored. The body is at its HIGHEST
+> point of the walk, so the head and shoulders sit slightly higher than in the
+> open-stride frame, but the standing foot stays on the same ground line at the
+> very bottom of the image. Arms hanging close to the body. Head level, eyes
+> looking ahead to the right. Identical character, clothing, colours, props and
+> size to the other frame; only the legs and the height of the body differ.
 
 If a character carries something in a fixed hand (a birdcage, a stool), say so
 again in the pose block: *"the right hand keeps holding the birdcage in both
-frames; only the free arm swings."* Models drop props between frames otherwise.
+frames; only the legs and the body height change."* Models drop props between
+frames otherwise. Note that this is also why the arms cannot carry the
+animation: almost every hand here is already occupied, so the legs are the only
+thing left to move, which is exactly why the two poses must differ at the legs
+as plainly as possible.
 
 ---
 
@@ -208,39 +236,60 @@ a hand will not survive.
 
 ---
 
-## Turning a generated image into a sprite
+## Turning the generated images into sprites
 
-The generator returns roughly 1250×1250. Key out the magenta, trim to the
-figure, then downscale with `BOX` so the pixel blocks stay square — `LANCZOS`
-blurs them and the sprite stops looking like pixel art:
+Use the script; it carries three corrections that were measured on real
+generator output, and all three are easy to get wrong by hand:
 
-```python
-from PIL import Image
-
-im = Image.open("generated.png").convert("RGBA")
-px = im.load()
-for y in range(im.height):                       # magenta → transparent
-    for x in range(im.width):
-        r, g, b, _ = px[x, y]
-        if r > 200 and g < 70 and b > 200:
-            px[x, y] = (0, 0, 0, 0)
-im = im.crop(im.getbbox())                       # trim to the figure
-w = round(im.width * 96 / im.height)             # 96px tall, keep the ratio
-im.resize((w, 96), Image.BOX).quantize(colors=64).save(
-    "webapp/assets/walkers/<name>_a.png", optimize=True)
+```powershell
+C:\Users\kinet\xiangqi-venv\Scripts\python.exe -m scripts.make_walker_sprites --src <folder-of-generated-frames> --out webapp/assets/walkers
 ```
 
+It expects `<src>/<name>_a.png` and `<src>/<name>_b.png` for the eight names in
+the headings above, and writes sprites 96 px tall to `--out`.
+
+**The background is not `#ff00ff`.** Measured across sixteen generated files it
+ran from `#e910cb` to `#fb08f2`, and varied within each image. A literal test
+for `#ff00ff` (`r>200, g<70, b>200`) left between 2,400 and 44,000 background
+pixels behind — a magenta fringe around every sprite, worst on `grandpa_b`. The
+script tests the shape of the colour instead: red and blue both high, green far
+below both. That leaves under 15 stray pixels per sprite.
+
+**The generator draws a shadow and a ground line anyway.** Every frame in the
+first batch had one, despite the prompt forbidding it — which is why the style
+block now carries an explicit ABSOLUTELY NOT list as well. Left in, the feet
+float above the backdrop's pavement by the height of the shadow, breaking the
+one contract the backdrop has. The script detects it by two signals together,
+because neither alone works: the shadow is 1.8x to 5x wider than the body, and
+it is almost entirely near-black while the shoes above it carry white
+highlights.
+
+**Both frames need one crop box and one scale factor.** Converting each frame
+alone and resizing it to a fixed height rescales the character whenever the two
+bounding boxes differ — and here they differ by design, because the body rides
+higher in the passing frame. Done separately, the character grows and shrinks
+twice a second.
+
 File names are `<character>_a.png` and `<character>_b.png` — `boy_a.png`,
-`boy_b.png`, and so on for the eight names in the headings above.
+`boy_b.png`, and so on.
 
-**Check the pair before accepting it.** Open frame A and frame B at the same
-size and flip between them. The head must not jump, the height must not change,
-the props must not move hands or change shape, and the colours must not drift.
-If anything but the legs and arms moves, regenerate frame B with frame A
-attached as a reference — that is the failure the two-frame cycle cannot hide,
-because the eye is looking straight at it twice a second.
+### Check the pair before accepting it
 
----
+Open frame A and frame B at the same size and flip between them.
+
+**First, confirm they are different pictures at all.** In the first batch all
+eight B frames came back as duplicates of their A frames — identical bounding
+boxes, identical foot spread, under 0.1% of pixels differing by more than
+compression noise. It is not obvious by eye, because the two frames of a walk
+cycle are meant to look similar. Compare numbers, not thumbnails: if the
+figure's bounding box is identical to the pixel in both frames, frame B was
+never drawn.
+
+Then: the head must not jump, the props must not move hands or change shape,
+and the colours must not drift. The legs and the height of the body are the
+only things allowed to differ. The script prints the width of each sprite's
+bottom row — two feet is a small number; a number near the full sprite width
+means a shadow survived.
 
 ## The street they walk along
 
