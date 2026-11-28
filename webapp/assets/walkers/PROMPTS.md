@@ -80,7 +80,11 @@ it.
 > smear under or behind the feet, no horizontal ground line, no floor, no
 > pavement, no platform, no horizon. The area underneath the feet and all
 > around them must be exactly the same flat magenta as the rest of the
-> background, right up to the soles of the shoes.
+> background, right up to the soles of the shoes. Exactly ONE complete figure
+> in the image: one head, two arms, two legs, and nothing else — no second
+> figure, no spare or detached pair of legs, no extra limb, no duplicate of
+> any body part anywhere in the frame, however small or far from the
+> character.
 
 **Why magenta.** The generator will not give you clean transparency. A flat
 colour that appears nowhere else in the palette keys out perfectly in one line

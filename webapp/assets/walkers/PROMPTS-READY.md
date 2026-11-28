@@ -29,7 +29,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese boy of about eight, small and wiry, walking with the bouncy over-eager stride of a child who is ahead of the adult behind him. He wears a bright cinnabar red short-sleeved t-shirt, dark blue knee-length shorts, white socks pulled up and simple white trainers. His black hair is a short blunt bowl cut. A red cloth scarf is knotted at his throat.
 
@@ -51,7 +51,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese boy of about eight, small and wiry, walking with the bouncy over-eager stride of a child who is ahead of the adult behind him. He wears a bright cinnabar red short-sleeved t-shirt, dark blue knee-length shorts, white socks pulled up and simple white trainers. His black hair is a short blunt bowl cut. A red cloth scarf is knotted at his throat.
 
@@ -75,7 +75,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese girl of about eight, the same height as the boy, walking briskly with her chin up. She wears a jade green t-shirt, a deep blue pleated skirt over dark leggings, and white trainers. Her black hair is in two short pigtails tied with gold bands, which lift slightly as she walks.
 
@@ -97,7 +97,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese girl of about eight, the same height as the boy, walking briskly with her chin up. She wears a jade green t-shirt, a deep blue pleated skirt over dark leggings, and white trainers. Her black hair is in two short pigtails tied with gold bands, which lift slightly as she walks.
 
@@ -121,7 +121,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese teenager of about sixteen, lanky, shoulders a little slouched, walking with an unhurried scuff. He wears the classic school tracksuit: a loose white and deep blue zip jacket with a straight colour-block stripe down each sleeve, matching tracksuit trousers, and white slide sandals worn over white socks.
 
@@ -143,7 +143,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese teenager of about sixteen, lanky, shoulders a little slouched, walking with an unhurried scuff. He wears the classic school tracksuit: a loose white and deep blue zip jacket with a straight colour-block stripe down each sleeve, matching tracksuit trousers, and white slide sandals worn over white socks.
 
@@ -167,7 +167,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese woman in her mid-twenties on her way home from an office, walking quickly and upright. She wears a plain white short-sleeved blouse, a deep blue A-line skirt to the knee, and flat cream canvas shoes. Her black hair is tied in a high ponytail that swings behind her.
 
@@ -189,7 +189,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese woman in her mid-twenties on her way home from an office, walking quickly and upright. She wears a plain white short-sleeved blouse, a deep blue A-line skirt to the knee, and flat cream canvas shoes. Her black hair is tied in a high ponytail that swings behind her.
 
@@ -213,7 +213,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese man in his mid-thirties, solid and relaxed, the classic summer-evening neighbourhood uncle, walking with an easy roll. He wears a white ribbed sleeveless vest, the singlet known as a wife-beater, over loose dark blue knee-length shorts, with brown plastic slide sandals on bare feet. He is slightly sunburnt on the shoulders.
 
@@ -235,7 +235,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese man in his mid-thirties, solid and relaxed, the classic summer-evening neighbourhood uncle, walking with an easy roll. He wears a white ribbed sleeveless vest, the singlet known as a wife-beater, over loose dark blue knee-length shorts, with brown plastic slide sandals on bare feet. He is slightly sunburnt on the shoulders.
 
@@ -259,7 +259,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese woman in her forties, broad-shouldered and purposeful, a shopkeeper who has stepped out from behind the counter, walking with a determined forward lean. She wears a copper-brown work apron over a jade green short-sleeved shirt, the apron ties visible at her waist, dark blue trousers rolled once at the ankle, and flat dark shoes. Her black hair is cut short and practical.
 
@@ -281,7 +281,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese woman in her forties, broad-shouldered and purposeful, a shopkeeper who has stepped out from behind the counter, walking with a determined forward lean. She wears a copper-brown work apron over a jade green short-sleeved shirt, the apron ties visible at her waist, dark blue trousers rolled once at the ankle, and flat dark shoes. Her black hair is cut short and practical.
 
@@ -305,7 +305,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese man in his seventies, thin and straight-backed, walking slowly and evenly with small steps. He wears a loose pale cream short-sleeved buttoned shirt tucked into high dark blue trousers belted above the waist, and flat brown cloth shoes. He is bald on top with short white hair at the sides and wears small round spectacles.
 
@@ -327,7 +327,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese man in his seventies, thin and straight-backed, walking slowly and evenly with small steps. He wears a loose pale cream short-sleeved buttoned shirt tucked into high dark blue trousers belted above the waist, and flat brown cloth shoes. He is bald on top with short white hair at the sides and wears small round spectacles.
 
@@ -351,7 +351,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese woman in her seventies, short and sturdy, walking with a brisk confident bounce, mid-conversation with someone off-screen. She wears a bright cinnabar red short-sleeved dance top with a straight gold trim band at the hem, loose black trousers, and white trainers. Her grey hair is pinned up in a neat bun.
 
@@ -373,7 +373,7 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 Setting and register: an ordinary Chinese city park or pavement, present day. Ordinary people, warm and affectionate, never a caricature and never a costume — no imperial robes, no kung-fu outfits, no conical hats.
 
-ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes.
+ABSOLUTELY NOT IN THIS IMAGE: no cast shadow, no shadow ellipse, blob or smear under or behind the feet, no horizontal ground line, no floor, no pavement, no platform, no horizon. The area underneath the feet and all around them must be exactly the same flat magenta as the rest of the background, right up to the soles of the shoes. Exactly ONE complete figure in the image: one head, two arms, two legs, and nothing else — no second figure, no spare or detached pair of legs, no extra limb, no duplicate of any body part anywhere in the frame, however small or far from the character.
 
 CHARACTER: a Chinese woman in her seventies, short and sturdy, walking with a brisk confident bounce, mid-conversation with someone off-screen. She wears a bright cinnabar red short-sleeved dance top with a straight gold trim band at the hem, loose black trousers, and white trainers. Her grey hair is pinned up in a neat bun.
 
