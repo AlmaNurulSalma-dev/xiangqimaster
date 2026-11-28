@@ -83,8 +83,10 @@ it.
 > background, right up to the soles of the shoes. Exactly ONE complete figure
 > in the image: one head, two arms, two legs, and nothing else — no second
 > figure, no spare or detached pair of legs, no extra limb, no duplicate of
-> any body part anywhere in the frame, however small or far from the
-> character.
+> any body part anywhere in the picture, however small or far from the
+> character. This is ONE SINGLE PICTURE of ONE character, not a sprite sheet,
+> not a strip, not a row of poses, not an animation sequence, not a
+> before-and-after comparison.
 
 **Why magenta.** The generator will not give you clean transparency. A flat
 colour that appears nowhere else in the palette keys out perfectly in one line
@@ -112,11 +114,12 @@ Paste exactly one of these after the character block.
 > carrying the weight, and the other foot is swinging past it with the heel
 > lifted and only the toe brushing the ground. This is the opposite of an open
 > stride — the legs must look closed, not scissored. The body is at its HIGHEST
-> point of the walk, so the head and shoulders sit slightly higher than in the
-> open-stride frame, but the standing foot stays on the same ground line at the
-> very bottom of the image. Arms hanging close to the body. Head level, eyes
-> looking ahead to the right. Identical character, clothing, colours, props and
-> size to the other frame; only the legs and the height of the body differ.
+> point of the walk, so the head and shoulders sit slightly higher than they
+> do when the legs are open, but the standing foot stays on the same ground
+> line at the very bottom of the image. Arms hanging close to the body. Head
+> level, eyes looking ahead to the right. The character, the clothing, the
+> colours, the props and the overall size must match the attached reference
+> picture exactly; only the legs and the height of the body differ from it.
 
 If a character carries something in a fixed hand (a birdcage, a stool), say so
 again in the pose block: *"the right hand keeps holding the birdcage in both
