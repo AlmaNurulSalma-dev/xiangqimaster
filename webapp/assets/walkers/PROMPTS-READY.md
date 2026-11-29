@@ -387,8 +387,8 @@ The open circular fan is raised BEHIND her, on the trailing side, level with the
 ## `street.png` — the backdrop
 
 Generated once, not per character. The pavement's top edge
-must land at 62% of the image height; see PROMPTS.md for why
-that is a contract, and for the Pillow call that resizes it.
+must land at 70% of the image height, and an adult would be about
+80% of it; see PROMPTS.md for both checks and for the resize.
 
 ```
 SCENE STYLE: Pixel art in the style of a 16-bit side-scrolling game. Rendered as if drawn on a coarse pixel grid and then upscaled with nearest-neighbour: hard square pixels clearly visible, absolutely no anti-aliasing, no gradients, no blur, no soft shadows, no outline glow.
@@ -399,25 +399,29 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 This image IS the background and is not keyed out afterwards, so there is no flat magenta anywhere in it, and no transparency: every pixel is scenery.
 
-SCENE, not a character. A very wide horizontal panoramic strip, aspect ratio 8:1, of an ordinary Chinese city street beside a small public park, present day, seen straight on from the side like the backdrop of a side-scrolling game. Flat side-on elevation, no perspective vanishing point, no camera tilt, no horizon curvature.
+SCENE, not a character, and NOT a wide view of a street. A very wide horizontal panoramic strip, aspect ratio 8:1, showing a close, eye-level slice of the pavement beside a small public park in an ordinary Chinese city, present day, seen straight on from the side like the backdrop of a side-scrolling game. Flat side-on elevation, no perspective vanishing point, no camera tilt, no horizon curvature.
+
+SCALE, the most important instruction here: the view is CLOSE. An adult person standing on this pavement would be about 80% of the image height. Draw everything at that scale. This means most of the scenery does not fit in the frame and must be cut off by the top edge, which is correct and intended.
 
 COMPOSITION IN HORIZONTAL BANDS, from the bottom of the image upward:
 
-— The bottom 38% is a flat paved footpath in pale warm grey, drawn as large square paving slabs with simple darker grout lines, perfectly level, running the full width with no steps, no kerbs, no slopes and no obstacles.
+— The bottom 30% is a flat paved footpath in pale warm grey, drawn as large square paving slabs with simple darker grout lines, perfectly level, running the full width with no steps, no slopes and no obstacles.
 
-— The line where that pavement begins, its top edge, must sit at exactly 62% of the image height measured from the top. This line must be perfectly horizontal and unbroken from the left edge to the right edge.
+— The line where that pavement begins, its top edge, must sit at exactly 70% of the image height measured from the top. This line must be perfectly horizontal and unbroken from the left edge to the right edge.
 
-— Immediately above the pavement, a low band of park: a neat clipped hedge, and behind it a row of plane trees with straight trunks and rounded canopies in muted jade green, their tops reaching about a third of the way up the image.
+— Above the pavement, a low kerb and then a neat clipped hedge in muted jade green, its top reaching roughly halfway up the image.
 
-— Behind the trees, a row of low residential buildings in flat silhouette: simple rectangular blocks four or five storeys high, plain windows as evenly spaced rectangles, pitched roofs, drawn in a single flat muted tone slightly darker than the sky so they read as distance and nothing more. No balconies full of detail, no air-conditioning units, no washing lines, no shopfronts.
+— Behind the hedge, only the lower TRUNKS of plane trees, straight and bare, rising out of the frame: their canopies are above the top edge of the image and are not drawn at all. Between the trunks, a plain muted wall or a flat band of distant foliage, with no detail.
 
-— The top 25% is a plain pale sky in flat rice-paper cream, with no clouds, no sun, no birds and no gradient.
+— There is NO sky in this image, NO buildings, NO rooftops and NO horizon. The frame is filled from edge to edge by the pavement, the hedge and what is directly behind it. If you can see sky, the view is too far away.
 
-FURNITURE, sparse and spread far apart so the middle of the strip stays open: two or three plain park benches seen side-on, one simple street lamp, one low concrete stone table with a flat top of the kind people play board games on, and two or three large terracotta plant pots. Everything sits ON the pavement or just behind it, never crossing the pavement's top edge line by more than a little, and nothing stands in the centre of the image.
+FURNITURE, sparse and spread far apart so the middle of the strip stays open, all drawn at the scale stated above: one or two plain park benches seen side-on, their seats at about knee height for a standing adult; one low concrete stone table with a flat top of the kind people play board games on; one or two large terracotta plant pots, each about shin height; and the BASE of one street lamp whose post runs straight off the top of the frame. Everything sits ON the pavement or just behind the kerb, and nothing stands in the centre of the image.
 
-MOOD AND CONTRAST: deliberately muted, low contrast, calm, slightly washed out, like a quiet weekday morning. This is a background that other things will be drawn on top of, so no element should be bright, saturated or attention-grabbing. The pavement and the sky are the two lightest areas and must stay clean and uncluttered, because text and figures are drawn over them.
+MOOD AND CONTRAST: deliberately muted, low contrast, calm, slightly washed out, like a quiet weekday morning. This is a background that figures and text are drawn on top of, so no element should be bright, saturated or attention-grabbing. The pavement is the lightest area and must stay clean and uncluttered.
 
 ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no vehicles, no bicycles, no text, no numbers, no Chinese characters, no shop signs, no banners, no posters, no logos, no watermark, no border, no frame, no vignette, no foreground objects in front of the pavement, no rain, no snow, no fog.
 
-The strip must be seamless if repeated horizontally: the content at the far left edge continues naturally into the content at the far right edge, with no object cut in half at either edge and the pavement, hedge, treeline, building line and sky all meeting at exactly the same heights on both edges.
+The strip must be seamless if repeated horizontally: the content at the far left edge continues naturally into the content at the far right edge, with no object cut in half at either edge and the pavement, kerb and hedge all meeting at exactly the same heights on both edges.
+
+Once more, because it decides everything else: this is a CLOSE eye-level view at human scale, not a view of a whole street. A standing adult would fill about 80% of the image height.
 ```

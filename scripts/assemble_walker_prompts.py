@@ -122,8 +122,8 @@ scene_style = section("### The style block for the scene")
 scene = section("### The prompt — prepend the style block above")
 parts.append("## `street.png` — the backdrop\n\n"
              "Generated once, not per character. The pavement's top edge\n"
-             "must land at 62% of the image height; see PROMPTS.md for why\n"
-             "that is a contract, and for the Pillow call that resizes it.\n\n"
+             "must land at 70% of the image height, and an adult would be about\n"
+             "80% of it; see PROMPTS.md for both checks and for the resize.\n\n"
              f"```\n{scene_style}\n\n{scene}\n```\n")
 
 OUT.write_text("\n".join(parts), encoding="utf-8")

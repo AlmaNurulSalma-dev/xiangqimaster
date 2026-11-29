@@ -331,15 +331,32 @@ anyway.
 
 ### The two rules that matter more than the art
 
-**1. The ground line is a contract.** The walkers are drawn standing on the
-bottom edge of their own sprite. The scene must therefore have one dead-level
-horizontal pavement, and its top edge — the line the feet touch — must sit at a
-stated height, because the front end positions every walker against it. The
-prompt below fixes it at **62% of the way down the image**. If the generated
-scene puts it somewhere else, either regenerate or crop to move it, do not
-fudge it per walker.
+**1. Scale is the contract, and it is the one that was got wrong.** The first
+version of this prompt asked for a whole street in one strip — pavement, hedge,
+a row of plane trees, four-storey buildings and sky — and said nothing about how
+big a person would be in it. What came back was a good picture at the wrong
+scale: measured against its own street lamp, a person standing on that pavement
+would have been about 16% of the image height, while the walkers render at 85%
+of the strip. Composited, the walkers stood taller than the buildings. Nothing
+about the picture was wrong except that it was drawn from five times too far
+away, and no crop fixes that — cropping to the walkers' scale left a band of
+paving and a green smear, because at that scale nothing else in the scene fits.
 
-**2. It must be quiet.** This is the backdrop to a loading bar, a title and
+So the prompt must state the scale in the only terms that can be checked:
+**an adult standing on the pavement would be about 80% of the image height.**
+That decides the rest of the composition by itself. The street lamp runs off
+the top of the frame. The trees are trunks, their canopies cut off. The
+buildings are not in the picture at all. What is left is the eye-level band a
+walking figure actually passes: paving, a kerb, a hedge, the back of a bench.
+
+**2. The ground line.** One dead-level horizontal pavement, its top edge — the
+line the feet touch — at **70% of the way down the image**, so the bottom 30%
+is paving for the walkers to stand on. (An earlier draft said 62%. That number
+was written before anything was generated and before the walkers' own height in
+the strip was fixed; it was not measured against either.) If the generated
+scene puts the line somewhere else, crop the top to move it, never scale.
+
+**3. It must be quiet.** This is the backdrop to a loading bar, a title and
 eight moving figures. Everything the eye should catch is in front of it. A
 scene with strong colour, busy detail or hard contrast will fight all of them
 and win. Ask for muted and low contrast on purpose — if it looks slightly too
@@ -376,43 +393,49 @@ palette and the ban on lettering. This is that much of it, and nothing else.
 This image is the background, so unlike the walkers it is NOT keyed out: there
 is no magenta anywhere in it.
 
-> SCENE, not a character. A very wide horizontal panoramic strip, aspect ratio
-> 8:1, of an ordinary Chinese city street beside a small public park, present
-> day, seen straight on from the side like the backdrop of a side-scrolling
-> game. Flat side-on elevation, no perspective vanishing point, no camera tilt,
-> no horizon curvature.
+> SCENE, not a character, and NOT a wide view of a street. A very wide
+> horizontal panoramic strip, aspect ratio 8:1, showing a close, eye-level
+> slice of the pavement beside a small public park in an ordinary Chinese city,
+> present day, seen straight on from the side like the backdrop of a
+> side-scrolling game. Flat side-on elevation, no perspective vanishing point,
+> no camera tilt, no horizon curvature.
+>
+> SCALE, the most important instruction here: the view is CLOSE. An adult
+> person standing on this pavement would be about 80% of the image height. Draw
+> everything at that scale. This means most of the scenery does not fit in the
+> frame and must be cut off by the top edge, which is correct and intended.
 >
 > COMPOSITION IN HORIZONTAL BANDS, from the bottom of the image upward:
-> — The bottom 38% is a flat paved footpath in pale warm grey, drawn as large
+> — The bottom 30% is a flat paved footpath in pale warm grey, drawn as large
 > square paving slabs with simple darker grout lines, perfectly level, running
-> the full width with no steps, no kerbs, no slopes and no obstacles.
-> — The line where that pavement begins, its top edge, must sit at exactly 62%
+> the full width with no steps, no slopes and no obstacles.
+> — The line where that pavement begins, its top edge, must sit at exactly 70%
 > of the image height measured from the top. This line must be perfectly
 > horizontal and unbroken from the left edge to the right edge.
-> — Immediately above the pavement, a low band of park: a neat clipped hedge,
-> and behind it a row of plane trees with straight trunks and rounded canopies
-> in muted jade green, their tops reaching about a third of the way up the
-> image.
-> — Behind the trees, a row of low residential buildings in flat silhouette:
-> simple rectangular blocks four or five storeys high, plain windows as evenly
-> spaced rectangles, pitched roofs, drawn in a single flat muted tone slightly
-> darker than the sky so they read as distance and nothing more. No balconies
-> full of detail, no air-conditioning units, no washing lines, no shopfronts.
-> — The top 25% is a plain pale sky in flat rice-paper cream, with no clouds,
-> no sun, no birds and no gradient.
+> — Above the pavement, a low kerb and then a neat clipped hedge in muted jade
+> green, its top reaching roughly halfway up the image.
+> — Behind the hedge, only the lower TRUNKS of plane trees, straight and bare,
+> rising out of the frame: their canopies are above the top edge of the image
+> and are not drawn at all. Between the trunks, a plain muted wall or a flat
+> band of distant foliage, with no detail.
+> — There is NO sky in this image, NO buildings, NO rooftops and NO horizon.
+> The frame is filled from edge to edge by the pavement, the hedge and what is
+> directly behind it. If you can see sky, the view is too far away.
 >
-> FURNITURE, sparse and spread far apart so the middle of the strip stays open:
-> two or three plain park benches seen side-on, one simple street lamp, one low
-> concrete stone table with a flat top of the kind people play board games on,
-> and two or three large terracotta plant pots. Everything sits ON the pavement
-> or just behind it, never crossing the pavement's top edge line by more than a
-> little, and nothing stands in the centre of the image.
+> FURNITURE, sparse and spread far apart so the middle of the strip stays open,
+> all drawn at the scale stated above: one or two plain park benches seen
+> side-on, their seats at about knee height for a standing adult; one low
+> concrete stone table with a flat top of the kind people play board games on;
+> one or two large terracotta plant pots, each about shin height; and the
+> BASE of one street lamp whose post runs straight off the top of the frame.
+> Everything sits ON the pavement or just behind the kerb, and nothing stands
+> in the centre of the image.
 >
 > MOOD AND CONTRAST: deliberately muted, low contrast, calm, slightly washed
-> out, like a quiet weekday morning. This is a background that other things
-> will be drawn on top of, so no element should be bright, saturated or
-> attention-grabbing. The pavement and the sky are the two lightest areas and
-> must stay clean and uncluttered, because text and figures are drawn over them.
+> out, like a quiet weekday morning. This is a background that figures and text
+> are drawn on top of, so no element should be bright, saturated or
+> attention-grabbing. The pavement is the lightest area and must stay clean and
+> uncluttered.
 >
 > ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no vehicles,
 > no bicycles, no text, no numbers, no Chinese characters, no shop signs, no
@@ -421,8 +444,12 @@ is no magenta anywhere in it.
 >
 > The strip must be seamless if repeated horizontally: the content at the far
 > left edge continues naturally into the content at the far right edge, with no
-> object cut in half at either edge and the pavement, hedge, treeline, building
-> line and sky all meeting at exactly the same heights on both edges.
+> object cut in half at either edge and the pavement, kerb and hedge all meeting
+> at exactly the same heights on both edges.
+>
+> Once more, because it decides everything else: this is a CLOSE eye-level
+> view at human scale, not a view of a whole street. A standing adult would
+> fill about 80% of the image height.
 
 ### Why no people in it
 
@@ -443,6 +470,13 @@ im.resize((w, 378), Image.BOX).quantize(colors=64).save(
 ```
 
 Then check the contract: open `street.png`, measure where the pavement's top
-edge actually falls, and confirm it is 62% of 378 ≈ **234 px** from the top. If
-it is not, crop the sky rather than scaling the whole strip — scaling moves the
+edge actually falls, and confirm it is 70% of 378 ≈ **265 px** from the top. If
+it is not, crop the TOP rather than scaling the whole strip — scaling moves the
 walkers' feet off the paving and the parade starts floating.
+
+Then check the scale, which is the failure that actually happened: composite one
+walker sprite onto the strip at the height the CSS gives it
+(`clamp(76px,15vh,132px)` against a strip of `clamp(96px,21vh,156px)`, so about
+85% of the strip) and look at it beside the bench. If the walker is taller than
+the bench's back by more than about three times, the scene is drawn from too far
+away and no crop will save it.
