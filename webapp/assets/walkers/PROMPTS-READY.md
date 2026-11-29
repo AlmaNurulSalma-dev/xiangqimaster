@@ -441,25 +441,35 @@ No lettering, no numbers, no Chinese characters, no signage, no logos, no signat
 
 This image IS the background and is not keyed out afterwards, so there is no flat magenta anywhere in it, and no transparency: every pixel is scenery.
 
-SCENE, a distant landscape seen from far away. A wide landscape image, aspect ratio 16:9, of the Chinese countryside outside an old city, early morning, seen straight on with no perspective tilt, like the far background of a side-scrolling game.
+SCENE, a distant landscape seen from far away. A wide landscape image, aspect ratio 16:9, of the Chinese countryside outside an old walled city, early morning, seen straight on with no perspective tilt, like the far background of a side-scrolling game.
 
-COMPOSITION, which matters more than the subject: the top 20% and the middle 45% of the image are EMPTY SKY, one flat pale cream, with nothing in them at all — no clouds, no sun, no birds, no mist, no gradient. All the content sits in the BOTTOM THIRD of the image, as a band of distant shapes along a low horizon. Text will be drawn across the middle of this picture, so the middle must stay empty and quiet.
+COMPOSITION, which matters more than the subject. Measured from the top of the image:
 
-IN THAT BOTTOM BAND, from far to near, every element drawn as a FLAT SILHOUETTE in two or three tones of muted blue-grey and muted jade, with almost no interior detail, reading as shapes and not as architecture:
+— The top 45% is EMPTY SKY and nothing else.
+
+— The horizon — the line where the furthest hills meet the sky — sits at about 55% of the image height.
+
+— Between 55% and 75% is where EVERY shape in this picture lives: the hills, the wall, the pagoda, the roofs, the trees.
+
+— The bottom 25% is plain unbroken ground, one flat tone, with nothing drawn on it at all. Nothing of interest may appear in that bottom quarter — it is covered over in use, and anything put there is thrown away.
+
+IN THE BAND BETWEEN 55% AND 75%, from far to near, drawn as FLAT SILHOUETTES with almost no interior detail, reading as shapes and not as architecture:
 
 — Rolling hills, low and rounded, running the full width.
 
-— The Great Wall following the ridgeline of those hills, drawn as a simple crenellated line with two or three square watchtowers along it, small and far away.
+— The Great Wall following the ridgeline of those hills, drawn as a simple crenellated line with two or three square watchtowers along it.
 
-— One pagoda tower, seven tiers, a little taller than everything else, standing off-centre and clearly to one side, never in the middle.
+— One pagoda tower, seven tiers, clearly the tallest thing in the picture, standing well off to one side and never in the middle.
 
-— A few temple and courtyard roofs with upturned eaves, in a row, low down.
+— A small walled temple compound with upturned eaves, its WALLS in muted cinnabar red — this is the one warm accent in the landscape and it belongs low and to one side.
 
-— A scattering of distant treetops as plain rounded blobs between them.
+— A scattering of distant treetops as plain rounded blobs in muted jade.
 
-MOOD AND CONTRAST: very muted, low contrast, calm, washed out and hazy with distance, like a quiet morning. The far shapes are PALER than the near ones, never darker — distance fades things out. Nothing in this picture is bright, saturated or sharp: it is a background that a loading bar and a line of text are drawn on top of.
+THE SUN: one large pale disc in soft cinnabar red, low in the sky, clearly off to one side and never in the middle, partly behind the hills. It is flat colour with no glow, no rays and no gradient, and it is pale enough to sit quietly behind text.
 
-ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no dragons, no vehicles, no pavement, no road, no street furniture, no foreground objects of any kind, no text, no numbers, no Chinese characters, no signage, no banners, no logos, no watermark, no border, no frame, no vignette.
+MOOD AND CONTRAST: calm and hazy with distance, warm rather than cold — the sky is a warm cream that lifts towards the sun, not a grey wash. The far shapes are paler than the near ones. Keep the contrast low, because a loading bar and a line of text are drawn across the middle of this picture, but do NOT drain the colour out of it: the red sun and the red temple wall must be clearly red.
 
-Once more, because it decides everything else: the top two thirds are EMPTY FLAT SKY and every shape sits low, in the bottom third.
+ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no dragons, no vehicles, no pavement, no road, no street furniture, no foreground objects of any kind, no clouds, no birds, no text, no numbers, no Chinese characters, no signage, no banners, no logos, no watermark, no border, no frame, no vignette.
+
+Once more, because it decides everything else: the top 45% is EMPTY SKY, every shape sits between 55% and 75% of the image height, and the bottom quarter is plain empty ground.
 ```

@@ -489,11 +489,31 @@ The street strip alone left the top two thirds of the loading screen as flat
 background colour. This is the picture that fills it: one image, behind the
 bar and the text, with the street band drawn over its bottom edge.
 
-It is a different job from the street, and the difference decides the whole
-composition: **the middle of this image is where the text goes.** The title,
-the bar and the status line sit across the centre. So the interesting parts
-belong at the top and along the lower third, and the middle has to be close to
-empty sky. A scene with its subject in the middle will fight the bar and lose.
+It is a different job from the street, and two measurements decide its whole
+composition.
+
+**Where the text goes.** The title, the bar and the status line sit across the
+centre, so the middle has to be close to empty sky. A scene with its subject in
+the middle will fight the bar and lose.
+
+**Where the street band is.** The band covers the bottom 21% of the screen, and
+up to 25% on a short window. The first version of this prompt said "every shape
+sits in the bottom third" and got exactly that — and in place **83% of its
+content was hidden behind the street band.** Only the tip of the pagoda and the
+crests of the hills were ever visible, which is why it looked like an empty
+cream field. The picture was not the problem; it was drawn into the one strip
+of the screen that is covered.
+
+So the horizon belongs at about **55% of the image height**, and nothing that
+matters goes below **75%** — that lower quarter is paid for by the street.
+
+**And it is allowed to be red.** The first prompt said very muted, washed out,
+nothing saturated, paler with distance, and the result contained *zero* warm
+pixels, measured. That is a cream field with grey-blue shapes on it, and it
+reads as cold and empty. One warm accent fixes it without costing the text:
+a large pale red sun low in the sky and off to one side, and red walls on the
+distant temple. Red is the app's own colour — it belongs here, as long as it
+stays out of the centre band where the type is.
 
 It is also seen from far away, which is why it can carry the things the street
 cannot: the Great Wall running over hills, a pagoda, a temple roof. Those are
@@ -507,42 +527,54 @@ edge, and the horizon stays in the lower half so that what gets cropped is sky.
 ### The prompt — prepend the scene style block, then this
 
 > SCENE, a distant landscape seen from far away. A wide landscape image, aspect
-> ratio 16:9, of the Chinese countryside outside an old city, early morning,
-> seen straight on with no perspective tilt, like the far background of a
-> side-scrolling game.
+> ratio 16:9, of the Chinese countryside outside an old walled city, early
+> morning, seen straight on with no perspective tilt, like the far background of
+> a side-scrolling game.
 >
-> COMPOSITION, which matters more than the subject: the top 20% and the middle
-> 45% of the image are EMPTY SKY, one flat pale cream, with nothing in them at
-> all — no clouds, no sun, no birds, no mist, no gradient. All the content sits
-> in the BOTTOM THIRD of the image, as a band of distant shapes along a low
-> horizon. Text will be drawn across the middle of this picture, so the middle
-> must stay empty and quiet.
+> COMPOSITION, which matters more than the subject. Measured from the top of the
+> image:
+> — The top 45% is EMPTY SKY and nothing else.
+> — The horizon — the line where the furthest hills meet the sky — sits at about
+> 55% of the image height.
+> — Between 55% and 75% is where EVERY shape in this picture lives: the hills,
+> the wall, the pagoda, the roofs, the trees.
+> — The bottom 25% is plain unbroken ground, one flat tone, with nothing drawn
+> on it at all. Nothing of interest may appear in that bottom quarter — it is
+> covered over in use, and anything put there is thrown away.
 >
-> IN THAT BOTTOM BAND, from far to near, every element drawn as a FLAT
-> SILHOUETTE in two or three tones of muted blue-grey and muted jade, with
-> almost no interior detail, reading as shapes and not as architecture:
+> IN THE BAND BETWEEN 55% AND 75%, from far to near, drawn as FLAT SILHOUETTES
+> with almost no interior detail, reading as shapes and not as architecture:
 > — Rolling hills, low and rounded, running the full width.
 > — The Great Wall following the ridgeline of those hills, drawn as a simple
-> crenellated line with two or three square watchtowers along it, small and
-> far away.
-> — One pagoda tower, seven tiers, a little taller than everything else,
-> standing off-centre and clearly to one side, never in the middle.
-> — A few temple and courtyard roofs with upturned eaves, in a row, low down.
-> — A scattering of distant treetops as plain rounded blobs between them.
+> crenellated line with two or three square watchtowers along it.
+> — One pagoda tower, seven tiers, clearly the tallest thing in the picture,
+> standing well off to one side and never in the middle.
+> — A small walled temple compound with upturned eaves, its WALLS in muted
+> cinnabar red — this is the one warm accent in the landscape and it belongs
+> low and to one side.
+> — A scattering of distant treetops as plain rounded blobs in muted jade.
 >
-> MOOD AND CONTRAST: very muted, low contrast, calm, washed out and hazy with
-> distance, like a quiet morning. The far shapes are PALER than the near ones,
-> never darker — distance fades things out. Nothing in this picture is bright,
-> saturated or sharp: it is a background that a loading bar and a line of text
-> are drawn on top of.
+> THE SUN: one large pale disc in soft cinnabar red, low in the sky, clearly off
+> to one side and never in the middle, partly behind the hills. It is flat
+> colour with no glow, no rays and no gradient, and it is pale enough to sit
+> quietly behind text.
+>
+> MOOD AND CONTRAST: calm and hazy with distance, warm rather than cold — the
+> sky is a warm cream that lifts towards the sun, not a grey wash. The far
+> shapes are paler than the near ones. Keep the contrast low, because a loading
+> bar and a line of text are drawn across the middle of this picture, but do NOT
+> drain the colour out of it: the red sun and the red temple wall must be
+> clearly red.
 >
 > ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no dragons,
 > no vehicles, no pavement, no road, no street furniture, no foreground objects
-> of any kind, no text, no numbers, no Chinese characters, no signage, no
-> banners, no logos, no watermark, no border, no frame, no vignette.
+> of any kind, no clouds, no birds, no text, no numbers, no Chinese characters,
+> no signage, no banners, no logos, no watermark, no border, no frame, no
+> vignette.
 >
-> Once more, because it decides everything else: the top two thirds are EMPTY
-> FLAT SKY and every shape sits low, in the bottom third.
+> Once more, because it decides everything else: the top 45% is EMPTY SKY, every
+> shape sits between 55% and 75% of the image height, and the bottom quarter is
+> plain empty ground.
 
 ### About the dragon
 
@@ -565,9 +597,19 @@ im = im.resize((1920, round(1920 * im.height / im.width)), Image.BOX)
 im.quantize(colors=64).save("webapp/assets/walkers/loadscene.png", optimize=True)
 ```
 
-Then check the two things that decide whether it works: open it and confirm the
-middle band really is empty, and that the horizon sits in the lower half, since
-`cover` crops the top on a tall window.
+Then check the three things that decide whether it works, by measuring rather
+than by looking:
+
+1. The middle band really is empty, so the type has somewhere to sit.
+2. The horizon is near 55%, NOT near 66%. Find the first row that is not sky
+   and divide by the height.
+3. At least some pixels are warm (`r > g+25 and r > b+25`). The first attempt
+   scored exactly zero, which is how a picture ends up reading as a blank field.
+
+And the one that caught the first version out: multiply the height by 0.75 and
+ask what fraction of the picture's content falls below that line. If it is more
+than about a fifth, the scene is drawn into the strip the street band covers,
+and no amount of redrawing the shapes will make it visible.
 
 ---
 
