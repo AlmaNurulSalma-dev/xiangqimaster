@@ -3177,7 +3177,7 @@ function runLoading(){
     // The parade's speed is this number: the walkers cross the screen exactly
     // as the bar fills, so making them stroll rather than sprint means the
     // loading lasts longer. About eight seconds at this step.
-    pct=Math.min(100, pct + (2.4+Math.random()*4.2));
+    pct=Math.min(100, pct + (3.2+Math.random()*5.6));
     fill.style.width=pct+'%';
     Parade.setProgress(pct);
     tick();
