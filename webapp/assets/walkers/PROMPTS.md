@@ -345,11 +345,36 @@ scene with strong colour, busy detail or hard contrast will fight all of them
 and win. Ask for muted and low contrast on purpose — if it looks slightly too
 plain on its own, it is correct in place.
 
-### The prompt — prepend the style block first, then this
+### The style block for the scene
 
-Use the same style block as the walkers, with one change: **the background is
-not magenta here.** This image is the background. Say so, or the model will
-give you a magenta sky.
+The walkers' style block cannot be reused whole: most of it is about a figure
+in profile with one eye showing, and its background rule asks for flat magenta,
+which would give you a magenta sky. What carries over is the rendering, the
+palette and the ban on lettering. This is that much of it, and nothing else.
+
+> SCENE STYLE: Pixel art in the style of a 16-bit side-scrolling game.
+> Rendered as if drawn on a coarse pixel grid and then upscaled with
+> nearest-neighbour: hard square pixels clearly visible, absolutely no
+> anti-aliasing, no gradients, no blur, no soft shadows, no outline glow.
+>
+> Strictly limited palette — use only these colours: ink black #1b1b2b,
+> obsidian #12121c, rice-paper cream #f4ecd8, cinnabar red #e23b2e, deep blue
+> #3b5bdb, jade green #2f9e6b, brass #c08a3e, gold #e8c25a, straw #d9b96a,
+> copper #b06a3b, white #ffffff. Use the muted end of it: the cream, the
+> straw, the jade and the ink. The cinnabar red and the gold are the walkers'
+> colours and must barely appear here, if at all.
+>
+> No lettering, no numbers, no Chinese characters, no signage, no logos, no
+> signature, no watermark anywhere in the image. Any pattern must be abstract
+> geometry only.
+>
+> This image IS the background and is not keyed out afterwards, so there is no
+> flat magenta anywhere in it, and no transparency: every pixel is scenery.
+
+### The prompt — prepend the style block above, then this
+
+This image is the background, so unlike the walkers it is NOT keyed out: there
+is no magenta anywhere in it.
 
 > SCENE, not a character. A very wide horizontal panoramic strip, aspect ratio
 > 8:1, of an ordinary Chinese city street beside a small public park, present

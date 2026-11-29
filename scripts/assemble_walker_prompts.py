@@ -114,5 +114,17 @@ for name in ORDER:
                            + ([CONTINUITY[name]] if frame == "b" else []))
         parts.append(f"## `{name}_{frame}.png`\n\n```\n{body}\n```\n")
 
+
+# The backdrop is a seventeenth block. It takes the SCENE style block, not
+# the walkers' one: that asks for a figure in profile against flat magenta,
+# which on a background image gives you a magenta sky.
+scene_style = section("### The style block for the scene")
+scene = section("### The prompt — prepend the style block above")
+parts.append("## `street.png` — the backdrop\n\n"
+             "Generated once, not per character. The pavement's top edge\n"
+             "must land at 62% of the image height; see PROMPTS.md for why\n"
+             "that is a contract, and for the Pillow call that resizes it.\n\n"
+             f"```\n{scene_style}\n\n{scene}\n```\n")
+
 OUT.write_text("\n".join(parts), encoding="utf-8")
-print(f"wrote {OUT} -- {len(ORDER)*2} blocks, {len(OUT.read_text(encoding='utf-8')):,} chars")
+print(f"wrote {OUT} -- {len(ORDER)*2 + 1} blocks, {len(OUT.read_text(encoding='utf-8')):,} chars")

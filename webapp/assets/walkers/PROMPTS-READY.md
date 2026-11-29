@@ -383,3 +383,41 @@ POSE: the PASSING moment of the same walk, between two steps. The two legs OVERL
 
 The open circular fan is raised BEHIND her, on the trailing side, level with the back of her head and clearly behind it — it must NOT be in front of her face, not beside her cheek and not across her chest; her forearm is bent back over her shoulder to hold it there. The fan is the same size, the same red with a gold rim, and open to the same width as in the reference picture, and the loudspeaker is the same small box in the same colours clipped at her left hip. Only the legs and the height of the body change.
 ```
+
+## `street.png` — the backdrop
+
+Generated once, not per character. The pavement's top edge
+must land at 62% of the image height; see PROMPTS.md for why
+that is a contract, and for the Pillow call that resizes it.
+
+```
+SCENE STYLE: Pixel art in the style of a 16-bit side-scrolling game. Rendered as if drawn on a coarse pixel grid and then upscaled with nearest-neighbour: hard square pixels clearly visible, absolutely no anti-aliasing, no gradients, no blur, no soft shadows, no outline glow.
+
+Strictly limited palette — use only these colours: ink black #1b1b2b, obsidian #12121c, rice-paper cream #f4ecd8, cinnabar red #e23b2e, deep blue #3b5bdb, jade green #2f9e6b, brass #c08a3e, gold #e8c25a, straw #d9b96a, copper #b06a3b, white #ffffff. Use the muted end of it: the cream, the straw, the jade and the ink. The cinnabar red and the gold are the walkers' colours and must barely appear here, if at all.
+
+No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern must be abstract geometry only.
+
+This image IS the background and is not keyed out afterwards, so there is no flat magenta anywhere in it, and no transparency: every pixel is scenery.
+
+SCENE, not a character. A very wide horizontal panoramic strip, aspect ratio 8:1, of an ordinary Chinese city street beside a small public park, present day, seen straight on from the side like the backdrop of a side-scrolling game. Flat side-on elevation, no perspective vanishing point, no camera tilt, no horizon curvature.
+
+COMPOSITION IN HORIZONTAL BANDS, from the bottom of the image upward:
+
+— The bottom 38% is a flat paved footpath in pale warm grey, drawn as large square paving slabs with simple darker grout lines, perfectly level, running the full width with no steps, no kerbs, no slopes and no obstacles.
+
+— The line where that pavement begins, its top edge, must sit at exactly 62% of the image height measured from the top. This line must be perfectly horizontal and unbroken from the left edge to the right edge.
+
+— Immediately above the pavement, a low band of park: a neat clipped hedge, and behind it a row of plane trees with straight trunks and rounded canopies in muted jade green, their tops reaching about a third of the way up the image.
+
+— Behind the trees, a row of low residential buildings in flat silhouette: simple rectangular blocks four or five storeys high, plain windows as evenly spaced rectangles, pitched roofs, drawn in a single flat muted tone slightly darker than the sky so they read as distance and nothing more. No balconies full of detail, no air-conditioning units, no washing lines, no shopfronts.
+
+— The top 25% is a plain pale sky in flat rice-paper cream, with no clouds, no sun, no birds and no gradient.
+
+FURNITURE, sparse and spread far apart so the middle of the strip stays open: two or three plain park benches seen side-on, one simple street lamp, one low concrete stone table with a flat top of the kind people play board games on, and two or three large terracotta plant pots. Everything sits ON the pavement or just behind it, never crossing the pavement's top edge line by more than a little, and nothing stands in the centre of the image.
+
+MOOD AND CONTRAST: deliberately muted, low contrast, calm, slightly washed out, like a quiet weekday morning. This is a background that other things will be drawn on top of, so no element should be bright, saturated or attention-grabbing. The pavement and the sky are the two lightest areas and must stay clean and uncluttered, because text and figures are drawn over them.
+
+ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no vehicles, no bicycles, no text, no numbers, no Chinese characters, no shop signs, no banners, no posters, no logos, no watermark, no border, no frame, no vignette, no foreground objects in front of the pavement, no rain, no snow, no fog.
+
+The strip must be seamless if repeated horizontally: the content at the far left edge continues naturally into the content at the far right edge, with no object cut in half at either edge and the pavement, hedge, treeline, building line and sky all meeting at exactly the same heights on both edges.
+```
