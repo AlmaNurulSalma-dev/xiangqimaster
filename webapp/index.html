@@ -991,26 +991,21 @@
   @media (prefers-reduced-motion:reduce){ .parklayer{animation:none} }
   @media (max-height:560px){ .parkband{display:none} }
 
-  /* The loading screen's own scene, behind the bar and the parade. Set from
-     JS only once the file has loaded, so a missing backdrop leaves the plain
-     background rather than an empty box. `cover` and a bottom anchor keep the
-     ground at the foot of the screen whatever shape the window is; what gets
-     cropped is sky, which is what the art leaves spare. */
-  /* It stops where the street band starts, rather than running to the foot of
-     the screen. The generated scene ends at its horizon -- the ground below it
-     was a flat slab, and the street IS the ground here, so sitting the two
-     edge to edge is what makes them one picture instead of two. */
-  .loadscene{position:absolute;top:0;left:0;right:0;
-    bottom:clamp(96px,21vh,156px);z-index:0;background-repeat:no-repeat;
+  /* The loading screen's scene. One picture: the street, the shopfronts and
+     the pavement the walkers stand on are all in it, so there is no seam
+     between two drawings and no second style to reconcile.
+
+     Set from JS only once the file has loaded, so a missing backdrop leaves
+     the plain background rather than an empty box.
+
+     Washed back a little so the walkers in front of it stay the sharpest
+     thing on screen. The sprites themselves are never touched: dimming an
+     eight-colour sprite to make it stand out is backwards. */
+  .loadscene{position:absolute;inset:0;z-index:0;background-repeat:no-repeat;
     background-position:center bottom;background-size:cover;
-    image-rendering:pixelated;
-    /* Washed back towards the page colour so the figures in front of it are
-       the saturated thing on screen. The sprites themselves are untouched:
-       fading a character to make it stand out is backwards, and dimming an
-       eight-colour sprite muddies it. */
-    opacity:.86}
-  /* Where the parade is hidden there is no band to sit on. */
-  @media (max-height:560px){ .loadscene{bottom:0} }
+    image-rendering:pixelated;opacity:.92}
+  @media (max-height:560px){ .loadscene{display:none} }
+
   /* The dragon crosses the sky above the title while the bar fills. It sits
      in front of the scene and behind the type, and it is hidden rather than
      frozen when motion is reduced, like the walkers. */
@@ -1027,23 +1022,20 @@
   #loadscreen > :not(.loadscene):not(.parade):not(.dragon){position:relative;z-index:2}
   @media (max-height:560px){ .loadscene{display:none} }
 
-  /* The loading-screen parade. The walkers stroll left to right along the
-     bottom while the bar fills. Like the park band, the strip stays empty
-     unless the sprites actually load. */
-  .parade{position:absolute;left:0;right:0;bottom:0;height:clamp(96px,21vh,156px);
-    z-index:1;pointer-events:none;overflow:hidden;
-    background-repeat:repeat-x;background-position:0 bottom;
-    background-size:auto 100%;image-rendering:pixelated}
+  /* The loading-screen parade. The strip is no longer a band with its own
+     picture in it: the scene behind carries the pavement, so this is just the
+     invisible lane the sprites walk along, the full width of the screen. */
+  .parade{position:absolute;inset:0;z-index:1;pointer-events:none;
+    overflow:hidden}
   /* left:0 is not decoration. Without it an absolutely positioned image falls
      back to its STATIC position, which depends on the ones before it, and the
-     transform then offsets from somewhere unpredictable. */
-  /* The same wash over the street, laid on as a sheet inside the strip so
-     that it covers the backdrop and NOT the walkers standing on it. Putting
-     a filter on .parade itself would have dimmed the people too. */
-  .parade::before{content:'';position:absolute;inset:0;z-index:0;
-    background:var(--bg);opacity:.16;pointer-events:none}
-  .walker{position:absolute;left:0;bottom:6%;height:clamp(76px,15vh,132px);
-    z-index:1;will-change:transform}
+     transform then offsets from somewhere unpredictable.
+
+     3.5% is where the painted pavement sits in the backdrop, measured. The
+     walkers are sized to the people already drawn in it, so ours join that
+     street rather than standing in front of it at a different scale. */
+  .walker{position:absolute;left:0;bottom:3.5%;
+    height:clamp(48px,11.3vh,96px);will-change:transform}
   /* Both frames are in the DOM and one is hidden, rather than one <img> whose
      src is swapped. Swapping the src re-requests the file on every step: a
      three-second load made 490 requests of sixteen files. */
@@ -1053,6 +1045,16 @@
      are drawn where they spawned and never move or change frame. */
   @media (prefers-reduced-motion:reduce){ .walker{display:none} }
   @media (max-height:560px){ .parade{display:none} }
+  /* The type needs a plate of its own. Measured against this backdrop, ink on
+     the bare picture scores 0.8:1 where the status line crosses a dark window
+     -- unreadable -- and washing the whole scene back far enough to fix that
+     costs the art the backdrop was chosen for. A plate fixes the text and
+     leaves the rest of the picture alone. */
+  .loadcard{background:rgba(230,230,250,.9);border:4px solid var(--ink);
+    box-shadow:8px 8px 0 rgba(27,27,43,.25);
+    padding:18px clamp(18px,5vw,46px) 22px;display:flex;
+    flex-direction:column;align-items:center}
+
   @media (prefers-reduced-motion:reduce){ #heroBoard{opacity:.1} }
 
   label.fld{display:block;margin:14px 0 6px}  /* look: shared panel-title rule */
@@ -1166,9 +1168,11 @@
 <!-- ───────── LOADING ───────── -->
 <section id="loadscreen">
   <div class="loadscene" id="loadscene" aria-hidden="true"></div>
-  <h2 class="pix-title sm">LOADING<span class="blink">_</span></h2>
-  <div class="pix-bar"><div class="pix-bar-fill" id="barFill"></div></div>
-  <div class="pix-body sm" id="loadLine">Booting the engines...</div>
+  <div class="loadcard">
+    <h2 class="pix-title sm">LOADING<span class="blink">_</span></h2>
+    <div class="pix-bar"><div class="pix-bar-fill" id="barFill"></div></div>
+    <div class="pix-body sm" id="loadLine">Booting the engines...</div>
+  </div>
   <div class="parade" id="parade" aria-hidden="true"></div>
 </section>
 
@@ -3252,24 +3256,15 @@ const Parade=(function(){
     const probe=new Image();
     probe.onload=()=>{
       const el=document.getElementById('loadscene');
-      if(el) el.style.backgroundImage='url(assets/walkers/loadscene.png)';
+      if(el) el.style.backgroundImage='url(assets/walkers/loadstreet.png)';
     };
-    probe.src='assets/walkers/loadscene.png';
+    probe.src='assets/walkers/loadstreet.png';
   })();
 
   (function dragonArt(){
     const probe=new Image();
     probe.onload=()=>{ dragonReady=true; };
     probe.src='assets/walkers/dragon.png';
-  })();
-
-  (function backdrop(){
-    const probe=new Image();
-    probe.onload=()=>{
-      const strip=document.getElementById('parade');
-      if(strip) strip.style.backgroundImage='url(assets/walkers/street.png)';
-    };
-    probe.src='assets/walkers/street.png';
   })();
 
   for(const name of WHO){
@@ -3306,9 +3301,16 @@ const Parade=(function(){
       // Their own height, plus a few per cent either way so that two adults
       // are not the same person twice.
       const scale=(TALL[name]||1)*(0.97+Math.random()*0.06);
-      el.style.height=`calc(clamp(76px,15vh,132px) * ${scale.toFixed(3)})`;
+      // The inline height has to carry the same clamp as the stylesheet: it
+      // is set per walker because each one has their own, and an inline rule
+      // beats the sheet. Leaving the old clamp here was why changing .walker
+      // in the CSS did nothing at all.
+      el.style.height=`calc(clamp(48px,11.3vh,96px) * ${scale.toFixed(3)})`;
       el.style.zIndex=String(Math.round(scale*100));   // bigger reads nearer
-      el.style.bottom=(3+Math.random()*7).toFixed(1)+'%';
+      // A touch of depth, no more. This used to be 3-7% of a shallow band;
+      // across the whole screen that same range spread their feet over 26px
+      // of pavement, and the painted kerb they stand on is thinner than that.
+      el.style.bottom=(3.2+Math.random()*1).toFixed(2)+'%';
       strip.appendChild(el);
       walkers.push({
         el, name, fa, fb, frame:'a', travelled:0, x:0,
