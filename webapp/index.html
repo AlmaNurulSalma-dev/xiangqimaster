@@ -1009,7 +1009,7 @@
   /* The dragon crosses the sky above the title while the bar fills. It sits
      in front of the scene and behind the type, and it is hidden rather than
      frozen when motion is reduced, like the walkers. */
-  .dragon{position:absolute;left:0;top:7%;z-index:1;
+  .dragon{position:absolute;left:0;top:11%;z-index:1;
     height:clamp(44px,9vh,86px);width:auto;
     image-rendering:pixelated;will-change:transform;pointer-events:none}
   @media (prefers-reduced-motion:reduce){ .dragon{display:none} }
@@ -3223,7 +3223,7 @@ const Parade=(function(){
   // 0.95 rather than 1 for exactly that reason: the stool rides on his
   // shoulder, so at a true adult height his head sat above everyone else's.
   const TALL={boy:0.68, girl:0.65, teen:0.92, twenties:1, thirties:0.95,
-              forties:0.96, grandpa:0.90, grandma:0.84};
+              forties:0.96, grandpa:0.94, grandma:0.89};
   const STEP_PX=15;              // ground covered per frame swap
   const EXIT_PAD=150;            // how far past the right edge counts as gone
   const ready=[];                // characters whose two frames both loaded
@@ -3324,7 +3324,11 @@ const Parade=(function(){
       el.src='assets/walkers/dragon.png';
       el.setAttribute('aria-hidden','true');
       screen.appendChild(el);
-      dragon={el, from:0.08, to:0.82};
+      // It crosses in step with the bar, not ahead of it: leaving at 82%
+      // meant the sky emptied first and the last stretch of loading had
+      // nothing in it. Now the dragon and the last walker clear the right
+      // edge together, and the whole screen finishes at once.
+      dragon={el, from:0.04, to:1};
     }
 
   }
@@ -3367,10 +3371,15 @@ const Parade=(function(){
       const span=(progress-dragon.from)/(dragon.to-dragon.from);
       const t=Math.max(0,Math.min(1,span));
       const x=-320+t*(sw+640);
-      // One frame carried on a slow sway, which at sky distance reads as
-      // flight. Two frames would mean keeping a serpent identical across
-      // them, which is the failure that cost the walkers the most attempts.
-      const y=Math.sin(t*Math.PI*3)*14;
+      // One frame carried on a sway, which at sky distance reads as flight.
+      // Two frames would mean keeping a serpent identical across them, which
+      // is the failure that cost the walkers the most attempts.
+      //
+      // Two waves of different lengths rather than one: a single sine is a
+      // regular rise and fall, and the eye reads regular motion as a machine
+      // within about two passes. The second, shorter wave is a third of the
+      // height and never lines up with the first, so no two rises look alike.
+      const y=Math.sin(t*Math.PI*5)*26 + Math.sin(t*Math.PI*13.7)*9;
       dragon.el.style.opacity = (span<0 || span>1) ? '0' : '1';
       dragon.el.style.transform=`translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
