@@ -68,13 +68,6 @@
   .pix-body,.land-foot{text-shadow:0 0 14px var(--bg),0 0 22px var(--bg)}
 
   /* loading screen */
-  .load-piece{font-family:var(--serif);font-weight:900;font-size:clamp(46px,11vw,96px);
-    color:#fff;width:clamp(78px,17vw,140px);height:clamp(78px,17vw,140px);
-    display:flex;align-items:center;justify-content:center;margin-bottom:26px;
-    background:radial-gradient(circle at 38% 30%,#574a3f,#241b14 72%,#150e09);
-    border:4px solid var(--ink);box-shadow:8px 8px 0 rgba(27,27,43,.3);
-    animation:bob .7s steps(2) infinite}
-  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
   .pix-bar{margin-top:26px;width:min(78vw,440px);height:26px;background:#d7d6f2;
     border:4px solid var(--ink);padding:3px}
   .pix-bar-fill{height:100%;width:0;background:
@@ -219,11 +212,25 @@
   /* Sticky as a backstop only. The picker folding away is what actually keeps
      the curve on screen; sticky alone covered the controls above it, which is
      a worse trade than it sounds — it hid the thing it was standing on. */
-  .rail .graphpanel{flex:0 0 auto;max-height:330px;min-height:150px;
-    margin-top:auto;display:flex;flex-direction:column;
+  /* It used to be `margin-top:auto`, pinned to the floor of the rail, which
+     on a tall window left a hand's width of empty paper between the game
+     buttons and the chart — far wider than any other gap on the page, so the
+     chart read as a separate, unrelated box. It now follows the buttons at the
+     column's own 14px and takes the leftover height as chart instead, which is
+     where that space is worth something. */
+  /* 300 rather than the whole column: this is a time series, and letting it
+     grow to the floor made it taller than it is wide, which stretches every
+     swing into a cliff. Past this the leftover height is better left as margin
+     at the foot of the column than spent distorting the curve. */
+  .rail .graphpanel{flex:1 1 auto;max-height:300px;min-height:150px;
+    display:flex;flex-direction:column;
     position:sticky;bottom:0;z-index:3;background:var(--bg);
     box-shadow:0 -10px 0 var(--bg)}
-  .rail .graphpanel > div:first-of-type{flex:1;min-height:0}
+  /* the canvas by name, not by position: adding the heading above it made
+     `:first-of-type` the heading, which then took all the height and left the
+     chart a strip at the bottom of a tall empty panel */
+  .rail .graphpanel .chartwrap{flex:1;min-height:0}
+  .rail .graphpanel .graphhead{flex:none}
   .rail #chart{height:100%;min-height:110px}
   /* 190px was the chrome above and below the board — the verdict line, the
      move note, the line under it and the gaps. Hiding the move note before a
@@ -983,6 +990,59 @@
   @keyframes parkpan{to{background-position-x:calc(-1 * var(--panw,1024px))}}
   @media (prefers-reduced-motion:reduce){ .parklayer{animation:none} }
   @media (max-height:560px){ .parkband{display:none} }
+
+  /* The loading screen's own scene, behind the bar and the parade. Set from
+     JS only once the file has loaded, so a missing backdrop leaves the plain
+     background rather than an empty box. `cover` and a bottom anchor keep the
+     ground at the foot of the screen whatever shape the window is; what gets
+     cropped is sky, which is what the art leaves spare. */
+  /* It stops where the street band starts, rather than running to the foot of
+     the screen. The generated scene ends at its horizon -- the ground below it
+     was a flat slab, and the street IS the ground here, so sitting the two
+     edge to edge is what makes them one picture instead of two. */
+  .loadscene{position:absolute;top:0;left:0;right:0;
+    bottom:clamp(96px,21vh,156px);z-index:0;background-repeat:no-repeat;
+    background-position:center bottom;background-size:cover;
+    image-rendering:pixelated}
+  /* Where the parade is hidden there is no band to sit on. */
+  @media (max-height:560px){ .loadscene{bottom:0} }
+  /* The dragon crosses the sky above the title while the bar fills. It sits
+     in front of the scene and behind the type, and it is hidden rather than
+     frozen when motion is reduced, like the walkers. */
+  .dragon{position:absolute;left:0;top:7%;z-index:1;
+    height:clamp(44px,9vh,86px);width:auto;
+    image-rendering:pixelated;will-change:transform;pointer-events:none}
+  @media (prefers-reduced-motion:reduce){ .dragon{display:none} }
+  @media (max-height:560px){ .dragon{display:none} }
+
+  /* Everything else on that screen sits in front of it. The parade is excluded
+     because it positions itself: an ID selector beats `.parade` whatever the
+     order, so `position:relative` here silently put the strip back in the flow
+     and the whole band vanished. */
+  #loadscreen > :not(.loadscene):not(.parade):not(.dragon){position:relative;z-index:2}
+  @media (max-height:560px){ .loadscene{display:none} }
+
+  /* The loading-screen parade. The walkers stroll left to right along the
+     bottom while the bar fills. Like the park band, the strip stays empty
+     unless the sprites actually load. */
+  .parade{position:absolute;left:0;right:0;bottom:0;height:clamp(96px,21vh,156px);
+    z-index:1;pointer-events:none;overflow:hidden;
+    background-repeat:repeat-x;background-position:0 bottom;
+    background-size:auto 100%;image-rendering:pixelated}
+  /* left:0 is not decoration. Without it an absolutely positioned image falls
+     back to its STATIC position, which depends on the ones before it, and the
+     transform then offsets from somewhere unpredictable. */
+  .walker{position:absolute;left:0;bottom:6%;height:clamp(76px,15vh,132px);
+    will-change:transform}
+  /* Both frames are in the DOM and one is hidden, rather than one <img> whose
+     src is swapped. Swapping the src re-requests the file on every step: a
+     three-second load made 490 requests of sixteen files. */
+  .walker img{height:100%;width:auto;image-rendering:pixelated;display:none}
+  .walker img.on{display:block}
+  /* Standing still is better than sliding: with motion reduced the walkers
+     are drawn where they spawned and never move or change frame. */
+  @media (prefers-reduced-motion:reduce){ .walker{display:none} }
+  @media (max-height:560px){ .parade{display:none} }
   @media (prefers-reduced-motion:reduce){ #heroBoard{opacity:.1} }
 
   label.fld{display:block;margin:14px 0 6px}  /* look: shared panel-title rule */
@@ -1039,6 +1099,10 @@
   .graphhead{display:flex;justify-content:space-between;align-items:baseline;
     margin-bottom:7px;flex-wrap:wrap;gap:8px}
   /* .graphhead .title takes the shared panel-title rule */
+  /* The rail is ~360px: the hint beside the title would wrap unpredictably
+     and shove it around, so it has its own line and stays put. */
+  .graphhead{display:block}
+  .graphhead .ghint{display:block;font-size:13px;color:var(--muted);margin-top:3px}
   /* One height, always. It used to collapse when empty, which was right when
      this was a big band at the foot of the page — but here it would resize
      the board the moment a game started, and a board that jumps under your
@@ -1091,10 +1155,11 @@
 
 <!-- ───────── LOADING ───────── -->
 <section id="loadscreen">
-  <div class="load-piece">將</div>
+  <div class="loadscene" id="loadscene" aria-hidden="true"></div>
   <h2 class="pix-title sm">LOADING<span class="blink">_</span></h2>
   <div class="pix-bar"><div class="pix-bar-fill" id="barFill"></div></div>
   <div class="pix-body sm" id="loadLine">Booting the engines...</div>
+  <div class="parade" id="parade" aria-hidden="true"></div>
 </section>
 
 <div id="wipe"></div>
@@ -1233,21 +1298,22 @@
 
       <div class="graphpanel empty" id="graphPanel"
            title="Height = size of the lead, read by the engine after every move. Click or drag to jump the board to a moment.">
-        <div style="position:relative">
+        <!-- Titled at the top like every other panel in the column, and with
+             one line saying what the picture is: a chart of a quantity nobody
+             can name is just a shape. The sentence is what the panel's tooltip
+             said, which nobody hovers to read mid-game. -->
+        <div class="graphhead">
+          <span class="title">WHO IS AHEAD</span>
+          <span class="ghint">the lead, after every move</span>
+        </div>
+        <div class="chartwrap" style="position:relative">
           <canvas id="chart" width="1100" height="150"></canvas>
           <div class="tip" id="tip"></div>
         </div>
         <!-- the title repeated "WHO IS AHEAD" above the board and the two
              swatches repeated the colour code the whole page already uses;
              only the provenance of the numbers is worth the line -->
-        <!-- The title went away once, as a repeat of the strip above the
-             board. It is back because the layout moved: that strip is over the
-             board on the left and this panel is bottom-right, far enough apart
-             that the panel was arriving unlabelled. In Play nothing fills the
-             source slot, so without this the row under the chart was empty
-             too. -->
-        <div class="legend"><span class="title">WHO IS AHEAD</span>
-          <span class="src" id="srcTxt"></span></div>
+        <div class="legend"><span class="src" id="srcTxt"></span></div>
       </div>
     </div>
   </div>
@@ -3086,9 +3152,14 @@ function runLoading(){
   const fill=$('barFill'), line=$('loadLine');
   let pct=0, mi=0;
   line.textContent=LOAD_MSGS[0];
+  Parade.start();
   const iv=setInterval(()=>{
-    pct=Math.min(100, pct + (6+Math.random()*12));
+    // The parade's speed is this number: the walkers cross the screen exactly
+    // as the bar fills, so making them stroll rather than sprint means the
+    // loading lasts longer. About eight seconds at this step.
+    pct=Math.min(100, pct + (1.8+Math.random()*3.2));
     fill.style.width=pct+'%';
+    Parade.setProgress(pct);
     tick();
     const nm=Math.floor(pct/100*LOAD_MSGS.length);
     if(nm!==mi && nm<LOAD_MSGS.length){ mi=nm; line.textContent=LOAD_MSGS[mi]; }
@@ -3099,7 +3170,8 @@ function runLoading(){
   }, 260);
 }
 function wipeToApp(){
-  const wipe=$('wipe');
+  Parade.stop();                 // the strip is hidden from here on; without
+  const wipe=$('wipe');          // this its rAF loop would run for the session
   wipe.classList.add('cover');                  // black slides down to cover
   setTimeout(()=>{
     $('landing').classList.remove('show');
@@ -3124,6 +3196,204 @@ function wipeToApp(){
 const HERO_MOVES='21919091279798970010605001225040304062520224524224426454031454443444665604035646364668580313584838487181062877870726817108187181102081711323718114258171051471811405817105147181';
 /* The band shows itself only if the art is there, the same deal the
    portraits get: drop the file in, it appears; delete it, nothing breaks. */
+/* The loading-screen parade.
+   The walkers ARE the progress bar. They set off together from just off the
+   left edge when loading starts, and their position is driven by the loading
+   percentage rather than by a clock: at 100% every one of them has crossed
+   the right edge, so an empty pavement means the app is ready. That is the
+   whole reason this is not a timed animation -- a timed one would either run
+   out of street early or still have people walking after the bar filled.
+
+   The frame swap is driven by DISTANCE TRAVELLED, not by a timer. At a fixed
+   interval the feet would slide along the ground whenever the speed and the
+   step length disagreed, which is the one thing that makes a two-frame walk
+   look wrong. Nothing is drawn unless the sprites load, the same guard the
+   park band uses, so a missing asset leaves an empty strip rather than a row
+   of broken-image icons. */
+const Parade=(function(){
+  const WHO=['boy','girl','teen','twenties','thirties','forties',
+             'grandpa','grandma'];
+  const STEP_PX=15;              // ground covered per frame swap
+  const EXIT_PAD=150;            // how far past the right edge counts as gone
+  const ready=[];                // characters whose two frames both loaded
+  let raf=null, walkers=[], progress=0, target=0;
+  let dragonReady=false, dragon=null;
+
+  // The street behind them, on the same terms as the sprites: it is set only
+  // once the file has loaded, so a missing backdrop leaves the strip plain
+  // rather than showing a broken image. The scene is drawn at the walkers'
+  // own scale -- a bench is seat-high to them -- which is the whole reason
+  // the first version of it had to be thrown away.
+  // Two backdrops, each on its own terms. The scene fills the screen behind
+  // the bar; the street is the band the walkers' feet are actually on, and it
+  // tiles, so it stays separate rather than being painted into the scene.
+  (function scene(){
+    const probe=new Image();
+    probe.onload=()=>{
+      const el=document.getElementById('loadscene');
+      if(el) el.style.backgroundImage='url(assets/walkers/loadscene.png)';
+    };
+    probe.src='assets/walkers/loadscene.png';
+  })();
+
+  (function dragonArt(){
+    const probe=new Image();
+    probe.onload=()=>{ dragonReady=true; };
+    probe.src='assets/walkers/dragon.png';
+  })();
+
+  (function backdrop(){
+    const probe=new Image();
+    probe.onload=()=>{
+      const strip=document.getElementById('parade');
+      if(strip) strip.style.backgroundImage='url(assets/walkers/street.png)';
+    };
+    probe.src='assets/walkers/street.png';
+  })();
+
+  for(const name of WHO){
+    const a=new Image(), b=new Image();
+    let n=0;
+    const done=()=>{ if(++n===2) ready.push(name); };
+    a.onload=done; b.onload=done;
+    a.src=`assets/walkers/${name}_a.png`;
+    b.src=`assets/walkers/${name}_b.png`;
+  }
+
+  function shuffled(list){
+    const a=list.slice();
+    for(let i=a.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [a[i],a[j]]=[a[j],a[i]];
+    }
+    return a;
+  }
+
+  function build(strip){
+    strip.innerHTML='';
+    walkers=[];
+    for(const old of document.querySelectorAll('.dragon')) old.remove();
+    let back=0;                  // how far behind the left edge this one starts
+    for(const name of shuffled(ready)){
+      const el=document.createElement('div');
+      el.className='walker';
+      const fa=document.createElement('img'), fb=document.createElement('img');
+      fa.src=`assets/walkers/${name}_a.png`;
+      fb.src=`assets/walkers/${name}_b.png`;
+      fa.className='on';
+      el.append(fa, fb);
+      // A little spread in size, so eight sprites do not read as one sprite
+      // repeated. Kept narrow on purpose: they are a crowd on one pavement,
+      // not a line-up of different species.
+      const scale=0.92+Math.random()*0.16;
+      el.style.height=`calc(clamp(76px,15vh,132px) * ${scale.toFixed(3)})`;
+      el.style.zIndex=String(Math.round(scale*100));   // bigger reads nearer
+      el.style.bottom=(3+Math.random()*7).toFixed(1)+'%';
+      strip.appendChild(el);
+      walkers.push({
+        el, name, fa, fb, frame:'a', travelled:0, x:0,
+        start: -(60+back),
+        // Everyone covers their own distance over the SAME loading bar, so
+        // the pace differs without anyone being left behind: the exponent
+        // only bends the curve, and at progress 1 it is 1 for all of them.
+        bend: 0.86+Math.random()*0.3,
+        // ...and `clear` is the progress at which this one is fully gone.
+        // Without it they all left the screen at the same instant and the
+        // line bunched up into a single clump just before the edge, which
+        // is the opposite of what the staggered start was for. The one at
+        // the back clears at exactly 1, so the pavement empties when, and
+        // not before, the bar fills.
+        clear: 1
+      });
+      back += 26+Math.random()*52;        // close together, unevenly spaced
+    }
+    // The dragon is not one of the walkers: it lives on the loading screen,
+    // not in the strip, and it is gone before the bar finishes so that the
+    // thing which marks "ready" is still the pavement emptying.
+    dragon=null;
+    const screen=document.getElementById('loadscreen');
+    if(dragonReady && screen){
+      const el=document.createElement('img');
+      el.className='dragon';
+      el.src='assets/walkers/dragon.png';
+      el.setAttribute('aria-hidden','true');
+      screen.appendChild(el);
+      dragon={el, from:0.08, to:0.82};
+    }
+
+    const n=walkers.length;
+    walkers.forEach((k,i)=>{
+      k.clear = n===1 ? 1 : 0.78+0.22*(i/(n-1));
+    });
+  }
+
+  function place(w){
+    for(const k of walkers){
+      const dist=w+EXIT_PAD-k.start;
+      const p=Math.min(1, progress/k.clear);
+      const nx=k.start+Math.pow(p,k.bend)*dist;
+      const moved=nx-k.x;
+      k.x=nx;
+      if(moved>0){
+        k.travelled+=moved;
+        while(k.travelled>=STEP_PX){
+          k.travelled-=STEP_PX;
+          k.frame = k.frame==='a' ? 'b' : 'a';
+          k.fa.classList.toggle('on', k.frame==='a');
+          k.fb.classList.toggle('on', k.frame==='b');
+        }
+      }
+      k.el.style.transform=`translateX(${Math.round(k.x)}px)`;
+    }
+
+    if(dragon){
+      const screen=document.getElementById('loadscreen');
+      const sw=screen? screen.clientWidth : w;
+      const span=(progress-dragon.from)/(dragon.to-dragon.from);
+      const t=Math.max(0,Math.min(1,span));
+      const x=-320+t*(sw+640);
+      // One frame carried on a slow sway, which at sky distance reads as
+      // flight. Two frames would mean keeping a serpent identical across
+      // them, which is the failure that cost the walkers the most attempts.
+      const y=Math.sin(t*Math.PI*3)*14;
+      dragon.el.style.opacity = (span<0 || span>1) ? '0' : '1';
+      dragon.el.style.transform=`translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+    }
+  }
+
+  function frameStep(){
+    const strip=document.getElementById('parade');
+    if(!strip){ raf=null; return; }
+    // The bar jumps in steps; the walkers must not. Easing towards the
+    // reported percentage keeps the stride continuous between updates.
+    progress += (target-progress)*0.08;
+    if(target-progress<0.001) progress=target;
+    place(strip.clientWidth);
+    raf=requestAnimationFrame(frameStep);
+  }
+
+  return {
+    start(){
+      const strip=document.getElementById('parade');
+      if(!strip || raf!==null) return;
+      if(matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if(!ready.length) return;
+      progress=0; target=0;
+      build(strip);
+      place(strip.clientWidth);
+      raf=requestAnimationFrame(frameStep);
+    },
+    /* Called by the loader with the same percentage the bar is showing. */
+    setProgress(pct){ target=Math.max(0,Math.min(1,pct/100)); },
+    stop(){
+      if(raf!==null){ cancelAnimationFrame(raf); raf=null; }
+      for(const k of walkers) k.el.remove();
+      walkers=[];
+      if(dragon){ dragon.el.remove(); dragon=null; }
+    }
+  };
+})();
+
 (function parkBand(){
   const layers=[['parkFront','assets/landing/park.png',1],
                 ['parkBack','assets/landing/park-far.png',0.72]];
