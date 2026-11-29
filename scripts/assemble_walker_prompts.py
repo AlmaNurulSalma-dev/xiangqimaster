@@ -126,5 +126,16 @@ parts.append("## `street.png` — the backdrop\n\n"
              "80% of it; see PROMPTS.md for both checks and for the resize.\n\n"
              f"```\n{scene_style}\n\n{scene}\n```\n")
 
+
+# ...and an eighteenth: the picture behind the whole loading screen. It shares
+# the scene style block with the street, but not its composition -- the text
+# sits across this one's middle, so its middle has to stay empty.
+loadscene = section("### The prompt — prepend the scene style block")
+parts.append("## `loadscene.png` — behind the whole screen\n\n"
+             "Generated once. The middle band must stay empty sky: the bar\n"
+             "and the status line are drawn across it, and `cover` crops the\n"
+             "top on a tall window.\n\n"
+             f"```\n{scene_style}\n\n{loadscene}\n```\n")
+
 OUT.write_text("\n".join(parts), encoding="utf-8")
-print(f"wrote {OUT} -- {len(ORDER)*2 + 1} blocks, {len(OUT.read_text(encoding='utf-8')):,} chars")
+print(f"wrote {OUT} -- {len(ORDER)*2 + 2} blocks, {len(OUT.read_text(encoding='utf-8')):,} chars")

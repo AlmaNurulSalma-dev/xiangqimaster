@@ -329,7 +329,7 @@ decoration: the loader is a wide band across the middle of the screen, the
 walkers cross it left to right, and a tall image would be cropped to this
 anyway.
 
-### The two rules that matter more than the art
+### The three rules that matter more than the art
 
 **1. Scale is the contract, and it is the one that was got wrong.** The first
 version of this prompt asked for a whole street in one strip — pavement, hedge,
@@ -480,3 +480,94 @@ walker sprite onto the strip at the height the CSS gives it
 85% of the strip) and look at it beside the bench. If the walker is taller than
 the bench's back by more than about three times, the scene is drawn from too far
 away and no crop will save it.
+
+---
+
+## The scene behind the whole screen
+
+The street strip alone left the top two thirds of the loading screen as flat
+background colour. This is the picture that fills it: one image, behind the
+bar and the text, with the street band drawn over its bottom edge.
+
+It is a different job from the street, and the difference decides the whole
+composition: **the middle of this image is where the text goes.** The title,
+the bar and the status line sit across the centre. So the interesting parts
+belong at the top and along the lower third, and the middle has to be close to
+empty sky. A scene with its subject in the middle will fight the bar and lose.
+
+It is also seen from far away, which is why it can carry the things the street
+cannot: the Great Wall running over hills, a pagoda, a temple roof. Those are
+distant shapes here, not detail — and because they are distant, the scale
+problem that sank the first street does not arise.
+
+**It is cropped by `background-size:cover`**, so it must survive losing either
+the sides or the top depending on the window. Nothing important goes near an
+edge, and the horizon stays in the lower half so that what gets cropped is sky.
+
+### The prompt — prepend the scene style block, then this
+
+> SCENE, a distant landscape seen from far away. A wide landscape image, aspect
+> ratio 16:9, of the Chinese countryside outside an old city, early morning,
+> seen straight on with no perspective tilt, like the far background of a
+> side-scrolling game.
+>
+> COMPOSITION, which matters more than the subject: the top 20% and the middle
+> 45% of the image are EMPTY SKY, one flat pale cream, with nothing in them at
+> all — no clouds, no sun, no birds, no mist, no gradient. All the content sits
+> in the BOTTOM THIRD of the image, as a band of distant shapes along a low
+> horizon. Text will be drawn across the middle of this picture, so the middle
+> must stay empty and quiet.
+>
+> IN THAT BOTTOM BAND, from far to near, every element drawn as a FLAT
+> SILHOUETTE in two or three tones of muted blue-grey and muted jade, with
+> almost no interior detail, reading as shapes and not as architecture:
+> — Rolling hills, low and rounded, running the full width.
+> — The Great Wall following the ridgeline of those hills, drawn as a simple
+> crenellated line with two or three square watchtowers along it, small and
+> far away.
+> — One pagoda tower, seven tiers, a little taller than everything else,
+> standing off-centre and clearly to one side, never in the middle.
+> — A few temple and courtyard roofs with upturned eaves, in a row, low down.
+> — A scattering of distant treetops as plain rounded blobs between them.
+>
+> MOOD AND CONTRAST: very muted, low contrast, calm, washed out and hazy with
+> distance, like a quiet morning. The far shapes are PALER than the near ones,
+> never darker — distance fades things out. Nothing in this picture is bright,
+> saturated or sharp: it is a background that a loading bar and a line of text
+> are drawn on top of.
+>
+> ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no dragons,
+> no vehicles, no pavement, no road, no street furniture, no foreground objects
+> of any kind, no text, no numbers, no Chinese characters, no signage, no
+> banners, no logos, no watermark, no border, no frame, no vignette.
+>
+> Once more, because it decides everything else: the top two thirds are EMPTY
+> FLAT SKY and every shape sits low, in the bottom third.
+
+### About the dragon
+
+A dragon was asked for and is not in this prompt, deliberately. A dragon is a
+foreground subject: it is large, it is the brightest thing in any picture it is
+in, and it would sit exactly where the loading bar and the status line go.
+Putting one here costs the readability of the text the screen exists to show.
+
+If it is wanted, the place for it is the LANDING screen, which has a title and
+a button and much more room, or as a separate small sprite drawn in one corner
+of this scene rather than across it. Either is its own asset and its own
+prompt; it is not a change to this one.
+
+### Turning it into the file
+
+```python
+from PIL import Image
+im = Image.open("generated_scene.png").convert("RGB")
+im = im.resize((1920, round(1920 * im.height / im.width)), Image.BOX)
+im.quantize(colors=64).save("webapp/assets/walkers/loadscene.png", optimize=True)
+```
+
+Then check the two things that decide whether it works: open it and confirm the
+middle band really is empty, and that the horizon sits in the lower half, since
+`cover` crops the top on a tall window.
+
+---
+

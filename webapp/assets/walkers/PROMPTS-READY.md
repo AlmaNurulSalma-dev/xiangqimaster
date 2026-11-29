@@ -425,3 +425,41 @@ The strip must be seamless if repeated horizontally: the content at the far left
 
 Once more, because it decides everything else: this is a CLOSE eye-level view at human scale, not a view of a whole street. A standing adult would fill about 80% of the image height.
 ```
+
+## `loadscene.png` — behind the whole screen
+
+Generated once. The middle band must stay empty sky: the bar
+and the status line are drawn across it, and `cover` crops the
+top on a tall window.
+
+```
+SCENE STYLE: Pixel art in the style of a 16-bit side-scrolling game. Rendered as if drawn on a coarse pixel grid and then upscaled with nearest-neighbour: hard square pixels clearly visible, absolutely no anti-aliasing, no gradients, no blur, no soft shadows, no outline glow.
+
+Strictly limited palette — use only these colours: ink black #1b1b2b, obsidian #12121c, rice-paper cream #f4ecd8, cinnabar red #e23b2e, deep blue #3b5bdb, jade green #2f9e6b, brass #c08a3e, gold #e8c25a, straw #d9b96a, copper #b06a3b, white #ffffff. Use the muted end of it: the cream, the straw, the jade and the ink. The cinnabar red and the gold are the walkers' colours and must barely appear here, if at all.
+
+No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern must be abstract geometry only.
+
+This image IS the background and is not keyed out afterwards, so there is no flat magenta anywhere in it, and no transparency: every pixel is scenery.
+
+SCENE, a distant landscape seen from far away. A wide landscape image, aspect ratio 16:9, of the Chinese countryside outside an old city, early morning, seen straight on with no perspective tilt, like the far background of a side-scrolling game.
+
+COMPOSITION, which matters more than the subject: the top 20% and the middle 45% of the image are EMPTY SKY, one flat pale cream, with nothing in them at all — no clouds, no sun, no birds, no mist, no gradient. All the content sits in the BOTTOM THIRD of the image, as a band of distant shapes along a low horizon. Text will be drawn across the middle of this picture, so the middle must stay empty and quiet.
+
+IN THAT BOTTOM BAND, from far to near, every element drawn as a FLAT SILHOUETTE in two or three tones of muted blue-grey and muted jade, with almost no interior detail, reading as shapes and not as architecture:
+
+— Rolling hills, low and rounded, running the full width.
+
+— The Great Wall following the ridgeline of those hills, drawn as a simple crenellated line with two or three square watchtowers along it, small and far away.
+
+— One pagoda tower, seven tiers, a little taller than everything else, standing off-centre and clearly to one side, never in the middle.
+
+— A few temple and courtyard roofs with upturned eaves, in a row, low down.
+
+— A scattering of distant treetops as plain rounded blobs between them.
+
+MOOD AND CONTRAST: very muted, low contrast, calm, washed out and hazy with distance, like a quiet morning. The far shapes are PALER than the near ones, never darker — distance fades things out. Nothing in this picture is bright, saturated or sharp: it is a background that a loading bar and a line of text are drawn on top of.
+
+ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no dragons, no vehicles, no pavement, no road, no street furniture, no foreground objects of any kind, no text, no numbers, no Chinese characters, no signage, no banners, no logos, no watermark, no border, no frame, no vignette.
+
+Once more, because it decides everything else: the top two thirds are EMPTY FLAT SKY and every shape sits low, in the bottom third.
+```
