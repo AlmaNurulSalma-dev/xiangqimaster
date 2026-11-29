@@ -1,52 +1,58 @@
-# The sixteen sprites, and which pairs are actually usable
+# The sixteen walker sprites
 
-Built by `scripts/make_walker_sprites.py` from `raw/`. All sixteen exist at
-96px tall. **Six of the eight pairs are not animation-ready**, and the reason
-is worth writing down because the earlier record said all of them were fine.
+Built by `scripts/make_walker_sprites.py` from `raw/`. All sixteen are 96px
+tall; the two frames of a pair share one width and one scale factor, so the
+character cannot grow or shrink between them.
 
-Look at `PAIR-CHECK.png`: every pair at 3x, A beside B. That picture is what
-this file is reporting; it was made because no number caught this.
+**All eight pairs pass.** `PAIR-CHECK.png` is every pair at 3x, A beside B --
+the picture the verdicts were read off, kept so the reasoning does not depend
+on anyone's memory.
 
-| pair | verdict |
-|---|---|
-| **teen** | good — clear stride in A, closed stance in B, same size, props identical |
-| **forties** | good — same |
-| grandma | borderline — B's pose is right, but the figure is a few percent smaller than A |
-| boy | B is drawn larger than A and is still mid-stride |
-| girl | A and B are nearly the same picture; B never became a passing pose |
-| twenties | B still mid-stride; the board sits differently in the tote |
-| thirties | B is drawn larger, and the stool is held at a different angle |
-| grandpa | B is drawn larger; the birdcage and the board both move |
+| pair | source A | source B | sprite |
+|---|---|---|---|
+| boy | `raw/00` | `raw/35` | 88x96 |
+| girl | `raw/02` | `raw/36` | 66x96 |
+| teen | `raw/31` | `raw/34` | 51x96 |
+| twenties | `raw/06` | `raw/37` | 59x96 |
+| thirties | `raw/08` | `raw/38` | 58x96 |
+| forties | `raw/29` | `raw/33` | 55x96 |
+| grandpa | `raw/12` | `raw/39` | 63x96 |
+| grandma | `raw/14` | `raw/30` | 77x96 |
 
-## How the earlier record got this wrong
+## How this was judged, and why it had to change
 
-Every frame was judged **on its own**, and on its own every one of them is a
-decent picture. A walk cycle is not a property of a frame; it is a property of
-the pair. Nothing compared them until they were converted and set side by side,
-which is why six bad pairs sat in the notes as "accepted" for a whole session.
+An earlier build recorded all sixteen frames as accepted while six pairs were
+unusable. Every frame had been judged **on its own**, and on its own each was
+a decent picture. A walk cycle is a property of the PAIR. Nothing compared
+them until they were converted and set side by side, and then six failures
+were obvious at a glance.
 
-The frames that pass are the recent ones. `teen_b`, `forties_b` and
-`grandma_b` were generated after the prompt gained the leg-overlap rule and the
-"match the reference picture exactly" wording; `boy_b`, `girl_b`,
-`twenties_b`, `thirties_b` and `grandpa_b` all predate it. The pattern is the
-prompt's history, not the generator being unreliable.
+So the rule now is: convert, put A next to B, and look. Judging a frame alone
+is what produced the wrong record.
 
-## What is left
+## Two measurements that lied, and should not be trusted again
 
-Regenerate the B frame only, for boy, girl, twenties, thirties and grandpa,
-from the current `PROMPTS-READY.md`, attaching that character's accepted A
-frame as the reference image. The A frames are all fine and must not be
-touched.
+Both were invented during this work and both produced a false verdict. They
+are written down because a checker that is wrong is worse than no checker.
 
-grandma is a judgement call: the pose is right and only the scale is slightly
-off. Converting bottom-aligned hides most of it. Regenerate it only if the
-parade looks wrong once it is moving.
+1. **Leg gap as a fraction of figure width.** It says `boy_b` is still
+   mid-stride -- 34.1% against 33.0% for its A frame, no change at all. The
+   frame is fine: the number is measuring the **skipping rope**, whose loop
+   hangs in the same bottom band and opens a wide patch of background between
+   itself and the legs. Any character carrying something low breaks this
+   measurement.
 
-## A caution about the numbers
+2. **Bounding-box height ratio between frames.** Props are inside the box, so
+   grandma's raised fan and thirties' shouldered stool make it a measure of
+   the props, not of the character.
 
-An automated audit was run first -- leg gap as a fraction of figure width, and
-a blob count for stray figures. The blob count is sound. **The leg-gap
-threshold and the raw height ratio are not**: the thresholds were invented,
-and the height ratio is contaminated by props, because grandma's raised fan
-and thirties' shouldered stool are inside the bounding box. The verdicts above
-come from looking at `PAIR-CHECK.png`, not from those numbers.
+The converter's own shadow warning also fires on `thirties_a` -- bottom row 50
+of 58 columns. That one is a wide stride in long sandals, checked by eye at
+7x. The warning is honest about being a warning; it says to check, and the
+check came back clean.
+
+## Still open
+
+`grandma_b` is a few percent smaller than its A frame. Bottom-aligned
+conversion hides most of it. Leave it unless the parade looks wrong once it is
+moving.
