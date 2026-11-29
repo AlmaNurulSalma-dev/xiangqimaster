@@ -3213,6 +3213,17 @@ const HERO_MOVES='21919091279798970010605001225040304062520224524224426454031454
 const Parade=(function(){
   const WHO=['boy','girl','teen','twenties','thirties','forties',
              'grandpa','grandma'];
+  // How tall each one is, against a grown adult at 1. The children are
+  // children, the teenager is not quite grown, and both grandparents have
+  // lost a little height -- a parade of eight identically sized people reads
+  // as one sprite recoloured.
+  //
+  // These are heights of the SPRITE, not of the person, and the sprite
+  // includes whatever the character carries above their head. `thirties` is
+  // 0.95 rather than 1 for exactly that reason: the stool rides on his
+  // shoulder, so at a true adult height his head sat above everyone else's.
+  const TALL={boy:0.68, girl:0.65, teen:0.92, twenties:1, thirties:0.95,
+              forties:0.96, grandpa:0.90, grandma:0.84};
   const STEP_PX=15;              // ground covered per frame swap
   const EXIT_PAD=150;            // how far past the right edge counts as gone
   const ready=[];                // characters whose two frames both loaded
@@ -3282,10 +3293,9 @@ const Parade=(function(){
       fb.src=`assets/walkers/${name}_b.png`;
       fa.className='on';
       el.append(fa, fb);
-      // A little spread in size, so eight sprites do not read as one sprite
-      // repeated. Kept narrow on purpose: they are a crowd on one pavement,
-      // not a line-up of different species.
-      const scale=0.92+Math.random()*0.16;
+      // Their own height, plus a few per cent either way so that two adults
+      // are not the same person twice.
+      const scale=(TALL[name]||1)*(0.97+Math.random()*0.06);
       el.style.height=`calc(clamp(76px,15vh,132px) * ${scale.toFixed(3)})`;
       el.style.zIndex=String(Math.round(scale*100));   // bigger reads nearer
       el.style.bottom=(3+Math.random()*7).toFixed(1)+'%';
@@ -3293,19 +3303,15 @@ const Parade=(function(){
       walkers.push({
         el, name, fa, fb, frame:'a', travelled:0, x:0,
         start: -(60+back),
-        // Everyone covers their own distance over the SAME loading bar, so
-        // the pace differs without anyone being left behind: the exponent
-        // only bends the curve, and at progress 1 it is 1 for all of them.
-        bend: 0.86+Math.random()*0.3,
-        // ...and `clear` is the progress at which this one is fully gone.
-        // Without it they all left the screen at the same instant and the
-        // line bunched up into a single clump just before the edge, which
-        // is the opposite of what the staggered start was for. The one at
-        // the back clears at exactly 1, so the pavement empties when, and
-        // not before, the bar fills.
-        clear: 1
+        // A few per cent either way, never faster than 1, so the line drifts
+        // apart a little as it goes instead of moving like one object.
+        pace: 0.9+Math.random()*0.1
       });
-      back += 26+Math.random()*52;        // close together, unevenly spaced
+      // Far enough apart to read as eight people rather than a clump. The
+      // gap is measured behind the left edge, so widening it also means the
+      // one at the back has further to walk -- which the pace below accounts
+      // for rather than papering over.
+      back += 95+Math.random()*85;
     }
     // The dragon is not one of the walkers: it lives on the loading screen,
     // not in the strip, and it is gone before the bar finishes so that the
@@ -3321,17 +3327,26 @@ const Parade=(function(){
       dragon={el, from:0.08, to:0.82};
     }
 
-    const n=walkers.length;
-    walkers.forEach((k,i)=>{
-      k.clear = n===1 ? 1 : 0.78+0.22*(i/(n-1));
-    });
   }
 
   function place(w){
+    // One pace for the whole street. Each walker has a different distance to
+    // cover, because the one at the back starts furthest behind the edge, so
+    // giving them all the same finishing moment would make the back of the
+    // line sprint to catch up. Instead everybody covers ground at the same
+    // rate and they leave the screen one after another, which is what a line
+    // of people walking actually looks like.
+    //
+    // `reach` is the ground covered by the end of the bar. It is set by
+    // whoever needs the most of it -- furthest back, slowest -- so that the
+    // last one clears the far edge exactly as the bar fills, and nobody is
+    // still on the pavement afterwards.
+    let reach=0;
+    for(const k of walkers) reach=Math.max(reach, (w+EXIT_PAD-k.start)/k.pace);
+
     for(const k of walkers){
       const dist=w+EXIT_PAD-k.start;
-      const p=Math.min(1, progress/k.clear);
-      const nx=k.start+Math.pow(p,k.bend)*dist;
+      const nx=k.start+Math.min(dist, progress*reach*k.pace);
       const moved=nx-k.x;
       k.x=nx;
       if(moved>0){
