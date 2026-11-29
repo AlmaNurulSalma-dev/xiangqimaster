@@ -1009,7 +1009,7 @@
   /* The dragon crosses the sky above the title while the bar fills. It sits
      in front of the scene and behind the type, and it is hidden rather than
      frozen when motion is reduced, like the walkers. */
-  .dragon{position:absolute;left:0;top:11%;z-index:1;
+  .dragon{position:absolute;left:0;top:15%;z-index:1;
     height:clamp(44px,9vh,86px);width:auto;
     image-rendering:pixelated;will-change:transform;pointer-events:none}
   @media (prefers-reduced-motion:reduce){ .dragon{display:none} }
@@ -1035,11 +1035,17 @@
      walkers are sized to the people already drawn in it, so ours join that
      street rather than standing in front of it at a different scale. */
   .walker{position:absolute;left:0;bottom:3.5%;
-    height:clamp(48px,11.3vh,96px);will-change:transform}
+    height:clamp(52px,12.4vh,104px);will-change:transform}
   /* Both frames are in the DOM and one is hidden, rather than one <img> whose
      src is swapped. Swapping the src re-requests the file on every step: a
      three-second load made 490 requests of sixteen files. */
-  .walker img{height:100%;width:auto;image-rendering:pixelated;display:none}
+  /* NOT pixelated here, and this is the opposite of what pixel art usually
+     wants. These sprites are drawn at 96px for a figure while the backdrop's
+     own people are 34px, so ours are always being scaled DOWN to join that
+     street -- and nearest-neighbour downscaling does not average anything, it
+     throws away whole rows of pixels. That is what made them look rougher
+     than the backdrop beside them. A smooth downscale keeps the detail. */
+  .walker img{height:100%;width:auto;image-rendering:auto;display:none}
   .walker img.on{display:block}
   /* Standing still is better than sliding: with motion reduced the walkers
      are drawn where they spawned and never move or change frame. */
@@ -3171,7 +3177,7 @@ function runLoading(){
     // The parade's speed is this number: the walkers cross the screen exactly
     // as the bar fills, so making them stroll rather than sprint means the
     // loading lasts longer. About eight seconds at this step.
-    pct=Math.min(100, pct + (1.8+Math.random()*3.2));
+    pct=Math.min(100, pct + (2.4+Math.random()*4.2));
     fill.style.width=pct+'%';
     Parade.setProgress(pct);
     tick();
@@ -3305,7 +3311,7 @@ const Parade=(function(){
       // is set per walker because each one has their own, and an inline rule
       // beats the sheet. Leaving the old clamp here was why changing .walker
       // in the CSS did nothing at all.
-      el.style.height=`calc(clamp(48px,11.3vh,96px) * ${scale.toFixed(3)})`;
+      el.style.height=`calc(clamp(52px,12.4vh,104px) * ${scale.toFixed(3)})`;
       el.style.zIndex=String(Math.round(scale*100));   // bigger reads nearer
       // A touch of depth, no more. This used to be 3-7% of a shallow band;
       // across the whole screen that same range spread their feet over 26px
@@ -3323,7 +3329,7 @@ const Parade=(function(){
       // gap is measured behind the left edge, so widening it also means the
       // one at the back has further to walk -- which the pace below accounts
       // for rather than papering over.
-      back += 95+Math.random()*85;
+      back += 150+Math.random()*120;
     }
     // The dragon is not one of the walkers: it lives on the loading screen,
     // not in the strip, and it is gone before the bar finishes so that the
@@ -3391,7 +3397,14 @@ const Parade=(function(){
       // regular rise and fall, and the eye reads regular motion as a machine
       // within about two passes. The second, shorter wave is a third of the
       // height and never lines up with the first, so no two rises look alike.
-      const y=Math.sin(t*Math.PI*5)*26 + Math.sin(t*Math.PI*13.7)*9;
+      // Three waves, longest first. One sine is a machine; two were better
+      // but still visibly a pattern over a crossing this long. The lengths
+      // are irrational multiples of each other, so the curve never repeats
+      // within one pass -- it rises, hangs, and falls differently each time,
+      // which is what reads as gliding rather than bobbing.
+      const y=Math.sin(t*Math.PI*2.4)*40
+            + Math.sin(t*Math.PI*6.3+1.1)*14
+            + Math.sin(t*Math.PI*15.7+2.2)*5;
       dragon.el.style.opacity = (span<0 || span>1) ? '0' : '1';
       dragon.el.style.transform=`translate(${Math.round(x)}px, ${Math.round(y)}px)`;
     }
