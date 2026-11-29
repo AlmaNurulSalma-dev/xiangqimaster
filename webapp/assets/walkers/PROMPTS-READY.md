@@ -490,3 +490,40 @@ The background must be one completely flat solid magenta #ff00ff filling every p
 
 No lettering, no numbers, no Chinese characters, no signature, no watermark. Exactly ONE dragon in the picture: one head, one body, one tail, and nothing else — not a sprite sheet, not a row of poses, not a pattern.
 ```
+
+## `loadstreet.png` — one picture instead of two
+
+A CLOSE view: two or three shopfronts across the width, an
+adult a fifth of the image height, bottom 22% empty pavement.
+
+```
+SCENE STYLE: Pixel art in the style of a 16-bit side-scrolling game. Rendered as if drawn on a coarse pixel grid and then upscaled with nearest-neighbour: hard square pixels clearly visible, absolutely no anti-aliasing, no gradients, no blur, no soft shadows, no outline glow.
+
+Strictly limited palette — use only these colours: ink black #1b1b2b, obsidian #12121c, rice-paper cream #f4ecd8, cinnabar red #e23b2e, deep blue #3b5bdb, jade green #2f9e6b, brass #c08a3e, gold #e8c25a, straw #d9b96a, copper #b06a3b, white #ffffff. Use the muted end of it: the cream, the straw, the jade and the ink. The cinnabar red and the gold are the walkers' colours and must barely appear here, if at all.
+
+No lettering, no numbers, no Chinese characters, no signage, no logos, no signature, no watermark anywhere in the image. Any pattern must be abstract geometry only.
+
+This image IS the background and is not keyed out afterwards, so there is no flat magenta anywhere in it, and no transparency: every pixel is scenery.
+
+SCENE, no people in it. A wide image, aspect ratio 16:9, of a street of old shophouses in a Chinese city, seen straight on from the side like the backdrop of a side-scrolling game. Flat side-on elevation, no perspective vanishing point, no vanishing lines, no camera tilt.
+
+SCALE, which decides everything else: this is a CLOSE view. An adult person standing on the pavement at the bottom would be about a fifth of the image height — roughly as tall as one storey of the buildings. Only TWO OR THREE shopfronts fit across the whole width. If you find yourself drawing a long row of small buildings, the view is too far away.
+
+COMPOSITION IN HORIZONTAL BANDS, measured from the top:
+
+— The top 8% is a sliver of plain sky, flat and empty.
+
+— From 8% to 30% is the upper storey of the shophouses: shuttered wooden windows in even rows, plain balcony rails, a tiled eave along the top.
+
+— From 30% to 55% is open and quiet: plain wall, a band of hanging red lanterns strung along the shopfronts, and a cloth awning or two. The loading bar and the title are drawn across this band, so keep it calm and free of busy detail.
+
+— From 55% to 78% is the shopfront itself at street level: open doorways as plain dark rectangles, a counter, stacked crates, two or three potted plants, a bicycle leaning against the wall.
+
+— The bottom 22% is a flat paved footpath in pale warm grey, large square slabs with simple darker grout lines, perfectly level, running the full width with no steps and no obstacles. Nothing stands on it — this is where the people walk.
+
+COLOUR: the shophouse fronts are muted cinnabar red with brass and straw details and ink-black timber; the lanterns are the same red. Keep it warm but HELD BACK — this is a background with figures and type in front of it, so no element may be brighter or more saturated than a walking figure would be.
+
+ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no vehicles, no text, no numbers, no Chinese characters, no shop signs, no banners, no posters, no brand marks or logos of any kind, no watermark, no border, no frame, no vignette. Shop signs must be drawn as BLANK coloured boards with nothing written on them.
+
+Once more: a CLOSE view, two or three shopfronts across the whole width, an adult would be a fifth of the image height, and the bottom 22% is empty pavement.
+```

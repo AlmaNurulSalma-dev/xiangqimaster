@@ -1003,7 +1003,12 @@
   .loadscene{position:absolute;top:0;left:0;right:0;
     bottom:clamp(96px,21vh,156px);z-index:0;background-repeat:no-repeat;
     background-position:center bottom;background-size:cover;
-    image-rendering:pixelated}
+    image-rendering:pixelated;
+    /* Washed back towards the page colour so the figures in front of it are
+       the saturated thing on screen. The sprites themselves are untouched:
+       fading a character to make it stand out is backwards, and dimming an
+       eight-colour sprite muddies it. */
+    opacity:.86}
   /* Where the parade is hidden there is no band to sit on. */
   @media (max-height:560px){ .loadscene{bottom:0} }
   /* The dragon crosses the sky above the title while the bar fills. It sits
@@ -1032,8 +1037,13 @@
   /* left:0 is not decoration. Without it an absolutely positioned image falls
      back to its STATIC position, which depends on the ones before it, and the
      transform then offsets from somewhere unpredictable. */
+  /* The same wash over the street, laid on as a sheet inside the strip so
+     that it covers the backdrop and NOT the walkers standing on it. Putting
+     a filter on .parade itself would have dimmed the people too. */
+  .parade::before{content:'';position:absolute;inset:0;z-index:0;
+    background:var(--bg);opacity:.16;pointer-events:none}
   .walker{position:absolute;left:0;bottom:6%;height:clamp(76px,15vh,132px);
-    will-change:transform}
+    z-index:1;will-change:transform}
   /* Both frames are in the DOM and one is hidden, rather than one <img> whose
      src is swapped. Swapping the src re-requests the file on every step: a
      three-second load made 490 requests of sixteen files. */

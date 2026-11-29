@@ -576,7 +576,108 @@ edge, and the horizon stays in the lower half so that what gets cropped is sky.
 > shape sits between 55% and 75% of the image height, and the bottom quarter is
 > plain empty ground.
 
-### The dragon
+## One picture instead of two
+
+The scene and the street are two files in two styles, and it shows: measured,
+the scene averages 0.141 saturation at lightness 219, the street 0.191 at 173.
+One is pale haze, the other is flat and solid. No amount of tuning the seam
+fixes that, because the seam is not the problem — having two pictures is.
+
+This replaces both with a single full-screen scene that contains its own
+pavement. The walkers then stand on ground that is part of the same drawing,
+there is no join to disguise, and there is only one style because there is only
+one picture.
+
+### The number that makes it work
+
+Everything here follows from one measurement. The walkers render at
+`clamp(76px,15vh,132px)`. On a 640px-tall window that is 132px, so an adult is
+about **21% of the screen height**. The scene must be drawn so that a person
+standing on its pavement would be that tall — which means it is a CLOSE view:
+two or three shopfronts across the whole width, not a row of twenty.
+
+This is the same lesson as the first street, which was drawn five times too far
+away, and it is worth stating why a found picture cannot be rescued by zooming
+in. A reference image with people at 6.4% of its height needs 3.3x magnification
+to reach 21%. At that zoom a 734px-wide source shows only 224 source pixels
+across a 1000px screen — 4.5 screen pixels per source pixel, so the backdrop's
+pixels end up four times the size of the walkers' own. The result is not a
+stylish backdrop, it is a blurred one standing behind sharp sprites.
+
+### Keeping the walkers readable
+
+Not by fading them. The figures are eight-colour sprites and dimming one turns
+it to mud; a character made less visible to make it stand out is backwards.
+Instead the backdrop is washed towards the page colour behind them — the scene
+at 86% opacity, and a sheet of the page colour at 16% over the street, laid
+inside the strip so it covers the backdrop and not the people walking on it.
+The sprites themselves are never touched.
+
+### The street prompt — prepend the scene style block, then this
+
+> SCENE, no people in it. A wide image, aspect ratio 16:9, of a street of old
+> shophouses in a Chinese city, seen straight on from the side like the
+> backdrop of a side-scrolling game. Flat side-on elevation, no perspective
+> vanishing point, no vanishing lines, no camera tilt.
+>
+> SCALE, which decides everything else: this is a CLOSE view. An adult person
+> standing on the pavement at the bottom would be about a fifth of the image
+> height — roughly as tall as one storey of the buildings. Only TWO OR THREE
+> shopfronts fit across the whole width. If you find yourself drawing a long
+> row of small buildings, the view is too far away.
+>
+> COMPOSITION IN HORIZONTAL BANDS, measured from the top:
+> — The top 8% is a sliver of plain sky, flat and empty.
+> — From 8% to 30% is the upper storey of the shophouses: shuttered wooden
+> windows in even rows, plain balcony rails, a tiled eave along the top.
+> — From 30% to 55% is open and quiet: plain wall, a band of hanging red
+> lanterns strung along the shopfronts, and a cloth awning or two. The loading
+> bar and the title are drawn across this band, so keep it calm and free of
+> busy detail.
+> — From 55% to 78% is the shopfront itself at street level: open doorways as
+> plain dark rectangles, a counter, stacked crates, two or three potted plants,
+> a bicycle leaning against the wall.
+> — The bottom 22% is a flat paved footpath in pale warm grey, large square
+> slabs with simple darker grout lines, perfectly level, running the full width
+> with no steps and no obstacles. Nothing stands on it — this is where the
+> people walk.
+>
+> COLOUR: the shophouse fronts are muted cinnabar red with brass and straw
+> details and ink-black timber; the lanterns are the same red. Keep it warm but
+> HELD BACK — this is a background with figures and type in front of it, so no
+> element may be brighter or more saturated than a walking figure would be.
+>
+> ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no vehicles,
+> no text, no numbers, no Chinese characters, no shop signs, no banners, no
+> posters, no brand marks or logos of any kind, no watermark, no border, no
+> frame, no vignette. Shop signs must be drawn as BLANK coloured boards with
+> nothing written on them.
+>
+> Once more: a CLOSE view, two or three shopfronts across the whole width, an
+> adult would be a fifth of the image height, and the bottom 22% is empty
+> pavement.
+
+### Turning it into the file
+
+```python
+from PIL import Image
+im = Image.open("generated_scene.png").convert("RGB")
+im = im.resize((1920, round(1920 * im.height / im.width)), Image.BOX)
+im.quantize(colors=64).save("webapp/assets/walkers/loadstreet.png", optimize=True)
+```
+
+Then check the scale the way the street was checked: composite one walker
+sprite at 21% of the image height and stand it on the pavement. If its head
+reaches past the first-floor windows, the scene is drawn too close; if it does
+not reach the top of the shopfront doorway, too far.
+
+When this file exists the wiring is small: the loading screen stops painting
+`street.png` into the strip and points `.loadscene` at this instead, with the
+strip left as the invisible lane the sprites walk along.
+
+---
+
+### The dragon### The dragon
 
 A dragon crosses the sky once while the loading bar fills, above the title,
 while the walkers cross the pavement below. The two are deliberately not an

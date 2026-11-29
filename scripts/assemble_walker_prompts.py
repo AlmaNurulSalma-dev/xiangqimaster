@@ -147,5 +147,14 @@ parts.append("## `dragon.png` — crosses the sky once\n\n"
              "nearly horizontal. Keyed out of magenta like the walkers.\n\n"
              f"```\n{dragon}\n```\n")
 
+
+# ...and a twentieth: the single full-screen street meant to replace both
+# the scene and the street band, drawn at the walkers' own scale.
+loadstreet = section("### The street prompt — prepend the scene style block")
+parts.append("## `loadstreet.png` — one picture instead of two\n\n"
+             "A CLOSE view: two or three shopfronts across the width, an\n"
+             "adult a fifth of the image height, bottom 22% empty pavement.\n\n"
+             f"```\n{scene_style}\n\n{loadstreet}\n```\n")
+
 OUT.write_text("\n".join(parts), encoding="utf-8")
-print(f"wrote {OUT} -- {len(ORDER)*2 + 3} blocks, {len(OUT.read_text(encoding='utf-8')):,} chars")
+print(f"wrote {OUT} -- {len(ORDER)*2 + 4} blocks, {len(OUT.read_text(encoding='utf-8')):,} chars")
