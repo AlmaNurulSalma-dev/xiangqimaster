@@ -320,6 +320,11 @@ means a shadow survived.
 
 ## The street they walk along
 
+**Superseded.** `street.png` and `loadscene.png` are gone: one picture replaced
+both (see *One picture instead of two*, below). This section is kept because it
+is where the scale lesson is recorded, and because the scene style block it
+defines is still used.
+
 Eight people walking in a void looks like a sprite sheet, not a place. They
 need a pavement under them and something behind it.
 
@@ -484,6 +489,9 @@ away and no crop will save it.
 ---
 
 ## The scene behind the whole screen
+
+**Superseded** by *One picture instead of two*, below. Kept for the composition
+reasoning, which the replacement inherits.
 
 The street strip alone left the top two thirds of the loading screen as flat
 background colour. This is the picture that fills it: one image, behind the
