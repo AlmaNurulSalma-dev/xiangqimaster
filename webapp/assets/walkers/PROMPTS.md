@@ -576,17 +576,69 @@ edge, and the horizon stays in the lower half so that what gets cropped is sky.
 > shape sits between 55% and 75% of the image height, and the bottom quarter is
 > plain empty ground.
 
-### About the dragon
+### The dragon
 
-A dragon was asked for and is not in this prompt, deliberately. A dragon is a
-foreground subject: it is large, it is the brightest thing in any picture it is
-in, and it would sit exactly where the loading bar and the status line go.
-Putting one here costs the readability of the text the screen exists to show.
+A dragon crosses the sky once while the loading bar fills, above the title,
+while the walkers cross the pavement below. The two are deliberately not an
+either/or: the walkers are the claim this project rests on — *everybody plays
+this game* — and the dragon is the spectacle. Put on different depths, one high
+and slow, one low and near, they read as one scene with distance in it. A
+dragon alone in an empty sky would feel emptier, not grander.
 
-If it is wanted, the place for it is the LANDING screen, which has a title and
-a button and much more room, or as a separate small sprite drawn in one corner
-of this scene rather than across it. Either is its own asset and its own
-prompt; it is not a change to this one.
+It flies in the band ABOVE the title, enters at 8% of the loading and is gone
+by 82% — before the bar finishes, so that the thing which marks "ready" is
+still the pavement emptying.
+
+**One frame, not two.** A serpentine body that undulates properly needs several
+frames, and keeping a character identical across frames is exactly what cost
+this project the most generate attempts: all eight walkers' B frames came back
+as duplicates the first time round. At sky distance a single frame carried on a
+slow vertical sway reads as flight perfectly well. If it ever looks stiff, the
+cheap next step is a second frame that differs ONLY in the wings, nothing else.
+
+It is a sprite, not scenery, so it is keyed out like the walkers: flat magenta
+background, nothing else.
+
+#### The prompt — complete on its own
+
+The walkers' style block is not prepended here. Most of it describes a human
+figure in strict profile with one eye showing, which would only confuse a
+four-legged serpent; what it contributes — the pixel rendering, the palette,
+the magenta key and the ban on lettering — is written into the block below
+instead.
+
+> A Chinese dragon in flight, seen from the side, facing and moving to the
+> viewer's RIGHT. One single long serpentine creature filling a wide image:
+> a long snake-like body held in two or three shallow S-curves, four short legs
+> with clawed feet tucked up beneath it, a horned deer-like head with whiskers
+> trailing back, a mane and a fringe running along its spine, and a tapering
+> tail. It is flying level, not rearing, not coiled into a circle, not seen from
+> below.
+>
+> Drawn in flat cinnabar red #e23b2e for the body with gold #e8c25a along the
+> mane, the whiskers, the horns and the claws, outlined in ink black #1b1b2b.
+> Hard square pixels, no anti-aliasing, no gradients, no glow, no fire, no
+> smoke, no clouds and no sparkles anywhere.
+>
+> The whole creature fits inside the image with a small even margin all round,
+> and the image is WIDE — about four times as wide as it is tall — because the
+> body is long and nearly horizontal.
+>
+> The background must be one completely flat solid magenta #ff00ff filling every
+> pixel that is not the dragon. No scenery, no ground, no shadow, no texture, no
+> border. Magenta must appear nowhere on the dragon itself.
+>
+> No lettering, no numbers, no Chinese characters, no signature, no watermark.
+> Exactly ONE dragon in the picture: one head, one body, one tail, and nothing
+> else — not a sprite sheet, not a row of poses, not a pattern.
+
+#### Turning it into the file
+
+The same key-out as the walkers, since the background is the same magenta —
+see `scripts/` for the converter, or the snippet in this file. Save it as
+`webapp/assets/walkers/dragon.png`. Nothing else has to change: the loading
+screen already looks for that path and simply does not draw a dragon when the
+file is absent.
 
 ### Turning it into the file
 

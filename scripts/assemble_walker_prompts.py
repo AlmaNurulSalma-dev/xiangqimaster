@@ -137,5 +137,15 @@ parts.append("## `loadscene.png` — behind the whole screen\n\n"
              "top on a tall window.\n\n"
              f"```\n{scene_style}\n\n{loadscene}\n```\n")
 
+
+# ...and a nineteenth: the dragon that crosses the sky while the bar fills.
+# It is complete on its own -- see PROMPTS.md for why the walkers' style
+# block is not prepended to it.
+dragon = section("#### The prompt — complete on its own")
+parts.append("## `dragon.png` — crosses the sky once\n\n"
+             "One frame, not two, and a wide image: the body is long and\n"
+             "nearly horizontal. Keyed out of magenta like the walkers.\n\n"
+             f"```\n{dragon}\n```\n")
+
 OUT.write_text("\n".join(parts), encoding="utf-8")
-print(f"wrote {OUT} -- {len(ORDER)*2 + 2} blocks, {len(OUT.read_text(encoding='utf-8')):,} chars")
+print(f"wrote {OUT} -- {len(ORDER)*2 + 3} blocks, {len(OUT.read_text(encoding='utf-8')):,} chars")

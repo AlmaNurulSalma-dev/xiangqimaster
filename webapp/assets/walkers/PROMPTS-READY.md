@@ -473,3 +473,20 @@ ABSOLUTELY NOT IN THIS IMAGE: no people, no figures, no animals, no dragons, no 
 
 Once more, because it decides everything else: the top 45% is EMPTY SKY, every shape sits between 55% and 75% of the image height, and the bottom quarter is plain empty ground.
 ```
+
+## `dragon.png` — crosses the sky once
+
+One frame, not two, and a wide image: the body is long and
+nearly horizontal. Keyed out of magenta like the walkers.
+
+```
+A Chinese dragon in flight, seen from the side, facing and moving to the viewer's RIGHT. One single long serpentine creature filling a wide image: a long snake-like body held in two or three shallow S-curves, four short legs with clawed feet tucked up beneath it, a horned deer-like head with whiskers trailing back, a mane and a fringe running along its spine, and a tapering tail. It is flying level, not rearing, not coiled into a circle, not seen from below.
+
+Drawn in flat cinnabar red #e23b2e for the body with gold #e8c25a along the mane, the whiskers, the horns and the claws, outlined in ink black #1b1b2b. Hard square pixels, no anti-aliasing, no gradients, no glow, no fire, no smoke, no clouds and no sparkles anywhere.
+
+The whole creature fits inside the image with a small even margin all round, and the image is WIDE — about four times as wide as it is tall — because the body is long and nearly horizontal.
+
+The background must be one completely flat solid magenta #ff00ff filling every pixel that is not the dragon. No scenery, no ground, no shadow, no texture, no border. Magenta must appear nowhere on the dragon itself.
+
+No lettering, no numbers, no Chinese characters, no signature, no watermark. Exactly ONE dragon in the picture: one head, one body, one tail, and nothing else — not a sprite sheet, not a row of poses, not a pattern.
+```
