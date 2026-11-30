@@ -252,7 +252,7 @@ def mk_eq(markup, num, width):
     return [t]
 
 
-def fig_parts(path, width, num, caption, scale=1.0):
+def fig_parts(path, width, num, caption, scale=1.0, fill=False):
     full = os.path.join(ROOT, path.replace("/", os.sep))
     with PILImage.open(full) as im:
         iw, ih = im.size
@@ -262,7 +262,7 @@ def fig_parts(path, width, num, caption, scale=1.0):
     # 159 pt column and then stretched to a 248 pt one is magnified by half
     # again, and its lettering arrives bigger than the body text around it,
     # which is what made two of these look wrong on the page.
-    if dpi:
+    if dpi and not fill:
         natural = iw * 72.0 / dpi * scale
         if natural < w:
             w = natural
@@ -405,14 +405,20 @@ def build():
             # "inline:0.75" prints the figure at three quarters of the width it
             # would otherwise take. Used where a figure is legible smaller and
             # its lettering would otherwise dwarf the body text.
-            scale = 1.0
+            scale, fill = 1.0, False
             if ":" in kind:
-                kind, frac = kind.split(":", 1)
-                scale = float(frac)
+                kind, how = kind.split(":", 1)
+                # "fill" overrides the natural-size cap, for a figure that is
+                # meant to line up with the text block rather than sit inside
+                # it. Everything else is a fraction of the available width.
+                if how == "fill":
+                    fill = True
+                else:
+                    scale = float(how)
             fign += 1
             if kind == "span":
                 spann += 1
-                img, capp, h = fig_parts(path, SPANW, fign, cap, scale)
+                img, capp, h = fig_parts(path, SPANW, fign, cap, scale, fill)
                 _, ch = capp.wrap(SPANW, 400)
                 top = h + ch + 13
                 tid = "sp%d" % spann
@@ -444,7 +450,7 @@ def build():
                     story += [NextPageTemplate(tid), PageBreak(), img, capp,
                               FrameBreak(), NextPageTemplate("main")]
             else:
-                img, capp, h = fig_parts(path, COLW, fign, cap, scale)
+                img, capp, h = fig_parts(path, COLW, fign, cap, scale, fill)
                 story += [Spacer(1, 4), KeepTogether([img, capp]), Spacer(1, 7)]
             i += 1
         elif s2.startswith("@EQ "):

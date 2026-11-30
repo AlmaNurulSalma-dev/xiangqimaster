@@ -174,11 +174,11 @@ function pngSize(file) {
   return size;
 }
 
-function figure(file, scale = 1) {
+function figure(file, scale = 1, fill = false) {
   const full = path.join(ROOT, file.replace(/\//g, path.sep));
   const { w, h, dpi } = pngSize(full);
   let width = Math.round(CONTENT_PX * scale);
-  if (dpi) width = Math.min(width, Math.round(w * 96 / dpi * scale));
+  if (dpi && !fill) width = Math.min(width, Math.round(w * 96 / dpi * scale));
   let height = Math.round(width * h / w);
   if (height > MAX_IMG_PX) {
     height = MAX_IMG_PX;
@@ -228,9 +228,11 @@ for (let i = 0; i < lines.length; i++) {
     const p = s.slice(5).split('|');
     const file = p[2].trim(), caption = p.slice(3).join('|').trim();
     const kind = p[0].trim();
-    const scale = kind.includes(':') ? parseFloat(kind.split(':')[1]) : 1;
+    const how = kind.includes(':') ? kind.split(':')[1] : null;
+    const fill = how === 'fill';
+    const scale = how && !fill ? parseFloat(how) : 1;
     fign += 1;
-    body.push(figure(file, scale));
+    body.push(figure(file, scale, fill));
     body.push(CAP(`Figure ${fign}. ${caption}`));
   } else if (s.startsWith('@TABLE ')) {
     flush();
