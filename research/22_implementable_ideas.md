@@ -1,8 +1,8 @@
 # Analysing Why Search Helps in Xiangqi: Policy Sharpening and Non-Transitivity Measurements on an Existing Agent Pool
 
 @META Alma Nurul Salma (L25020007)
-@META School of Information Engineering, Nanjing Xiaozhuang University
-@META Supervisor: Prof. Wu
+@META 南京晓庄学院 (Nanjing Xiaozhuang University)
+@META Supervisor: Prof. 吴海勇
 
 @ABSTRACT
 We compare four decision-making paradigms for Xiangqi, adversarial search, imitation of human play, self-play reinforcement learning and search guided by a learned network, over one shared environment and one shared evaluation league. The rating table alone does not settle the question the project set out to answer: search guided by a learned network leads imitation by 93.8 Elo, but at 80 games per agent the intervals are 92.1 and 79.8 and overlap substantially, so the original hypothesis is not established by playing strength. We therefore ask what else the existing agents can be made to reveal. Nine analyses drawn from two recent papers are assessed against the checkpoints already trained. Five measure whether search and reinforcement learning discover behaviour a base policy lacks or merely sharpen what it already contains, and four measure whether the paradigms form a strength ordering at all or a set of mutually beating strategies. All nine run on existing checkpoints and cost between minutes and a day each; none requires training a new model. Four further analyses from the same papers are out of reach, and the compute each would need is stated rather than estimated. We also report a confound that reached three earlier documents before the training code was read: warm-starting the reinforcement-learning agent transfers only the shared body of the network, so the 244.7 Elo gap between imitation and that agent is not reinforcement learning degrading an imitation policy. The joint league that would make ratings comparable across pools is 30 of 55 pairs complete and still running.
@@ -55,49 +55,23 @@ applying that standard to its own numbers is not optional.
 
 ## II. Related Work
 
-Both papers were recommended by the supervisor, and both are freely available. Their identifying details are given below because the venue of the first is frequently misreported.
+Both papers were recommended by the supervisor, and both are freely available.
 
-@TABLE t1|The two recommended papers. The venue of the first is often misreported; it is TMLR, not a conference.
-| Field | JiangJun | Tsinghua paper |
-|---|---|---|
-| Title | JiangJun: Mastering Xiangqi by Tackling Non-Transitivity in Two-Player Zero-Sum Games | Does Reinforcement Learning Really Incentivize Reasoning Capacity in LLMs Beyond the Base Model? |
-| First author | Yang Li et al. | Yang Yue et al. |
-| Venue | Transactions on Machine Learning Research (TMLR), July 2023. Reviewed on OpenReview, forum id MMsyqXIJuk. | NeurIPS 2025, accepted as an Oral. Also best paper at the ICML 2025 AI4MATH workshop. |
-| arXiv | 2308.04719, 28 pages | 2504.13837, v1 April 2025 through v5 November 2025 |
+The first is JiangJun, by Yang Li and colleagues, which trains a Xiangqi agent by explicitly attacking non-transitivity rather than assuming a ladder of strength. Its venue is frequently misreported: it appeared in *Transactions on Machine Learning Research* in July 2023, not at a conference, and its OpenReview record under forum id MMsyqXIJuk carries the reviews. The arXiv version, 2308.04719, runs to 28 pages.
 
-- JiangJun, abstract and PDF: https://arxiv.org/abs/2308.04719
-- JiangJun, direct PDF: https://arxiv.org/pdf/2308.04719
-- JiangJun, OpenReview record with the reviews: https://openreview.net/forum?id=MMsyqXIJuk
-- Tsinghua paper, abstract and PDF: https://arxiv.org/abs/2504.13837
-- Tsinghua paper, direct PDF: https://arxiv.org/pdf/2504.13837
-Three further papers are referred to below because the two above build on them. They are listed here so that no reference in this document is unexplained.
+The second asks whether reinforcement learning with verifiable rewards extends a language model's reasoning beyond what its base model can already produce, and answers that it does not. It is by Yang Yue and colleagues, was accepted at NeurIPS 2025 as an Oral and took best paper at the ICML 2025 AI4MATH workshop; the arXiv version is 2504.13837. For brevity it is called the Tsinghua paper throughout.
 
-@TABLE t2|Supporting references, with verified venues.
-| Paper | Identity | Why it appears here |
-|---|---|---|
-| Czarnecki et al., Real World Games Look Like Spinning Tops | NeurIPS 2020, arXiv:2004.09468 | The source of Nash clustering and of the spinning-top picture of a strategy space, both reused by JiangJun |
-| Lanctot et al., A Unified Game-Theoretic Approach to Multiagent Reinforcement Learning | NIPS 2017, arXiv:1711.00832 | Introduces PSRO, the population training method JiangJun builds on |
-| Hoffmann et al., Training Compute-Optimal Large Language Models | NeurIPS 2022, arXiv:2203.15556. The proceedings title differs from the arXiv title | The model of a paper that measures rather than improves, which is the style the Tsinghua paper follows |
+Three further papers are referred to below because the two above build on them, and are listed here so that no reference in this report is unexplained. Czarnecki and colleagues, *Real World Games Look Like Spinning Tops* (NeurIPS 2020, arXiv:2004.09468), is the source both of Nash clustering and of the spinning-top picture of a strategy space, both of which JiangJun reuses. Lanctot and colleagues (NIPS 2017, arXiv:1711.00832) introduce PSRO, the population training method JiangJun builds on. Hoffmann and colleagues, on compute-optimal language model training (NeurIPS 2022, arXiv:2203.15556), is the model of a paper that measures rather than improves, which is the form the Tsinghua paper takes.
 
 ## III. Terminology
 
 These terms are used repeatedly below. They are collected here so that the body text does not have to stop and define them twice.
 
-@TABLE t3|Terms used in this document.
-| Term | Meaning as used in this document |
-|---|---|
-| Paradigm | A family of methods for deciding a move: adversarial search, imitation of human play, self-play reinforcement learning, or search guided by a learned network. The object of comparison in this project. |
-| Elo | A rating fitted so that the difference between two ratings predicts the expected score between them. Fitted here by maximum likelihood over all games in one pool, then centred on 1500. |
-| Score | Points per game, counting a win as 1, a draw as 0.5 and a loss as 0. A score of 0.50 means the two agents are level, not that one lost. |
-| Pool | One round-robin tournament. Ratings are fitted within a pool and centred inside it, so a rating from one pool cannot be compared with a rating from another. |
-| Policy head | The output layer of the network that produces a probability for each legal move. |
-| Policy entropy | The Shannon entropy of that probability distribution. A low value means the network puts most of its probability on a few moves, which is called a sharp or concentrated policy. |
-| pass@k | Sample k candidate answers and record whether at least one is correct. Reported as the fraction of problems where that happens, as a curve over k. |
-| Centipawn | One hundredth of a pawn, the unit a chess or Xiangqi engine uses to score a position. |
-| Transitive | If A beats B and B beats C then A beats C. A ladder of strength. |
-| Non-transitive | A beats B, B beats C, and C beats A. A cycle, so no single ordering by strength exists. |
-| Nash equilibrium | A mixture over strategies that no player can profitably deviate from. Used here as a way to summarise a payoff matrix. |
-| Warm start | Initialising a new model from the weights of an existing one instead of from random values. Whether all of the weights transfer or only some of them matters a great deal, and is the subject of Section IX. |
+Three terms concern how strength is measured here. A **pool** is one round-robin tournament; ratings are fitted within a pool and centred inside it, so a rating from one pool cannot be compared with a rating from another. **Elo** is a rating fitted so that the difference between two ratings predicts the expected score between them, obtained here by maximum likelihood over all games in one pool and then centred on 1500. **Score** is points per game, counting a win as 1, a draw as 0.5 and a loss as 0; a score of 0.50 means two agents are level, not that one lost. The distinction matters because mixing score with win rate has already produced a false result in this project, in which an agent that drew constantly read as losing every game.
+
+Four concern the networks themselves. A **paradigm** is a family of methods for deciding a move, and is the object of comparison here: adversarial search, imitation of human play, self-play reinforcement learning, or search guided by a learned network. The **policy head** is the output layer that produces a probability for each legal move, and **policy entropy** is the Shannon entropy of that distribution; a low value means the network concentrates its probability on a few moves, which is called a sharp policy. A **warm start** initialises a new model from the weights of an existing one rather than from random values, and whether all of those weights transfer or only some of them matters a great deal, as Section IX-A shows.
+
+Three are borrowed from the language-model literature and transfer to moves. **pass@k** samples k candidates and records whether at least one is correct, reported as a curve over k rather than as a single number. A **centipawn** is one hundredth of a pawn, the unit an engine uses to score a position, and it supplies the notion of correctness that pass@k needs. Finally, a relation is **transitive** if A beating B and B beating C implies A beats C, a ladder of strength, and **non-transitive** when A beats B, B beats C and C beats A, a cycle in which no single ordering by strength exists; a **Nash equilibrium**, a mixture over strategies that no player can profitably deviate from, is used here as a way to summarise a payoff matrix that contains such cycles.
 
 ## IV. Experimental Setup
 
@@ -211,9 +185,9 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Method and purpose.** Reinforcement learning is bounded by what the base model can already produce, but distillation from a stronger teacher is not, so a distilled model's pass@k curve should sit above its base model everywhere. This contrast is the structural device that turns the Tsinghua result from "reinforcement learning disappoints" into something larger: the boundary is set by where the knowledge comes from. We hold distill_pikafish, a network trained on engine-generated games, which is exactly that positive control.
 
-**A complication to anticipate rather than discover late.** Table 7 shows the engine-taught network at 1501.5 ± 68.4 and the human-taught network at 1489.5 ± 68.2 in the same pool, a difference of 12.0 Elo against intervals of ± 68. On playing strength they are indistinguishable. If the distillation curve also fails to rise above the imitation curve, the contrast does not fire and the finding becomes harder to frame. That would itself be a reportable result, but it should be expected.
+**A complication to anticipate rather than discover late.** {{t:t7}} shows the engine-taught network at 1501.5 ± 68.4 and the human-taught network at 1489.5 ± 68.2 in the same pool, a difference of 12.0 Elo against intervals of ± 68. On playing strength they are indistinguishable. If the distillation curve also fails to rise above the imitation curve, the contrast does not fire and the finding becomes harder to frame. That would itself be a reportable result, but it should be expected.
 
-@FIG inline|tsinghua-fig7|research/papers/figures/sources/tsinghua-fig7.png|The positive control that experiment A5 reproduces. pass@k for a base model, an instruction-tuned model, a reinforcement-learning-trained model and a distilled model: the distilled curve sits above the base model at every k, while the reinforcement-learning curve does not. Reproduced from Yue et al. (2025), Figure 7. The project holds distill_pikafish, which is the same kind of positive control, with the caveat in Table 7 that it and the human-taught network are indistinguishable on playing strength.
+@FIG inline|tsinghua-fig7|research/papers/figures/sources/tsinghua-fig7.png|The positive control that experiment A5 reproduces. pass@k for a base model, an instruction-tuned model, a reinforcement-learning-trained model and a distilled model: the distilled curve sits above the base model at every k, while the reinforcement-learning curve does not. Reproduced from Yue et al. (2025), Figure 7. The project holds distill_pikafish, which is the same kind of positive control, with the caveat in {{t:t7}} that it and the human-taught network are indistinguishable on playing strength.
 
 ## VII. Proposed Analyses: Non-Transitivity
 
@@ -267,7 +241,7 @@ The measurements are cheap and their inputs already exist, subject to Section IX
 
 **Limitation.** We have at most two or three checkpoints per paradigm, and they were not saved with this use in mind. Populations of that size make the measure noisy, and the result would have to be presented with that stated.
 
-@TABLE t10|Opponent selection strategies across eleven published algorithms, after Li et al. (2023), Table 1. This project's self-play arm uses the first row, the latest checkpoint only, which is the cheapest strategy and the one most exposed to cycling.
+@TABLE t10|Opponent selection strategies across eleven published algorithms, after Li et al. (2023), their Table 1. This project's self-play arm uses the first row, the latest checkpoint only, which is the cheapest strategy and the one most exposed to cycling.
 | Opponent selection strategy | Algorithms |
 |---|---|
 | Latest | AlphaZero (Silver et al., 2018), Suphx (Li et al., 2020), ACH (Fu et al., 2022), DouZero (Zha et al., 2021), PerfectDou (Guan et al., 2022) |
@@ -294,7 +268,7 @@ These remain out of reach even with the server described in Section IX-F. Two GP
 
 Both of these are the same mistake made twice: assuming a warm start was complete when it was partial. Each reached a document before anyone read the training code, so both are recorded here explicitly.
 
-**The PPO agent is not a fine-tuned imitation policy.** Warm-starting PPO from the imitation checkpoint transfers only the shared body of the network, that is the input convolution and the residual tower. The policy and value heads belong to the reinforcement-learning library and begin from fresh weights. The two networks therefore share a feature extractor and nothing else. The consequence is a matter of interpretation rather than of arithmetic: the 244.7 Elo gap in Table 5 is real and its intervals do not overlap, but it is not reinforcement learning degrading the imitation policy, because that policy was never carried across. Only an imitation representation was. Any sentence of the form "reinforcement learning made the imitation policy worse" has to go, here and in the paper. The agent is named ILPPO in the results files, and that name is what carried the assumption.
+**The PPO agent is not a fine-tuned imitation policy.** Warm-starting PPO from the imitation checkpoint transfers only the shared body of the network, that is the input convolution and the residual tower. The policy and value heads belong to the reinforcement-learning library and begin from fresh weights. The two networks therefore share a feature extractor and nothing else. The consequence is a matter of interpretation rather than of arithmetic: the 244.7 Elo gap in {{t:t5}} is real and its intervals do not overlap, but it is not reinforcement learning degrading the imitation policy, because that policy was never carried across. Only an imitation representation was. Any sentence of the form "reinforcement learning made the imitation policy worse" has to go, here and in the paper. The agent is named ILPPO in the results files, and that name is what carried the assumption.
 
 **The MCTS agent is not the imitation network with search added to it.** It is warm-started from the imitation checkpoint and then trained further, so its weights are not the imitation network's. This was checked by comparing the two checkpoints, whose first convolutional layer differs in both checksum and mean. The convenient description "the same network, with and without search" is false of that agent and a reviewer would see it at once. The fix costs nothing, because the search agent takes a network as an argument: run the analysis with search over the frozen imitation checkpoint, and keep the trained agent as a separate arm answering a different question, namely how much of its strength comes from search and how much from the extra training.
 
@@ -310,11 +284,11 @@ Each round-robin was fitted and then centred on 1500 independently, so ratings m
 
 ### D. The leading hypothesis is not established
 
-The project proposed that search guided by a learned network would rate highest. Table 6 gives it at 1690.9 ± 92.1 against imitation at 1597.1 ± 79.8, from 80 games per agent, and those intervals overlap substantially. The repaired head-to-head matrix agrees, with the search agent scoring 0.50 against imitation, which is level. The hypothesis is therefore not supported by the present evidence. The analysis proposed in Section VI does not require that gap to be significant, but the paper must not describe it as though it were.
+The project proposed that search guided by a learned network would rate highest. {{t:t6}} gives it at 1690.9 ± 92.1 against imitation at 1597.1 ± 79.8, from 80 games per agent, and those intervals overlap substantially. The repaired head-to-head matrix agrees, with the search agent scoring 0.50 against imitation, which is level. The hypothesis is therefore not supported by the present evidence. The analysis proposed in Section VI does not require that gap to be significant, but the paper must not describe it as though it were.
 
 ### E. A corpus limited by rating tags rather than by size
 
-This is the one place where the project is constrained by data rather than by computation. The human-game corpus carries no player ratings, which is what blocks the spinning-top profile in Table 8. The requirement is a *rated* corpus rather than simply a larger one, because ratings are what allow human play to be grouped by strength. Collecting or fitting them is the next piece of data work planned. Whether a larger corpus would also raise the imitation baseline has not been tested, so no benefit is claimed for it here.
+This is the one place where the project is constrained by data rather than by computation. The human-game corpus carries no player ratings, which is what blocks the spinning-top profile in {{t:t8}}. The requirement is a *rated* corpus rather than simply a larger one, because ratings are what allow human play to be grouped by strength. Collecting or fitting them is the next piece of data work planned. Whether a larger corpus would also raise the imitation baseline has not been tested, so no benefit is claimed for it here.
 
 ### F. Scale, hardware and the cost of the league
 
@@ -365,13 +339,16 @@ at the screen's resolution. Reproducing a figure with its source named is fair
 use in a report of this kind; before any of them appears in a submitted paper,
 the licence of that paper has to be checked.
 
-Two figures that belong here are absent, and for the same reason in both cases.
-
-@TABLE t9|The figures this document still lacks. Both would report this project's own measurements, which is why neither may be drawn by hand or by an image model.
-| Figure | Placement | What it must show | Why it is not here |
-|---|---|---|---|
-| Fitted ratings with intervals | Section V | The ratings of Table 6 as points with their 95 per cent intervals drawn to scale, so that the overlap between the top two is visible rather than asserted | It must be plotted from the fitted ratings. A drawn version would show tidy separated bars, which is the opposite of the point |
-| This project's own pass@k curves | Section VI-C | pass@k against k for the base and the descendant network, with the number of positions sampled and the centipawn margin stated | The data does not exist. It is the output of the analysis in Section VI-C, which has not been run, and drawing a plausible crossover before measuring one would be inventing the central result |
+Two figures that belong here are absent, and for the same reason in both
+cases. The first is the fitted ratings of {{t:t6}} drawn as points with their
+95 per cent intervals to scale, so that the overlap between the top two is
+visible rather than asserted; it reports this project's own measurements, so it
+must be plotted from them rather than drawn, and a drawn version would show tidy
+separated bars, which is the opposite of the point. The second is this project's
+own pass@k curves for the base and the descendant network. That data does not
+exist: it is the output of the analysis in Section VI-C, which has not been run,
+and drawing a plausible crossover before measuring one would be inventing the
+central result.
 
 That standard is the one this document applies to its own numbers throughout. A
 reader cannot tell an invented curve from a measured one, and in work whose

@@ -39,8 +39,29 @@ const CONTENT_W = 9360;          // DXA, a 6.5 in measure inside 1 in margins
 const CONTENT_PX = 624;          // the same measure in pixels at 96 dpi
 const MAX_IMG_PX = 386;          // 290 pt, the cap the PDF build uses
 
+// --- cross-references ----------------------------------------------------
+// The Markdown refers to tables as {{t:id}} so that adding or removing one
+// cannot leave a stale number behind. The PDF builder resolves these to roman
+// numerals; here they become arabic, matching this document's own captions.
+const TABLE_NUMBER = {};
+function scanTableNumbers(lines) {
+  let n = 0;
+  for (const line of lines) {
+    const m = line.trim().match(/^@TABLE\s+([A-Za-z0-9_]+)\|/);
+    if (m) TABLE_NUMBER[m[1]] = ++n;
+  }
+}
+function resolve(text) {
+  return text.replace(/\{\{t:([A-Za-z0-9_]+)\}\}/g, (_, id) => {
+    const n = TABLE_NUMBER[id];
+    if (!n) throw new Error('unknown table reference: ' + id);
+    return 'Table ' + n;
+  });
+}
+
 // --- inline markup: **bold**, *italic*, `code` ---------------------------
 function runs(text, base = {}) {
+  text = resolve(text);
   const out = [];
   const re = /(\*\*[^*]+\*\*|\*[^*]+\*)/g;
   let last = 0, m;
@@ -164,6 +185,7 @@ function figure(file) {
 
 // --- parse ------------------------------------------------------------------
 const lines = fs.readFileSync(path.join(ROOT, SRC), 'utf-8').split(/\r?\n/);
+scanTableNumbers(lines);   // must run before any text is rendered
 const body = [];
 let para = [];
 let fign = 0, tabn = 0;
