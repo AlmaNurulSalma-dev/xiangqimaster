@@ -31,7 +31,10 @@ TS = os.path.join(ROOT, "research", "papers", "tsinghua-2504.13837.pdf")
 
 # name, pdf, 1-based page, crop box (x0, top, x1, bottom) in points
 FIGURES = [
-    ("jiangjun-fig3",  JJ,  7, (70, 293, 545, 455)),
+    # The two halves carry different claims, the geometry and the measured
+    # profile, and split they fit a column each instead of needing a float.
+    ("jiangjun-fig3a", JJ,  7, (70, 293, 285, 455)),
+    ("jiangjun-fig3b", JJ,  7, (294, 293, 545, 455)),
     ("jiangjun-fig5",  JJ, 11, (70,  90, 545, 245)),
     ("jiangjun-fig6",  JJ, 12, (70, 105, 545, 312)),
     ("jiangjun-fig7",  JJ, 13, (70,  95, 545, 159)),

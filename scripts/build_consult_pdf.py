@@ -256,7 +256,16 @@ def fig_parts(path, width, num, caption):
     full = os.path.join(ROOT, path.replace("/", os.sep))
     with PILImage.open(full) as im:
         iw, ih = im.size
+        dpi = (im.info.get("dpi") or (None,))[0]
     w = width
+    # Never print a figure larger than it was made. A panel cropped from a
+    # 159 pt column and then stretched to a 248 pt one is magnified by half
+    # again, and its lettering arrives bigger than the body text around it,
+    # which is what made two of these look wrong on the page.
+    if dpi:
+        natural = iw * 72.0 / dpi
+        if natural < w:
+            w = natural
     h = w * ih / iw
     # A square or portrait figure at full measure is nearly a page tall in a
     # one-column report, and KeepTogether then pushes it to the next page and

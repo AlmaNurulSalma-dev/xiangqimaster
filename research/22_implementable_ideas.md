@@ -174,11 +174,13 @@ The structure transfers to this project wherever a model was built on top of ano
 
 ## VII. Proposed Analyses: Non-Transitivity
 
-@FIG span|jiangjun-fig3|research/papers/figures/sources/jiangjun-fig3.png|The spinning-top geometry, measured for Xiangqi rather than argued for. On the left the game geometry, with an example of a non-transitive triple among AlphaZero agents inset. On the right the profile of real Xiangqi play: the horizontal axis is Nash cluster size, a measure of how much non-transitivity exists at a given strength, and it is widest in the middle of the rating range. Reproduced from Li et al. (2023), Figure 3. This is the same game as this project, which is why it is reproduced here rather than redrawn from the general description in Czarnecki et al.
+@FIG inline|jiangjun-fig3a|research/papers/figures/sources/jiangjun-fig3a.png|The shape a strategy space is claimed to have: a vertical axis of transitive strength, wrapped in a horizontal extent of non-transitivity that is widest at intermediate strength and narrow at both ends. Inset, a non-transitive triple among AlphaZero agents, each beating the next. Reproduced from Li et al. (2023), Figure 3, left.
 
 JiangJun observes that a game's space of strategies has a transitive axis, along which stronger beats weaker, wrapped in non-transitive cycles where A beats B, B beats C and C beats A. Those cycles are widest at intermediate skill and narrow at the top and the bottom, which is the shape the spinning-top picture refers to. The practical consequence is that an agent trained only against its own most recent version can go round a cycle instead of improving, while appearing to win.
 
 The measurements are cheap and their inputs already exist, subject to Section IX-B.
+
+@FIG inline|jiangjun-fig3b|research/papers/figures/sources/jiangjun-fig3b.png|The same shape measured for Xiangqi rather than argued for. The horizontal axis is Nash cluster size, a count of how much non-transitivity exists at a given rating, and it is widest in the middle of the range. This is the same game as this project, which is why it is reproduced here rather than redrawn from the general description in Czarnecki et al. Reproduced from Li et al. (2023), Figure 3, right.
 
 ### A. Nash clustering over the existing agent pool
 

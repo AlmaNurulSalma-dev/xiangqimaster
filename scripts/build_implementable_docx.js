@@ -158,13 +158,27 @@ function pngSize(file) {
   if (b.length < 24 || b.toString('ascii', 12, 16) !== 'IHDR') {
     throw new Error('not a PNG: ' + file);
   }
-  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  const size = { w: b.readUInt32BE(16), h: b.readUInt32BE(20), dpi: null };
+  // pHYs carries pixels per metre; it is what stops a small panel from being
+  // blown up past the size it was rendered at.
+  for (let i = 8; i + 8 < b.length;) {
+    const len = b.readUInt32BE(i);
+    const type = b.toString('ascii', i + 4, i + 8);
+    if (type === 'pHYs' && b[i + 16] === 1) {
+      size.dpi = b.readUInt32BE(i + 8) * 0.0254;
+      break;
+    }
+    if (type === 'IDAT') break;
+    i += 12 + len;
+  }
+  return size;
 }
 
 function figure(file) {
   const full = path.join(ROOT, file.replace(/\//g, path.sep));
-  const { w, h } = pngSize(full);
+  const { w, h, dpi } = pngSize(full);
   let width = CONTENT_PX;
+  if (dpi) width = Math.min(width, Math.round(w * 96 / dpi));
   let height = Math.round(width * h / w);
   if (height > MAX_IMG_PX) {
     height = MAX_IMG_PX;
