@@ -114,7 +114,7 @@ The paper asks whether reinforcement learning gives a language model reasoning i
 
 The structure transfers to this project wherever a model was built on top of another model, so the comparison is a base and its descendant. We have **one** such pair rather than the two we first believed, and Section IX-A explains why.
 
-@FIG inline|tsinghua-fig1a|research/papers/figures/sources/tsinghua-fig1a.png|Why a rating, or an accuracy, can hide the effect. Search trees sampled from a base model and from its reinforcement-learning-trained counterpart. On problem A the trained model reaches a correct path more often, which is the gain that gets reported. On problem B a path the base model could reach has disappeared, which is the loss that does not. Reproduced from Yue et al. (2025), Figure 1, left.
+@FIG inline:0.90|tsinghua-fig1a|research/papers/figures/sources/tsinghua-fig1a.png|Why a rating, or an accuracy, can hide the effect. Search trees sampled from a base model and from its reinforcement-learning-trained counterpart. On problem A the trained model reaches a correct path more often, which is the gain that gets reported. On problem B a path the base model could reach has disappeared, which is the loss that does not. Reproduced from Yue et al. (2025), Figure 1, left.
 
 ### A. Policy entropy of a base network and its descendant
 
@@ -216,8 +216,6 @@ The measurements are cheap and their inputs already exist, subject to Section IX
 
 ### D. Relative population performance
 
-@FIG inline:0.75|jiangjun-fig5|research/papers/figures/sources/jiangjun-fig5.png|What the measurement looks like when it is run for a whole training run. On the left, population Elo rising and then flattening; on the right, relative population performance, which stays near zero and fluctuates rather than trending, meaning later populations were not reliably better than earlier ones. Reproduced from Li et al. (2023), Figure 5. Experiment B4 computes the right-hand quantity for a handful of checkpoints rather than a thousand.
-
 **Cost:** a round-robin, which Section IX-D prices at about 37 further hours on the laptop, followed by one Nash computation. **Status:** the most expensive item proposed, and the only one that needs a scope decision first.
 
 **Method.** Relative population performance, written v(A,B), compares two populations rather than two agents. It is the value of the Nash equilibrium of the matrix of outcomes between them. A positive value means population A genuinely improved on population B rather than cycling around it.
@@ -235,6 +233,8 @@ The measurements are cheap and their inputs already exist, subject to Section IX
 | History, top k | AlphaHoldem (Zhao et al., 2022) |
 | Population-based | AlphaStar (Vinyals et al., 2019) |
 | Mixed | OpenAI Five (Berner et al., 2019), Jue Wu (Wu et al., 2018) |
+
+@FIG inline:0.75|jiangjun-fig5|research/papers/figures/sources/jiangjun-fig5.png|What the measurement looks like when it is run for a whole training run. On the left, population Elo rising and then flattening; on the right, relative population performance, which stays near zero and fluctuates rather than trending, meaning later populations were not reliably better than earlier ones. Reproduced from Li et al. (2023), Figure 5. Experiment B4 computes the right-hand quantity for a handful of checkpoints rather than a thousand.
 
 ## VIII. Analyses Beyond Available Compute
 
