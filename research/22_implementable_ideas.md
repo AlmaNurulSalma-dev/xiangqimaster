@@ -41,10 +41,10 @@ contains. Four ask whether the paradigms form a strength ordering at all.
 
 Section II identifies the two papers. Section III defines the vocabulary, since
 the terms are drawn from two literatures that do not share one. Section IV
-describes the apparatus and the hardware. Section V reports the measurements
-that already exist and says plainly which support a claim and which do not.
-Sections VI and VII set out the proposed analyses, Section VIII those beyond
-reach, and Section IX the limitations that apply to all of them.
+describes the apparatus and the hardware. Section V reports the one measurement the
+proposals build on. Sections VI and VII set out the analyses themselves,
+Section VIII those beyond reach, and Section IX the limits that apply to
+all of them.
 
 One convention is used throughout and is worth stating once. Where a rating or a
 score is given, its 95 per cent confidence interval and the number of games
@@ -75,7 +75,7 @@ Three are borrowed from the language-model literature and transfer to moves. **p
 
 ## IV. Experimental Setup
 
-The project compares four ways of deciding a Xiangqi move on one shared implementation, so that the method is the only thing that differs. One board representation, one action space, one network architecture and one evaluation tournament are shared across all four. A random player sets the floor and the open-source engine Pikafish sets the ceiling. The question is not which agent is strongest in absolute terms, which is already known, but how much each paradigm contributes when everything around it is held constant.
+Four ways of deciding a Xiangqi move share one board representation, one action space, one network architecture and one evaluation tournament, with a random player as the floor and the open-source engine Pikafish as the ceiling. What matters for the rest of this report is narrower than that design: which trained artefacts exist, and what each analysis below would need from them.
 
 Every proposed experiment in this document uses assets that already exist. None requires training a new model from scratch.
 
@@ -89,22 +89,11 @@ Every proposed experiment in this document uses assets that already exist. None 
 | Head-to-head matrices | Six pools, repaired and verified. See Section IX-B before using them | Input to the population-level measurements in Section VII |
 | Evaluation arena | Colour-balanced, randomised openings, resumable after interruption | Runs any new pairing |
 | Hardware, used | One NVIDIA GeForce RTX 4060 Laptop GPU, 8 GB, roughly 100 GPU-hours in total | Produced every number in this document |
-| Hardware, available | A server provided by the supervisor with two NVIDIA RTX 5880 Ada Generation GPUs, 48 GB each | Not yet used for any result. See Section IX-F |
+| Hardware, available | A server provided by the supervisor with two NVIDIA RTX 5880 Ada Generation GPUs, 48 GB each | Not yet used for any result. See Section IX-D |
 
 ## V. Baseline Measurements
 
-The tables below are the measurements the proposed work would build on. They are reported per pool, because ratings fitted in different pools are centred separately and must not be read across. The same classical search agent appears at 1523.6, 1460.3, 1584.5 and 1473.7 in four different pools, which is a property of the fitting and not of the agent.
-
-@TABLE t5|Pool one. The gap between imitation and the PPO agent initialised from it is 244.7 Elo, and the two intervals do not overlap, so this difference is established. Section IX.1 explains why it must not be described as reinforcement learning degrading the imitation policy.
-| Agent | Elo | 95% CI | Score | Games |
-|---|---|---|---|---|
-| IL_only (imitation) | 1688.9 | ± 47.2 | 0.777 | 300 |
-| ILPPO_rand | 1525.7 | ± 39.5 | 0.543 | 300 |
-| Minimax_d2 | 1523.6 | ± 39.4 | 0.540 | 300 |
-| PPO_s_self | 1481.4 | ± 39.4 | 0.473 | 300 |
-| PPO_s_rand | 1453.8 | ± 39.7 | 0.430 | 300 |
-| ILPPO_self | 1444.2 | ± 39.9 | 0.415 | 300 |
-| Random | 1382.4 | ± 42.1 | 0.322 | 300 |
+One measurement sets up everything that follows. Ratings are fitted within a pool and centred on 1500 inside it, so only one pool is reported here; the same classical search agent reads 1523.6, 1460.3, 1584.5 and 1473.7 across four pools without changing at all, which is a property of the fitting rather than of the agent.
 
 @FIG inline|ratings-pool2|research/papers/figures/ratings-pool2.png|Fitted ratings for pool two with their 95 per cent intervals, 80 games per agent. The shaded band is the region where the intervals of the two highest-rated agents overlap, from 1598.8 to 1676.9 Elo, a width of 78.1. Search guided by a learned network leads imitation by 93.8 Elo, but that lead is smaller than either interval, so the project's leading hypothesis is not established by playing strength; the repaired head-to-head matrix agrees, putting the pair level at 0.50. Ratings are centred on 1500 within this pool and are not comparable with any other pool, which is why only one pool is plotted.
 
@@ -117,25 +106,15 @@ The tables below are the measurements the proposed work would build on. They are
 | ILPPO_rand | 1452.3 | ± 77.0 | 0.425 | 80 |
 | Random | 1299.5 | ± 94.1 | 0.206 | 80 |
 
-@TABLE t7|Pool three. The engine's own interval is ± 218.1 because it scored 0.975 and almost never lost, which leaves its rating poorly constrained. The network distilled from the engine and the network trained on human games are 12.0 Elo apart with intervals of ± 68, so they are indistinguishable here. This matters for experiment A5 in Section VI.
-| Agent | Elo | 95% CI | Score | Games |
-|---|---|---|---|---|
-| Pikafish_d8 (engine) | 2061.8 | ± 218.1 | 0.975 | 100 |
-| Distill_pika | 1501.5 | ± 68.4 | 0.545 | 100 |
-| IL_human | 1489.5 | ± 68.2 | 0.530 | 100 |
-| Minimax_d2 | 1473.7 | ± 68.1 | 0.510 | 100 |
-| ILPPO_rand | 1300.7 | ± 75.0 | 0.290 | 100 |
-| Random | 1172.8 | ± 95.4 | 0.150 | 100 |
-
 One further existing result should be read as a negative. An ablation over the number of search simulations, used only 20 games per setting and is non-monotonic: the fitted rating at 100 simulations and at 800 simulations is identical at 1597.1. That is noise rather than a trend, and no claim rests on it.
-
-@FIG span|tsinghua-fig1|research/papers/figures/sources/tsinghua-fig1.png|The Tsinghua result in one figure. On the left, search trees sampled from a base model and from its reinforcement-learning-trained counterpart: the trained model samples a correct path more often on problem A, but on problem B a path the base model could reach has disappeared. On the right, pass@k over training steps, where more training raises the curve at small k and lowers it at large k. Reproduced from Yue et al. (2025), Figure 1. The experiments in this section ask whether the same pattern holds for a move policy in Xiangqi.
 
 ## VI. Proposed Analyses: Sharpening or Discovery
 
 The paper asks whether reinforcement learning gives a language model reasoning it did not have, or only makes it more likely to produce reasoning it could already have produced. The answer it reports is the second. Sampling many candidate answers from the base model and from the trained model, the trained model is better when only one sample is allowed, but the base model catches up and overtakes it when many samples are allowed. The conclusion is that the trained model is sampling more efficiently from a set of behaviours the base model already contained.
 
 The structure transfers to this project wherever a model was built on top of another model, so the comparison is a base and its descendant. We have **one** such pair rather than the two we first believed, and Section IX-A explains why.
+
+@FIG span|tsinghua-fig1|research/papers/figures/sources/tsinghua-fig1.png|The Tsinghua result in one figure. On the left, search trees sampled from a base model and from its reinforcement-learning-trained counterpart: the trained model samples a correct path more often on problem A, but on problem B a path the base model could reach has disappeared. On the right, pass@k over training steps, where more training raises the curve at small k and lowers it at large k. Reproduced from Yue et al. (2025), Figure 1. The experiments in this section ask whether the same pattern holds for a move policy in Xiangqi.
 
 ### A. Policy entropy of a base network and its descendant
 
@@ -187,9 +166,9 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Method and purpose.** Reinforcement learning is bounded by what the base model can already produce, but distillation from a stronger teacher is not, so a distilled model's pass@k curve should sit above its base model everywhere. This contrast is the structural device that turns the Tsinghua result from "reinforcement learning disappoints" into something larger: the boundary is set by where the knowledge comes from. We hold distill_pikafish, a network trained on engine-generated games, which is exactly that positive control.
 
-**A complication to anticipate rather than discover late.** {{t:t7}} shows the engine-taught network at 1501.5 ± 68.4 and the human-taught network at 1489.5 ± 68.2 in the same pool, a difference of 12.0 Elo against intervals of ± 68. On playing strength they are indistinguishable. If the distillation curve also fails to rise above the imitation curve, the contrast does not fire and the finding becomes harder to frame. That would itself be a reportable result, but it should be expected.
+**A complication to anticipate rather than discover late.** In a pool of 100 games per agent, the engine-taught network rates 1501.5 ± 68.4 and the human-taught network 1489.5 ± 68.2, a difference of 12.0 Elo against intervals of ± 68. On playing strength they are indistinguishable. If the distillation curve also fails to rise above the imitation curve, the contrast does not fire and the finding becomes harder to frame. That would itself be a reportable result, but it should be expected.
 
-@FIG inline|tsinghua-fig7|research/papers/figures/sources/tsinghua-fig7.png|The positive control that experiment A5 reproduces. pass@k for a base model, an instruction-tuned model, a reinforcement-learning-trained model and a distilled model: the distilled curve sits above the base model at every k, while the reinforcement-learning curve does not. Reproduced from Yue et al. (2025), Figure 7. The project holds distill_pikafish, which is the same kind of positive control, with the caveat in {{t:t7}} that it and the human-taught network are indistinguishable on playing strength.
+@FIG inline|tsinghua-fig7|research/papers/figures/sources/tsinghua-fig7.png|The positive control that experiment A5 reproduces. pass@k for a base model, an instruction-tuned model, a reinforcement-learning-trained model and a distilled model: the distilled curve sits above the base model at every k, while the reinforcement-learning curve does not. Reproduced from Yue et al. (2025), Figure 7. The project holds distill_pikafish, which is the same kind of positive control, with the caveat noted in Section VI-E that it and the human-taught network are indistinguishable on playing strength.
 
 ## VII. Proposed Analyses: Non-Transitivity
 
@@ -235,7 +214,7 @@ The measurements are cheap and their inputs already exist, subject to Section IX
 
 @FIG inline|jiangjun-fig5|research/papers/figures/sources/jiangjun-fig5.png|What the measurement looks like when it is run for a whole training run. On the left, population Elo rising and then flattening; on the right, relative population performance, which stays near zero and fluctuates rather than trending, meaning later populations were not reliably better than earlier ones. Reproduced from Li et al. (2023), Figure 5. Experiment B4 computes the right-hand quantity for a handful of checkpoints rather than a thousand.
 
-**Cost:** a round-robin, which Section IX-F prices at 44 to 74 hours on the laptop, followed by one Nash computation. **Status:** the most expensive item proposed, and the only one that needs a scope decision first.
+**Cost:** a round-robin, which Section IX-D prices at about 37 further hours on the laptop, followed by one Nash computation. **Status:** the most expensive item proposed, and the only one that needs a scope decision first.
 
 **Method.** Relative population performance, written v(A,B), compares two populations rather than two agents. It is the value of the Nash equilibrium of the matrix of outcomes between them. A positive value means population A genuinely improved on population B rather than cycling around it.
 
@@ -255,14 +234,14 @@ The measurements are cheap and their inputs already exist, subject to Section IX
 
 ## VIII. Analyses Beyond Available Compute
 
-These remain out of reach even with the server described in Section IX-F. Two GPUs against the 90 used by JiangJun is a factor of forty-five in device count, so hardware of this kind narrows the gap without closing it.
+These remain out of reach even with the server described in Section IX-D. Two GPUs against the 90 used by JiangJun is a factor of forty-five in device count, so hardware of this kind narrows the gap without closing it.
 
 @TABLE t8|What is not attempted, and the figure that decides it in each case.
 | Method | What the original required | Position here |
 |---|---|---|
 | Training the JiangJun algorithm itself | 90 V100 GPUs, 78 of them dedicated to generating self-play games | One epoch of that exceeds this project's entire compute budget to date. Not attempted. |
 | Exploitability as JiangJun computes it | An approximate best response trained per agent, roughly 150,000 steps on 40 V100 GPUs | Exploitability measures how badly a strategy loses to an opponent trained specifically to beat it, so it requires training that opponent. A cheaper substitute is to use Pikafish at a fixed depth as a probe opponent, but Pikafish is a strong general opponent rather than a tailored one. It must therefore be named a probe-opponent worst-case score and described as a lower bound, never as exploitability. |
-| The spinning-top profile over human play | Over ten thousand human games binned by their published Elo ratings | Our corpus of human games carries no rating tags, so there is nothing to bin by. Ratings could be fitted from the graph of results first, which is possible and arguably methodologically stronger, but it is a separate piece of work. See Section IX-E. |
+| The spinning-top profile over human play | Over ten thousand human games binned by their published Elo ratings | Our corpus of human games carries no rating tags, so there is nothing to bin by. Ratings could be fitted from the graph of results first, which is possible and arguably methodologically stronger, but it is a separate piece of work. See Section IX-C. |
 
 ## IX. Threats to Validity
 
@@ -272,7 +251,7 @@ Both of these are the same mistake made twice: assuming a warm start was complet
 
 @FIG inline|warmstart|research/papers/figures/warmstart.png|What each descendant inherited. Warm-starting the reinforcement-learning agent transfers only the shared body, so its policy head was never the imitation policy; the search agent loads the whole network, which is why it is the only base-and-descendant pair available to Sections VI-A, VI-B and VI-D. Green marks weights that came from the imitation network, white marks weights that began at random.
 
-**The PPO agent is not a fine-tuned imitation policy.** Warm-starting PPO from the imitation checkpoint transfers only the shared body of the network, that is the input convolution and the residual tower. The policy and value heads belong to the reinforcement-learning library and begin from fresh weights. The two networks therefore share a feature extractor and nothing else. The consequence is a matter of interpretation rather than of arithmetic: the 244.7 Elo gap in {{t:t5}} is real and its intervals do not overlap, but it is not reinforcement learning degrading the imitation policy, because that policy was never carried across. Only an imitation representation was. Any sentence of the form "reinforcement learning made the imitation policy worse" has to go, here and in the paper. The agent is named ILPPO in the results files, and that name is what carried the assumption.
+**The PPO agent is not a fine-tuned imitation policy.** Warm-starting PPO from the imitation checkpoint transfers only the shared body of the network, that is the input convolution and the residual tower. The policy and value heads belong to the reinforcement-learning library and begin from fresh weights. The two networks therefore share a feature extractor and nothing else. The consequence is a matter of interpretation rather than of arithmetic: the 244.7 Elo gap between them, measured over 300 games per agent with intervals of ± 47.2 and ± 39.5, is real and those intervals do not overlap, but it is not reinforcement learning degrading the imitation policy, because that policy was never carried across. Only an imitation representation was. Any sentence of the form "reinforcement learning made the imitation policy worse" has to go, here and in the paper. The agent is named ILPPO in the results files, and that name is what carried the assumption.
 
 **The MCTS agent is not the imitation network with search added to it.** It is warm-started from the imitation checkpoint and then trained further, so its weights are not the imitation network's. This was checked by comparing the two checkpoints, whose first convolutional layer differs in both checksum and mean. The convenient description "the same network, with and without search" is false of that agent and a reviewer would see it at once. The fix costs nothing, because the search agent takes a network as an argument: run the analysis with search over the frozen imitation checkpoint, and keep the trained agent as a separate arm answering a different question, namely how much of its strength comes from search and how much from the extra training.
 
@@ -282,19 +261,11 @@ One consequence for Section VI is worth repeating. Only mcts_agent3_v2 is a true
 
 The original files mixed two different statistics: one half of each matrix held win rate and the other held score. The effect was that an agent which drew often read as losing every game. The values were recovered by solving against the score column of the corresponding Elo table, and the recovery was accepted only after refitting Elo from the recovered matrix reproduced the published column to within 0.05. That is a strong check, because it uses a constraint that was not used to produce the answer. The matrices are nonetheless a reconstruction, and any use of them should say so.
 
-### C. Ratings from different pools are not comparable
-
-Each round-robin was fitted and then centred on 1500 independently, so ratings may be compared only within a single pool. Tables 5, 6 and 7 are therefore presented separately and never read across. The clearest illustration is the classical search agent, which appears at 1523.6, 1460.3, 1584.5 and 1473.7 in four pools without changing at all. The joint league described in Section IX-F exists to remove this limitation.
-
-### D. The leading hypothesis is not established
-
-The project proposed that search guided by a learned network would rate highest. {{t:t6}} gives it at 1690.9 ± 92.1 against imitation at 1597.1 ± 79.8, from 80 games per agent, and those intervals overlap substantially. The repaired head-to-head matrix agrees, with the search agent scoring 0.50 against imitation, which is level. The hypothesis is therefore not supported by the present evidence. The analysis proposed in Section VI does not require that gap to be significant, but the paper must not describe it as though it were.
-
-### E. A corpus limited by rating tags rather than by size
+### C. A corpus limited by rating tags rather than by size
 
 This is the one place where the project is constrained by data rather than by computation. The human-game corpus carries no player ratings, which is what blocks the spinning-top profile in {{t:t8}}. The requirement is a *rated* corpus rather than simply a larger one, because ratings are what allow human play to be grouped by strength. Collecting or fitting them is the next piece of data work planned. Whether a larger corpus would also raise the imitation baseline has not been tested, so no benefit is claimed for it here.
 
-### F. Scale, hardware and the cost of the league
+### D. Scale, hardware and the cost of the league
 
 Every result reported above was produced on one consumer laptop GPU, an RTX 4060 Laptop with 8 GB of memory, on the order of 100 GPU-hours in total. Sustained training caused thermal throttling, which was managed by running in cooled bursts with reduced batch sizes. Conclusions are therefore indexed to that scale, and the document says so rather than implying generality. The Tsinghua authors are careful in the same way, leaving open whether scaling reinforcement learning further would eventually break the boundary they identify.
 
@@ -304,7 +275,7 @@ The league that experiment B4 needs is priced as follows. It is 30 of 55 pairs c
 
 Two features of the league so far bear on what it will support, and neither has been investigated yet, so neither should be quoted. The draw rate is 49.9 per cent across 3,000 games, which means the intervals will be wider than a count of 5,500 games suggests, since a draw carries less information than a decisive game. And one agent, the reinforcement-learning agent warm-started from imitation, has won 2 games in 600 while drawing between 38 and 84 of each hundred. That shape, an agent that almost never wins but draws constantly, is the same shape that turned out to be a data fault once before in this project, so it is being checked rather than reported.
 
-### G. Determinism
+### E. Determinism
 
 The neural agents play deterministically. This has already distorted a result once: before opening randomisation was added, a hundred-game match between two of them consisted of two distinct games repeated fifty times each, and the confidence interval computed from 100 games was overstated by roughly a factor of seven. Every new experiment must randomise openings, and results obtained with and without randomisation must not be pooled.
 
