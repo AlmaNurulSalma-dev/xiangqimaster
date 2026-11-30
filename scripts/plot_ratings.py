@@ -22,6 +22,7 @@ import os
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import scienceplots  # noqa: F401  registers the 'science' and 'ieee' styles
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, "results", "exp1_agent3_v2", "exp1_elo.csv")
@@ -42,10 +43,14 @@ LABEL = {
 
 
 def main():
+    # SciencePlots' ieee style sets the one-column width, the type sizes and
+    # 600 dpi in one line, so those numbers stop being guesses. 'no-latex' is
+    # required here: there is no LaTeX on this machine. Its default serif is a
+    # Times clone, overridden to real Times New Roman so the figure's lettering
+    # matches the document's body text rather than merely resembling it.
+    plt.style.use(["science", "ieee", "no-latex"])
     plt.rcParams.update({
-        "font.family": "serif",
-        "font.serif": ["Times New Roman", "DejaVu Serif"],
-        "savefig.dpi": 300,
+        "font.serif": ["Times New Roman", "STIXGeneral", "DejaVu Serif"],
         "savefig.facecolor": "white",
     })
 
@@ -59,15 +64,15 @@ def main():
     games = {int(r["games"]) for r in rows}
     assert len(games) == 1, "pool has an uneven number of games per agent"
 
-    fig, ax = plt.subplots(figsize=(3.4, 2.5))
+    fig, ax = plt.subplots()   # the ieee style sets the size
     y = range(len(rows))
     ax.errorbar(elo, y, xerr=ci, fmt="o", markersize=4.2, color=ACCENT,
                 ecolor=ACCENT, elinewidth=1.0, capsize=3.0, capthick=1.0,
                 zorder=3)
     ax.set_yticks(list(y))
-    ax.set_yticklabels(names, fontsize=7.2)
-    ax.set_xlabel("Elo, centred on 1500 within this pool", fontsize=7.6)
-    ax.tick_params(axis="x", labelsize=7.2)
+    ax.set_yticklabels(names)
+    ax.set_xlabel("Elo, centred on 1500 within this pool")
+    
     ax.grid(axis="x", color="#d8dde2", linewidth=0.6, zorder=0)
     ax.set_axisbelow(True)
     for side in ("top", "right"):
