@@ -128,7 +128,7 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Limitation.** Entropy alone does not prove causation, which is why A2 exists. Note also that because the agents are deterministic in play, entropy here describes the distribution the network outputs and not the moves it actually makes.
 
-@FIG span|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Reproduced from Yue et al. (2025), Figure 18.
+@FIG inline|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Two of the paper's six panels are reproduced here, AIME24 and MATH500; the other four show the same pattern. Reproduced from Yue et al. (2025), Figure 18.
 
 ### B. The entropy-matched control
 
@@ -140,7 +140,7 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Why it matters beyond this project.** This is the move that makes the Tsinghua paper credible. The authors name the most plausible alternative explanation for their own result, build the experiment that would have supported it, run it, and report that it does not hold. A finding that survives its own best counter-test is far stronger than one that was never tested, and that is the habit worth copying.
 
-@FIG inline|tsinghua-fig1b|research/papers/figures/sources/tsinghua-fig1b.png|The same pair measured as a curve rather than a point. pass@k over k for a base model and the same model after 150, 300 and 450 training steps: more training raises the curve at small k and lowers it at large k, so which model looks better depends entirely on how many samples are allowed. Reproduced from Yue et al. (2025), Figure 1, right. Section VI-C proposes the move-level equivalent for this project.
+@FIG inline:0.72|tsinghua-fig1b|research/papers/figures/sources/tsinghua-fig1b.png|The same pair measured as a curve rather than a point. pass@k over k for a base model and the same model after 150, 300 and 450 training steps: more training raises the curve at small k and lowers it at large k, so which model looks better depends entirely on how many samples are allowed. Reproduced from Yue et al. (2025), Figure 1, right. Section VI-C proposes the move-level equivalent for this project.
 
 ### C. Move-level pass@k
 

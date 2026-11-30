@@ -44,7 +44,11 @@ FIGURES = [
     ("tsinghua-fig1a", TS,  2, (48,  79, 386, 215)),
     ("tsinghua-fig1b", TS,  2, (389, 79, 566, 215)),
     ("tsinghua-fig7",  TS,  9, (426, 170, 585, 341)),
-    ("tsinghua-fig18", TS, 25, (48, 309, 562, 543)),
+    # Two of the six panels, the left-hand column. All six across the page
+    # needed a full-width float, and a float on this page stranded the tail
+    # of the preceding sentence above it. Two panels fit a column at the
+    # size they were printed, and they make the same point.
+    ("tsinghua-fig18", TS, 25, (126, 318, 249, 545)),
     ("tsinghua-fig6",  TS,  8, (313, 530, 562, 669)),
 ]
 
