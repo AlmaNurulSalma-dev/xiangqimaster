@@ -128,7 +128,7 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Limitation.** Entropy alone does not prove causation, which is why A2 exists. Note also that because the agents are deterministic in play, entropy here describes the distribution the network outputs and not the moves it actually makes.
 
-@FIG inline|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Two of the paper's six panels are reproduced here, AIME24 and MATH500; the other four show the same pattern. Reproduced from Yue et al. (2025), Figure 18.
+@FIG span|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Reproduced from Yue et al. (2025), Figure 18.
 
 ### B. The entropy-matched control
 
@@ -253,8 +253,6 @@ These remain out of reach even with the server described in Section IX-D. Two GP
 
 Both of these are the same mistake made twice: assuming a warm start was complete when it was partial. Each reached a document before anyone read the training code, so both are recorded here explicitly.
 
-@FIG inline|warmstart|research/papers/figures/warmstart.png|What each descendant inherited. Warm-starting the reinforcement-learning agent transfers only the shared body, so its policy head was never the imitation policy; the search agent loads the whole network, which is why it is the only base-and-descendant pair available to Sections VI-A, VI-B and VI-D. Green marks weights that came from the imitation network, white marks weights that began at random.
-
 **The PPO agent is not a fine-tuned imitation policy.** Warm-starting PPO from the imitation checkpoint transfers only the shared body of the network, that is the input convolution and the residual tower. The policy and value heads belong to the reinforcement-learning library and begin from fresh weights. The two networks therefore share a feature extractor and nothing else. The consequence is a matter of interpretation rather than of arithmetic: the 244.7 Elo gap between them, measured over 300 games per agent with intervals of ± 47.2 and ± 39.5, is real and those intervals do not overlap, but it is not reinforcement learning degrading the imitation policy, because that policy was never carried across. Only an imitation representation was. Any sentence of the form "reinforcement learning made the imitation policy worse" has to go, here and in the paper. The agent is named ILPPO in the results files, and that name is what carried the assumption.
 
 **The MCTS agent is not the imitation network with search added to it.** It is warm-started from the imitation checkpoint and then trained further, so its weights are not the imitation network's. This was checked by comparing the two checkpoints, whose first convolutional layer differs in both checksum and mean. The convenient description "the same network, with and without search" is false of that agent and a reviewer would see it at once. The fix costs nothing, because the search agent takes a network as an argument: run the analysis with search over the frozen imitation checkpoint, and keep the trained agent as a separate arm answering a different question, namely how much of its strength comes from search and how much from the extra training.
@@ -310,9 +308,11 @@ measured on.
 
 ### A. A note on the figures
 
-Every figure in this document is reproduced from one of the two source papers
-and reports other people's measurements rather than results of this project.
-Each caption names its source. They were extracted from the published PDFs at
+Every figure in this document but one is reproduced from a source paper and
+reports other people's measurements rather than results of this project, and
+each caption names its source. The exception is the fitted ratings, which are
+this project's own and are therefore plotted from the results rather than
+drawn. They were extracted from the published PDFs at
 300 dpi rather than captured from the screen, because a screen capture is fixed
 at the screen's resolution. Reproducing a figure with its source named is fair
 use in a report of this kind; before any of them appears in a submitted paper,

@@ -48,7 +48,7 @@ FIGURES = [
     # needed a full-width float, and a float on this page stranded the tail
     # of the preceding sentence above it. Two panels fit a column at the
     # size they were printed, and they make the same point.
-    ("tsinghua-fig18", TS, 25, (126, 318, 249, 545)),
+    ("tsinghua-fig18", TS, 25, (126, 318, 566, 545)),
     ("tsinghua-fig6",  TS,  8, (313, 530, 562, 669)),
 ]
 
