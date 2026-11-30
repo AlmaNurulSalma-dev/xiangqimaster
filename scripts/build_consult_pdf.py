@@ -323,6 +323,10 @@ NOT_FOR_SUBMISSION = (
 )
 SUBMISSION = "--submission" in _sys.argv[1:]
 
+#: --span-centred puts each full-width figure in the middle of a page of
+#: its own rather than at the top of a page shared with text.
+SPAN_CENTRED = "--span-centred" in _sys.argv[1:]
+
 #: Double-anonymous review (IEEE CoG uses it) forbids anything on the paper that
 #: identifies the author. --anonymous replaces the author line; the Markdown
 #: source keeps it, so the supervisor's copy is unaffected.
@@ -412,13 +416,33 @@ def build():
                 _, ch = capp.wrap(SPANW, 400)
                 top = h + ch + 13
                 tid = "sp%d" % spann
-                templates.append(PageTemplate(
-                    id=tid,
-                    frames=[Frame(LM, PH - TM_ - top, SPANW, top, id="T",
-                                  leftPadding=0, rightPadding=0, topPadding=0,
-                                  bottomPadding=0)] + cols(top), onPage=deco))
-                story += [NextPageTemplate(tid), PageBreak(), img, capp,
-                          FrameBreak(), NextPageTemplate("main")]
+                if SPAN_CENTRED:
+                    # The figure sits in the middle of a page of its own. A
+                    # full-width float is normally set at the top of a page
+                    # with text below it; centring it costs that text's space,
+                    # which the build reports so the cost is not silent.
+                    templates.append(PageTemplate(
+                        id=tid,
+                        frames=[Frame(LM, BM, SPANW, BODYH, id="T",
+                                      leftPadding=0, rightPadding=0,
+                                      topPadding=0, bottomPadding=0)],
+                        onPage=deco))
+                    story += [NextPageTemplate(tid), PageBreak(),
+                              Spacer(1, max((BODYH - top) / 2.0, 0)),
+                              img, capp,
+                              NextPageTemplate("main"), PageBreak()]
+                    print("figure %d is centred on a page of its own; "
+                          "%.0f pt of column space goes with it"
+                          % (fign, BODYH - top))
+                else:
+                    templates.append(PageTemplate(
+                        id=tid,
+                        frames=[Frame(LM, PH - TM_ - top, SPANW, top, id="T",
+                                      leftPadding=0, rightPadding=0,
+                                      topPadding=0, bottomPadding=0)]
+                               + cols(top), onPage=deco))
+                    story += [NextPageTemplate(tid), PageBreak(), img, capp,
+                              FrameBreak(), NextPageTemplate("main")]
             else:
                 img, capp, h = fig_parts(path, COLW, fign, cap, scale)
                 story += [Spacer(1, 4), KeepTogether([img, capp]), Spacer(1, 7)]

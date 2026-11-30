@@ -57,7 +57,7 @@ number against a second source. **Suspicious cleanliness is a signal.** 100% dra
 | `scripts/md_to_ieee.py` | `research/21_cog_paper.md` → IEEEtran LaTeX |
 | `scripts/check_ieee_tex.py` | labels, citations, graphics, floats, unconverted markers |
 | `scripts/check_anonymity.py` | a built PDF against double-anonymous review, metadata included |
-| `scripts/build_consult_pdf.py` | the reportlab build; `--submission`, `--anonymous`, and `--single` for a one-column report |
+| `scripts/build_consult_pdf.py` | the reportlab build; `--submission`, `--anonymous`, `--single` for a one-column report, `--span-centred` to set each full-width figure in the middle of a page of its own |
 | `scripts/extract_paper_figures.py` | cuts the cited figures out of the two source papers at 300 dpi |
 | `scripts/build_implementable_docx.js` | rebuilds `research/papers/implementable-ideas.docx`; the .docx is generated |
 | `research/paper/build.ps1` | `-Name cog` builds the LaTeX paper |
