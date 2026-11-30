@@ -65,7 +65,9 @@ number against a second source. **Suspicious cleanliness is a signal.** 100% dra
 ## Environment
 
 - **Use the project venv:** `C:\Users\kinet\xiangqi-venv\Scripts\python.exe`. The system Python
-  lacks `reportlab`, `pdfplumber` and `PIL`.
+  lacks `reportlab`, `pdfplumber` and `PIL`. The venv also carries `SciencePlots`, whose
+  `ieee` style sets one-column width and type sizes for plotted figures. It needs the
+  `no-latex` variant: no TeX is on PATH, so TikZ and `usetex` are both out of reach here.
 - **LaTeX is not installed.** A downloaded `tectonic` binary builds the paper; the sandbox will
   not execute it, so the user runs `build.ps1` themselves.
 - Tests: `python -m pytest`. The full suite takes about eleven minutes; `tests/test_evaluation`
