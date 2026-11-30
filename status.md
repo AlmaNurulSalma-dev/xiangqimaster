@@ -64,9 +64,9 @@ subsets have been run to completion (`tests/test_evaluation` and `tests/test_exp
 
 ## In flight
 
-**Joint round-robin** — `results/league`, **30 of 55 pairs**, running. 3,000 of 5,500 games
-played, 20h 31m of play recorded, 2,464s per pair on average. It was interrupted twice and
-resumed both times; resuming skips the finished pairs, and the runner refuses to resume if the
+**Joint round-robin** — `results/league`, **34 of 55 pairs**, running. 3,400 of 5,500 games
+played, 23h 20m of play recorded, 2,471s per pair on average. It has been interrupted three
+times — twice by the laptop, once by a planned shutdown — and resumed each time; resuming skips the finished pairs, and the runner refuses to resume if the
 protocol does not match what the manifest stored (100 games per pair, 6 random opening plies,
 seed 0, anchor `pikafish_d8` = 2600).
 
@@ -74,7 +74,7 @@ The scope question below was decided by running it: `minimax_d3` is **in**. Its 
 pairs cost 3h 07m, 3h 13m and 4h 43m, which is the bulk of the time, but the pool is only
 comparable if it is complete.
 
-Remaining: 25 pairs, roughly **37 hours**. Nine of those are against `minimax_d3` or
+Remaining: 21 pairs, roughly **33 hours**. Nine of those are against `minimax_d3` or
 `pikafish_d8` and account for most of it; the rest finish in minutes each.
 
 There is no checkpoint *inside* a pair — a pair is written to `pairs.jsonl` only after all 100
@@ -89,12 +89,24 @@ at yet, so neither should be quoted until it has.
 - **`il_human` vs `minimax_d2` drew 76 of 100** (8W/76D/16L). `avg_plies` is not round, so the
   games are distinct (73.11); the likely explanation is two positional agents locking each
   other up.
-- **`il_then_ppo` won 2 games in 600**, across all six of its finished pairs: 1, 0, 0, 0, 0, 1,
-  while drawing 56, 52, 38, 45, 70 and 84 of them. An agent that essentially never wins but
-  draws constantly is exactly the shape of the head-to-head bug recorded in AGENTS.md, where
-  the data was wrong rather than the agent weak. Here it may well be honest — `il_then_ppo` has
-  been near the bottom from the start — but two wins in six hundred games is too clean to pass
-  without checking.
+- **`il_then_ppo` won 27 games in 1,000**, now that its row is complete. Nineteen of those 27
+  are against `random`; against the eight agents above it, it won twice. This is less alarming
+  than it looked at 2-in-600: the agent does win when it can, it simply almost never can. It
+  stays on the list because the *shape* still matches the head-to-head bug in AGENTS.md, and
+  the row is cheap to re-derive from `pairs.jsonl`.
+
+- **The move limit may be doing the drawing.** `MAX_PLIES` is 300 and a game that reaches it is
+  scored a draw. `il_then_ppo` vs `random` averaged **252.6 plies** — against a next-highest of
+  100.4 across all other pairs, and 36.8 at the lowest. An average that close to the cap means
+  a large share of that pair's 71 draws are games that ran out of moves rather than games that
+  were drawn, and a capped game scored 0.5 flatters whichever side was losing slowly. This is
+  not visible in the score matrix at all; it is only visible in `avg_plies`.
+
+  **Do not change `MAX_PLIES` while the league runs** — pairs played under two different limits
+  are not comparable and the runner is right to refuse them. The check is to replay that one
+  pair afterwards, in its own directory, recording per-game ply counts, and see what fraction
+  finish at exactly 300. If it is most of them, the draw rate is partly an artefact of the cap
+  and the paper has to say so when it reports confidence intervals.
 
 Draw rate across the league so far: **49.9%** of 3,000 games. That matters for what can be
 claimed: draws carry less information than decisive games, so the confidence intervals will be
