@@ -77,6 +77,8 @@ Three are borrowed from the language-model literature and transfer to moves. **p
 
 The project compares four ways of deciding a Xiangqi move on one shared implementation, so that the method is the only thing that differs. One board representation, one action space, one network architecture and one evaluation tournament are shared across all four. A random player sets the floor and the open-source engine Pikafish sets the ceiling. The question is not which agent is strongest in absolute terms, which is already known, but how much each paradigm contributes when everything around it is held constant.
 
+@FIG span|apparatus|research/papers/figures/apparatus.png|All four paradigms are implemented over one shared environment and evaluated in one league, with a random player as the floor and the engine as the ceiling, so the decision function is the only component that changes between arms. The figure is a schematic and reports no measurement.
+
 Every proposed experiment in this document uses assets that already exist. None requires training a new model from scratch.
 
 @TABLE t4|Project assets. Nothing in Sections VI and VII requires anything beyond this list.
@@ -130,6 +132,8 @@ The tables below are the measurements the proposed work would build on. They are
 One further existing result should be read as a negative. An ablation over the number of search simulations, used only 20 games per setting and is non-monotonic: the fitted rating at 100 simulations and at 800 simulations is identical at 1597.1. That is noise rather than a trend, and no claim rests on it.
 
 ## VI. Proposed Analyses: Sharpening or Discovery
+
+@FIG span|analyses|research/papers/figures/analyses.png|The nine proposed analyses, grouped by the question each answers, with the estimated cost of each. All nine run on checkpoints that already exist; none requires training a new model. Costs are estimates, not measurements.
 
 The paper asks whether reinforcement learning gives a language model reasoning it did not have, or only makes it more likely to produce reasoning it could already have produced. The answer it reports is the second. Sampling many candidate answers from the base model and from the trained model, the trained model is better when only one sample is allowed, but the base model catches up and overtakes it when many samples are allowed. The conclusion is that the trained model is sampling more efficiently from a set of behaviours the base model already contained.
 
@@ -270,6 +274,8 @@ These remain out of reach even with the server described in Section IX-F. Two GP
 
 Both of these are the same mistake made twice: assuming a warm start was complete when it was partial. Each reached a document before anyone read the training code, so both are recorded here explicitly.
 
+@FIG inline|warmstart|research/papers/figures/warmstart.png|What each descendant inherited. Warm-starting the reinforcement-learning agent transfers only the shared body, so its policy head was never the imitation policy; the search agent loads the whole network, which is why it is the only base-and-descendant pair available to Sections VI-A, VI-B and VI-D. Green marks weights that came from the imitation network, white marks weights that began at random.
+
 **The PPO agent is not a fine-tuned imitation policy.** Warm-starting PPO from the imitation checkpoint transfers only the shared body of the network, that is the input convolution and the residual tower. The policy and value heads belong to the reinforcement-learning library and begin from fresh weights. The two networks therefore share a feature extractor and nothing else. The consequence is a matter of interpretation rather than of arithmetic: the 244.7 Elo gap in {{t:t5}} is real and its intervals do not overlap, but it is not reinforcement learning degrading the imitation policy, because that policy was never carried across. Only an imitation representation was. Any sentence of the form "reinforcement learning made the imitation policy worse" has to go, here and in the paper. The agent is named ILPPO in the results files, and that name is what carried the assumption.
 
 **The MCTS agent is not the imitation network with search added to it.** It is warm-started from the imitation checkpoint and then trained further, so its weights are not the imitation network's. This was checked by comparing the two checkpoints, whose first convolutional layer differs in both checksum and mean. The convenient description "the same network, with and without search" is false of that agent and a reviewer would see it at once. The fix costs nothing, because the search agent takes a network as an argument: run the analysis with search over the frozen imitation checkpoint, and keep the trained agent as a separate arm answering a different question, namely how much of its strength comes from search and how much from the extra training.
@@ -341,12 +347,11 @@ at the screen's resolution. Reproducing a figure with its source named is fair
 use in a report of this kind; before any of them appears in a submitted paper,
 the licence of that paper has to be checked.
 
-One figure in this document is not reproduced from either paper. The fitted
-ratings of {{t:t6}} are plotted from this project's own results, which is why
-they are plotted rather than drawn: a drawn version would show tidy separated
-bars, and the overlap between the top two intervals is the whole point.
+The fitted ratings of {{t:t6}} are plotted rather than drawn for a specific
+reason: a drawn version would show tidy separated bars, and the overlap between
+the top two intervals is the whole point.
 
-One further figure that belongs here is absent. It is this project's
+One figure that belongs here is absent. It is this project's
 own pass@k curves for the base and the descendant network. That data does not
 exist: it is the output of the analysis in Section VI-C, which has not been run,
 and drawing a plausible crossover before measuring one would be inventing the
