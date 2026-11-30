@@ -128,7 +128,7 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Limitation.** Entropy alone does not prove causation, which is why A2 exists. Note also that because the agents are deterministic in play, entropy here describes the distribution the network outputs and not the moves it actually makes.
 
-@FIG span:fill|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Reproduced from Yue et al. (2025), Figure 18.
+@FIG inline|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Reproduced from Yue et al. (2025), Figure 18.
 
 ### B. The entropy-matched control
 
@@ -216,7 +216,7 @@ The measurements are cheap and their inputs already exist, subject to Section IX
 
 ### D. Relative population performance
 
-@FIG inline|jiangjun-fig5|research/papers/figures/sources/jiangjun-fig5.png|What the measurement looks like when it is run for a whole training run. On the left, population Elo rising and then flattening; on the right, relative population performance, which stays near zero and fluctuates rather than trending, meaning later populations were not reliably better than earlier ones. Reproduced from Li et al. (2023), Figure 5. Experiment B4 computes the right-hand quantity for a handful of checkpoints rather than a thousand.
+@FIG inline:0.75|jiangjun-fig5|research/papers/figures/sources/jiangjun-fig5.png|What the measurement looks like when it is run for a whole training run. On the left, population Elo rising and then flattening; on the right, relative population performance, which stays near zero and fluctuates rather than trending, meaning later populations were not reliably better than earlier ones. Reproduced from Li et al. (2023), Figure 5. Experiment B4 computes the right-hand quantity for a handful of checkpoints rather than a thousand.
 
 **Cost:** a round-robin, which Section IX-D prices at about 37 further hours on the laptop, followed by one Nash computation. **Status:** the most expensive item proposed, and the only one that needs a scope decision first.
 
