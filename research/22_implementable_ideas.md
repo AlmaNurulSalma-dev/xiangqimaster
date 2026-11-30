@@ -106,6 +106,8 @@ The tables below are the measurements the proposed work would build on. They are
 | ILPPO_self | 1444.2 | ± 39.9 | 0.415 | 300 |
 | Random | 1382.4 | ± 42.1 | 0.322 | 300 |
 
+@FIG inline|ratings-pool2|research/papers/figures/ratings-pool2.png|Fitted ratings for pool two with their 95 per cent intervals, 80 games per agent. The shaded band is the region where the intervals of the two highest-rated agents overlap, from 1598.8 to 1676.9 Elo, a width of 78.1. Search guided by a learned network leads imitation by 93.8 Elo, but that lead is smaller than either interval, so the project's leading hypothesis is not established by playing strength; the repaired head-to-head matrix agrees, putting the pair level at 0.50. Ratings are centred on 1500 within this pool and are not comparable with any other pool, which is why only one pool is plotted.
+
 @TABLE t6|Pool two. The search agent leads imitation by 93.8 Elo, but the intervals overlap by a wide margin at 80 games per agent. The project's first hypothesis, that search would rate highest, is therefore **not established**. The repaired head-to-head matrix agrees: the search agent scores 0.50 against imitation, which is level.
 | Agent | Elo | 95% CI | Score | Games |
 |---|---|---|---|---|
@@ -339,12 +341,12 @@ at the screen's resolution. Reproducing a figure with its source named is fair
 use in a report of this kind; before any of them appears in a submitted paper,
 the licence of that paper has to be checked.
 
-Two figures that belong here are absent, and for the same reason in both
-cases. The first is the fitted ratings of {{t:t6}} drawn as points with their
-95 per cent intervals to scale, so that the overlap between the top two is
-visible rather than asserted; it reports this project's own measurements, so it
-must be plotted from them rather than drawn, and a drawn version would show tidy
-separated bars, which is the opposite of the point. The second is this project's
+One figure in this document is not reproduced from either paper. The fitted
+ratings of {{t:t6}} are plotted from this project's own results, which is why
+they are plotted rather than drawn: a drawn version would show tidy separated
+bars, and the overlap between the top two intervals is the whole point.
+
+One further figure that belongs here is absent. It is this project's
 own pass@k curves for the base and the descendant network. That data does not
 exist: it is the output of the analysis in Section VI-C, which has not been run,
 and drawing a plausible crossover before measuring one would be inventing the
