@@ -326,30 +326,38 @@ ORDERING = [
 
 
 def analyses():
-    fig, ax = canvas(9.0, 4.3, (0, 100), (1, 47))
-    bw, bh, gap = 43.0, 5.6, 1.5
-    heads = [(3.0, "Does it discover, or only sharpen?", SHARPEN,
-              INK["search"]),
-             (54.0, "Is there an ordering at all?", ORDERING, INK["guided"])]
-    for bx, title, rows, accent in heads:
-        ax.text(bx + bw / 2, 44.0, title, ha="center", va="center",
-                fontsize=11.2, color="black")
-        ax.plot([bx, bx + bw], [41.6, 41.6], color=accent, lw=1.6, zorder=3)
-        ax.text(bx + bw / 2, 39.6,
-                "%d analyses, all on checkpoints that already exist" % len(rows),
-                ha="center", va="center", fontsize=9.0, color="black",
-                style="italic")
-        y = 36.0
+    """One column, two groups stacked. Side by side it was a full-width float,
+    and two full-width floats in succession left most of a page empty: each one
+    starts a new page, so the second breaks before the first page's second
+    column has been filled. A column-width figure does not break anything."""
+    # A row holds two lines of type, so its height is derived from them rather
+    # than chosen: at a 3.4 in canvas, one unit is about 2.45 pt, and 7.4 pt
+    # plus 6.4 pt of text with breathing room needs about 9 units. The first
+    # version used 4.6 and the two lines overlapped.
+    rows_h, head_h, gap, gutter = 9.0, 6.0, 1.2, 4.0
+    groups = [("Does it discover, or only sharpen?", SHARPEN, INK["search"]),
+              ("Is there an ordering at all?", ORDERING, INK["guided"])]
+    height = sum(head_h + len(r) * rows_h + (len(r) - 1) * gap + gutter
+                 for _, r, _ in groups)
+    fig, ax = canvas(3.4, 3.4 * height / 100.0, (0, 100), (0, height))
+
+    y = height
+    for title, rows, accent in groups:
+        ax.text(0, y - 2.0, title, ha="left", va="center", fontsize=9.6,
+                color="black")
+        ax.plot([0, 100], [y - 4.2, y - 4.2], color=accent, lw=1.4, zorder=3)
+        y -= head_h
         for label, cost in rows:
-            y -= bh
-            box(ax, bx, y, bw, bh)
-            ax.add_patch(Rectangle((bx, y), 1.1, bh, facecolor=accent,
+            y -= rows_h
+            box(ax, 0, y, 100, rows_h)
+            ax.add_patch(Rectangle((0, y), 2.2, rows_h, facecolor=accent,
                                    edgecolor=accent, linewidth=LW, zorder=3))
-            ax.text(bx + 3.0, y + bh * 0.62, label, ha="left", va="center",
-                    fontsize=10.0, color="black")
-            ax.text(bx + 3.0, y + bh * 0.24, cost, ha="left", va="center",
-                    fontsize=8.8, color="black", style="italic")
+            ax.text(5.0, y + rows_h * 0.66, label, ha="left", va="center",
+                    fontsize=7.4, color="black")
+            ax.text(5.0, y + rows_h * 0.27, cost, ha="left", va="center",
+                    fontsize=6.4, color="black", style="italic")
             y -= gap
+        y -= gutter - gap
 
     save(fig, "analyses.png")
 

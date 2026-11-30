@@ -133,7 +133,7 @@ One further existing result should be read as a negative. An ablation over the n
 
 ## VI. Proposed Analyses: Sharpening or Discovery
 
-@FIG span|analyses|research/papers/figures/analyses.png|The nine proposed analyses, grouped by the question each answers, with the estimated cost of each. All nine run on checkpoints that already exist; none requires training a new model. Costs are estimates, not measurements.
+@FIG inline|analyses|research/papers/figures/analyses.png|The nine proposed analyses, grouped by the question each answers, with the estimated cost of each. All nine run on checkpoints that already exist; none requires training a new model. Costs are estimates, not measurements.
 
 The paper asks whether reinforcement learning gives a language model reasoning it did not have, or only makes it more likely to produce reasoning it could already have produced. The answer it reports is the second. Sampling many candidate answers from the base model and from the trained model, the trained model is better when only one sample is allowed, but the base model catches up and overtakes it when many samples are allowed. The conclusion is that the trained model is sampling more efficiently from a set of behaviours the base model already contained.
 
