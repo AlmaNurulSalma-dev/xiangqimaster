@@ -114,7 +114,7 @@ The paper asks whether reinforcement learning gives a language model reasoning i
 
 The structure transfers to this project wherever a model was built on top of another model, so the comparison is a base and its descendant. We have **one** such pair rather than the two we first believed, and Section IX-A explains why.
 
-@FIG span|tsinghua-fig1|research/papers/figures/sources/tsinghua-fig1.png|The Tsinghua result in one figure. On the left, search trees sampled from a base model and from its reinforcement-learning-trained counterpart: the trained model samples a correct path more often on problem A, but on problem B a path the base model could reach has disappeared. On the right, pass@k over training steps, where more training raises the curve at small k and lowers it at large k. Reproduced from Yue et al. (2025), Figure 1. The experiments in this section ask whether the same pattern holds for a move policy in Xiangqi.
+@FIG inline|tsinghua-fig1a|research/papers/figures/sources/tsinghua-fig1a.png|Why a rating, or an accuracy, can hide the effect. Search trees sampled from a base model and from its reinforcement-learning-trained counterpart. On problem A the trained model reaches a correct path more often, which is the gain that gets reported. On problem B a path the base model could reach has disappeared, which is the loss that does not. Reproduced from Yue et al. (2025), Figure 1, left.
 
 ### A. Policy entropy of a base network and its descendant
 
@@ -128,6 +128,8 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Limitation.** Entropy alone does not prove causation, which is why A2 exists. Note also that because the agents are deterministic in play, entropy here describes the distribution the network outputs and not the moves it actually makes.
 
+@FIG span|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Reproduced from Yue et al. (2025), Figure 18.
+
 ### B. The entropy-matched control
 
 **Cost:** hours. **Status:** runnable, and only worth running if A1 finds a difference.
@@ -138,7 +140,7 @@ The structure transfers to this project wherever a model was built on top of ano
 
 **Why it matters beyond this project.** This is the move that makes the Tsinghua paper credible. The authors name the most plausible alternative explanation for their own result, build the experiment that would have supported it, run it, and report that it does not hold. A finding that survives its own best counter-test is far stronger than one that was never tested, and that is the habit worth copying.
 
-@FIG span|tsinghua-fig18|research/papers/figures/sources/tsinghua-fig18.png|The control that experiment A2 copies. Each panel compares the base model with the trained model sampled at a temperature chosen to match the base model's output entropy, so that the comparison is not simply one of sharpness. Reproduced from Yue et al. (2025), Figure 18.
+@FIG inline|tsinghua-fig1b|research/papers/figures/sources/tsinghua-fig1b.png|The same pair measured as a curve rather than a point. pass@k over k for a base model and the same model after 150, 300 and 450 training steps: more training raises the curve at small k and lowers it at large k, so which model looks better depends entirely on how many samples are allowed. Reproduced from Yue et al. (2025), Figure 1, right. Section VI-C proposes the move-level equivalent for this project.
 
 ### C. Move-level pass@k
 

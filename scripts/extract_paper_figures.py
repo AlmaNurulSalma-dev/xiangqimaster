@@ -36,7 +36,10 @@ FIGURES = [
     ("jiangjun-fig6",  JJ, 12, (70, 105, 545, 312)),
     ("jiangjun-fig7",  JJ, 13, (70,  95, 545, 159)),
     ("jiangjun-tab1",  JJ,  3, (70,  80, 545, 205)),
-    ("tsinghua-fig1",  TS,  2, (48,  79, 562, 215)),
+    # Figure 1 is two panels that argue different things, and at full width
+    # it had to be a float. Split, each half fits a column and breaks nothing.
+    ("tsinghua-fig1a", TS,  2, (48,  79, 386, 215)),
+    ("tsinghua-fig1b", TS,  2, (389, 79, 566, 215)),
     ("tsinghua-fig7",  TS,  9, (426, 170, 585, 341)),
     ("tsinghua-fig18", TS, 25, (48, 309, 562, 543)),
     ("tsinghua-fig6",  TS,  8, (313, 530, 562, 669)),
