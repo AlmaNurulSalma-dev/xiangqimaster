@@ -5,7 +5,6 @@
 Writes, at 300 dpi, into research/papers/figures/:
     apparatus.png   the shared apparatus, Section IV
     warmstart.png   what each descendant inherited, Section IX-A
-    analyses.png    the nine proposed analyses, Sections VI and VII
 
 WHY THESE ARE DRAWN AND NOT GENERATED. The layout follows a reference the author
 chose after several rounds with an image model: white boxes with one thin slate
@@ -197,68 +196,67 @@ METHODS = [
 
 
 def apparatus():
-    fig, ax = canvas(9.0, 5.3, (0, 100), (0, 59))
+    """Laid out as one column, top to bottom, not three columns across the page.
 
-    bx, bw, bh, gap = 31.0, 38.0, 8.6, 2.2
-    total = len(METHODS) * bh + (len(METHODS) - 1) * gap
-    mid = 29.0
-    top = mid + total / 2
-    ys = [top - (k + 1) * bh - k * gap for k in range(len(METHODS))]
+    Across the page it was a full-width float, and a full-width float must start
+    a new page, which left most of the preceding page empty. Sideways it also
+    forced the labels down to about 4 pt once scaled into a column. Vertically
+    it fits a column at its own size, so it breaks nothing and stays readable.
+    """
+    rows = ([("Random player, the floor", "hub", None)]
+            + list(METHODS)
+            + [("Pikafish engine, the ceiling", "hub", None)])
 
-    for (label, key, glyph), y in zip(METHODS, ys):
-        box(ax, bx, y, bw, bh)
-        gx, gy = bx + 7.0, y + bh / 2
+    rh, gap, hub_h, link = 8.4, 1.3, 13.0, 5.0
+    height = hub_h + link + len(rows) * rh + (len(rows) - 1) * gap + link + hub_h
+    fig, ax = canvas(3.4, 3.4 * height / 100.0, (0, 100), (0, height))
+
+    def hub(y, pic, title, lines):
+        box(ax, 0, y, 100, hub_h)
+        pic(ax, 11.0, y + hub_h / 2, 11.0)
+        rule(ax, 22.0, y + 1.2, y + hub_h - 1.2)
+        ax.text(26.0, y + hub_h * 0.66, title, ha="left", va="center",
+                fontsize=8.2, color="black")
+        ax.text(26.0, y + hub_h * 0.26, lines, ha="left", va="center",
+                fontsize=6.3, color="black")
+
+    y = height - hub_h
+    hub(y, board, "Shared environment",
+        "board representation  ·  action space  ·  network architecture")
+    arrow(ax, (50, y), (50, y - link + 0.4), scale=7)
+    y -= link
+
+    top_of_stack = y
+    for label, key, glyph in rows:
+        y -= rh
+        box(ax, 0, y, 100, rh)
+        gy = y + rh / 2
+        if glyph is None:
+            ax.text(50, gy, label, ha="center", va="center", fontsize=7.4,
+                    color="black", style="italic")
+            continue
         if glyph == "tree_alt":
-            tree(ax, gx, gy, 2.6, key, alternate=True)
+            tree(ax, 11.0, gy, 2.5, key, alternate=True)
         elif glyph == "sheets":
-            sheets(ax, gx, gy, 2.6, key)
+            sheets(ax, 11.0, gy, 2.4, key)
         elif glyph == "cycle":
-            cycle(ax, gx, gy, 2.6, key)
+            cycle(ax, 11.0, gy, 2.9, key)
         else:
-            tree(ax, gx - 1.8, gy, 2.6, key)
-            ax.add_patch(Rectangle((gx + 3.0, gy - 0.9), 2.6, 1.8,
+            tree(ax, 8.8, gy, 2.5, key)
+            ax.add_patch(Rectangle((13.8, gy - 0.8), 2.8, 1.6,
                                    facecolor="white", edgecolor=INK[key],
                                    linewidth=LW, zorder=4))
-            arrow(ax, (gx + 2.9, gy), (gx + 1.4, gy), color=INK[key], scale=6)
-        rule(ax, bx + 13.5, y + 1.4, y + bh - 1.4)
-        ax.text(bx + 15.6, gy, label, ha="left", va="center", fontsize=10.4,
-                color="black")
+            arrow(ax, (13.7, gy), (11.9, gy), color=INK[key], scale=5)
+        rule(ax, 22.0, y + 1.0, y + rh - 1.0)
+        ax.text(26.0, gy, label.replace("\n", " "), ha="left", va="center",
+                fontsize=7.4, color="black")
+        y -= gap
+    y += gap
 
-    # the hubs span the column, so every arrow runs nearly level
-    hub_w, hub_h = 22.0, total + 4.0
-    hub_y = mid - hub_h / 2
-    env_x, lg_x = 3.0, 75.0
-
-    box(ax, env_x, hub_y, hub_w, hub_h)
-    board(ax, env_x + hub_w / 2, hub_y + hub_h * 0.63, 13.0)
-    ax.text(env_x + hub_w / 2, hub_y + hub_h * 0.14, "Shared\nenvironment",
-            ha="center", va="center", fontsize=11.5, color="black")
-    stem(ax, env_x + hub_w / 2, hub_y, hub_y - 2.4)
-    ax.text(env_x + hub_w / 2, hub_y - 5.4,
-            "board representation\naction space\nnetwork architecture",
-            ha="center", va="center", fontsize=9.4, color="black")
-
-    box(ax, lg_x, hub_y, hub_w, hub_h)
-    matrix(ax, lg_x + hub_w / 2, hub_y + hub_h * 0.66, 13.0)
-    ax.text(lg_x + hub_w / 2, hub_y + hub_h * 0.16, "Shared\nevaluation\nleague",
-            ha="center", va="center", fontsize=11.5, color="black")
-    stem(ax, lg_x + hub_w / 2, hub_y, hub_y - 2.4)
-    ax.text(lg_x + hub_w / 2, hub_y - 4.8,
-            "colour-balanced\nrandomised openings",
-            ha="center", va="center", fontsize=9.4, color="black")
-
-    pts = spread(hub_y, hub_y + hub_h, len(METHODS))[::-1]
-    for y, pt in zip(ys, pts):
-        arrow(ax, (env_x + hub_w, pt), (bx - 0.6, y + bh / 2))
-        arrow(ax, (bx + bw + 0.6, y + bh / 2), (lg_x, y + bh / 2))
-
-    brace(ax, bx, bx + bw, top + 3.2, 1.5, up=True)
-    ax.text(bx + bw / 2, top + 6.8, "Random player, the floor", ha="center",
-            va="center", fontsize=10.2, color="black", style="italic")
-    brace(ax, bx, bx + bw, top - total - 3.2, 1.5, up=False)
-    ax.text(bx + bw / 2, top - total - 6.8, "Pikafish engine, the ceiling",
-            ha="center", va="center", fontsize=10.2, color="black",
-            style="italic")
+    arrow(ax, (50, y), (50, y - link + 0.4), scale=7)
+    y -= link + hub_h
+    hub(y, matrix, "Shared evaluation league",
+        "colour-balanced  ·  randomised openings")
 
     save(fig, "apparatus.png")
 
@@ -309,60 +307,6 @@ def warmstart():
     save(fig, "warmstart.png")
 
 
-# --- figure C, the nine proposed analyses ---------------------------------
-SHARPEN = [
-    ("Policy entropy of base and descendant", "hours"),
-    ("The entropy-matched control", "hours"),
-    ("Move-level pass@k", "hours to a day"),
-    ("Probability of the chosen move", "included in the above"),
-    ("The distillation contrast", "included in the above"),
-]
-ORDERING = [
-    ("Nash clustering over the agent pool", "about an hour"),
-    ("Counting three-cycles", "minutes"),
-    ("Cycling among training checkpoints", "minutes"),
-    ("Relative population performance", "blocked on the league"),
-]
-
-
-def analyses():
-    """One column, two groups stacked. Side by side it was a full-width float,
-    and two full-width floats in succession left most of a page empty: each one
-    starts a new page, so the second breaks before the first page's second
-    column has been filled. A column-width figure does not break anything."""
-    # A row holds two lines of type, so its height is derived from them rather
-    # than chosen: at a 3.4 in canvas, one unit is about 2.45 pt, and 7.4 pt
-    # plus 6.4 pt of text with breathing room needs about 9 units. The first
-    # version used 4.6 and the two lines overlapped.
-    rows_h, head_h, gap, gutter = 9.0, 6.0, 1.2, 4.0
-    groups = [("Does it discover, or only sharpen?", SHARPEN, INK["search"]),
-              ("Is there an ordering at all?", ORDERING, INK["guided"])]
-    height = sum(head_h + len(r) * rows_h + (len(r) - 1) * gap + gutter
-                 for _, r, _ in groups)
-    fig, ax = canvas(3.4, 3.4 * height / 100.0, (0, 100), (0, height))
-
-    y = height
-    for title, rows, accent in groups:
-        ax.text(0, y - 2.0, title, ha="left", va="center", fontsize=9.6,
-                color="black")
-        ax.plot([0, 100], [y - 4.2, y - 4.2], color=accent, lw=1.4, zorder=3)
-        y -= head_h
-        for label, cost in rows:
-            y -= rows_h
-            box(ax, 0, y, 100, rows_h)
-            ax.add_patch(Rectangle((0, y), 2.2, rows_h, facecolor=accent,
-                                   edgecolor=accent, linewidth=LW, zorder=3))
-            ax.text(5.0, y + rows_h * 0.66, label, ha="left", va="center",
-                    fontsize=7.4, color="black")
-            ax.text(5.0, y + rows_h * 0.27, cost, ha="left", va="center",
-                    fontsize=6.4, color="black", style="italic")
-            y -= gap
-        y -= gutter - gap
-
-    save(fig, "analyses.png")
-
-
 if __name__ == "__main__":
     apparatus()
     warmstart()
-    analyses()

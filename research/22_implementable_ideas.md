@@ -77,7 +77,7 @@ Three are borrowed from the language-model literature and transfer to moves. **p
 
 The project compares four ways of deciding a Xiangqi move on one shared implementation, so that the method is the only thing that differs. One board representation, one action space, one network architecture and one evaluation tournament are shared across all four. A random player sets the floor and the open-source engine Pikafish sets the ceiling. The question is not which agent is strongest in absolute terms, which is already known, but how much each paradigm contributes when everything around it is held constant.
 
-@FIG span|apparatus|research/papers/figures/apparatus.png|All four paradigms are implemented over one shared environment and evaluated in one league, with a random player as the floor and the engine as the ceiling, so the decision function is the only component that changes between arms. The figure is a schematic and reports no measurement.
+@FIG inline|apparatus|research/papers/figures/apparatus.png|All four paradigms are implemented over one shared environment and evaluated in one league, with a random player as the floor and the engine as the ceiling, so the decision function is the only component that changes between arms. The figure is a schematic and reports no measurement.
 
 Every proposed experiment in this document uses assets that already exist. None requires training a new model from scratch.
 
@@ -131,15 +131,13 @@ The tables below are the measurements the proposed work would build on. They are
 
 One further existing result should be read as a negative. An ablation over the number of search simulations, used only 20 games per setting and is non-monotonic: the fitted rating at 100 simulations and at 800 simulations is identical at 1597.1. That is noise rather than a trend, and no claim rests on it.
 
-## VI. Proposed Analyses: Sharpening or Discovery
+@FIG span|tsinghua-fig1|research/papers/figures/sources/tsinghua-fig1.png|The Tsinghua result in one figure. On the left, search trees sampled from a base model and from its reinforcement-learning-trained counterpart: the trained model samples a correct path more often on problem A, but on problem B a path the base model could reach has disappeared. On the right, pass@k over training steps, where more training raises the curve at small k and lowers it at large k. Reproduced from Yue et al. (2025), Figure 1. The experiments in this section ask whether the same pattern holds for a move policy in Xiangqi.
 
-@FIG inline|analyses|research/papers/figures/analyses.png|The nine proposed analyses, grouped by the question each answers, with the estimated cost of each. All nine run on checkpoints that already exist; none requires training a new model. Costs are estimates, not measurements.
+## VI. Proposed Analyses: Sharpening or Discovery
 
 The paper asks whether reinforcement learning gives a language model reasoning it did not have, or only makes it more likely to produce reasoning it could already have produced. The answer it reports is the second. Sampling many candidate answers from the base model and from the trained model, the trained model is better when only one sample is allowed, but the base model catches up and overtakes it when many samples are allowed. The conclusion is that the trained model is sampling more efficiently from a set of behaviours the base model already contained.
 
 The structure transfers to this project wherever a model was built on top of another model, so the comparison is a base and its descendant. We have **one** such pair rather than the two we first believed, and Section IX-A explains why.
-
-@FIG span|tsinghua-fig1|research/papers/figures/sources/tsinghua-fig1.png|The Tsinghua result in one figure. On the left, search trees sampled from a base model and from its reinforcement-learning-trained counterpart: the trained model samples a correct path more often on problem A, but on problem B a path the base model could reach has disappeared. On the right, pass@k over training steps, where more training raises the curve at small k and lowers it at large k. Reproduced from Yue et al. (2025), Figure 1. The experiments in this section ask whether the same pattern holds for a move policy in Xiangqi.
 
 ### A. Policy entropy of a base network and its descendant
 
