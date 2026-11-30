@@ -1,10 +1,13 @@
-"""Draw the three schematic figures for the report.
+"""Draw the schematic figure for the report.
 
     C:\\Users\\kinet\\xiangqi-venv\\Scripts\\python.exe scripts/draw_schematics.py
 
-Writes, at 300 dpi, into research/papers/figures/:
-    apparatus.png   the shared apparatus, Section IV
-    warmstart.png   what each descendant inherited, Section IX-A
+Writes research/papers/figures/warmstart.png at 300 dpi: what each descendant
+inherited, Section IX-A.
+
+It once also drew the shared apparatus and a map of the proposed analyses. Both
+were dropped: the report is about what can be implemented from the two source
+papers, and a diagram of this project's own apparatus is not that.
 
 WHY THESE ARE DRAWN AND NOT GENERATED. The layout follows a reference the author
 chose after several rounds with an image model: white boxes with one thin slate
@@ -186,81 +189,6 @@ def matrix(ax, cx, cy, s, n=6):
                                    zorder=3))
 
 
-# --- figure A, the shared apparatus ---------------------------------------
-METHODS = [
-    ("Adversarial search", "search", "tree_alt"),
-    ("Imitation of human play", "imitation", "sheets"),
-    ("Self-play reinforcement\nlearning", "selfplay", "cycle"),
-    ("Search guided by a\nlearned network", "guided", "tree_net"),
-]
-
-
-def apparatus():
-    """Laid out as one column, top to bottom, not three columns across the page.
-
-    Across the page it was a full-width float, and a full-width float must start
-    a new page, which left most of the preceding page empty. Sideways it also
-    forced the labels down to about 4 pt once scaled into a column. Vertically
-    it fits a column at its own size, so it breaks nothing and stays readable.
-    """
-    rows = ([("Random player, the floor", "hub", None)]
-            + list(METHODS)
-            + [("Pikafish engine, the ceiling", "hub", None)])
-
-    rh, gap, hub_h, link = 8.4, 1.3, 13.0, 5.0
-    height = hub_h + link + len(rows) * rh + (len(rows) - 1) * gap + link + hub_h
-    fig, ax = canvas(3.4, 3.4 * height / 100.0, (0, 100), (0, height))
-
-    def hub(y, pic, title, lines):
-        box(ax, 0, y, 100, hub_h)
-        pic(ax, 11.0, y + hub_h / 2, 11.0)
-        rule(ax, 22.0, y + 1.2, y + hub_h - 1.2)
-        ax.text(26.0, y + hub_h * 0.66, title, ha="left", va="center",
-                fontsize=8.2, color="black")
-        ax.text(26.0, y + hub_h * 0.26, lines, ha="left", va="center",
-                fontsize=6.3, color="black")
-
-    y = height - hub_h
-    hub(y, board, "Shared environment",
-        "board representation  ·  action space  ·  network architecture")
-    arrow(ax, (50, y), (50, y - link + 0.4), scale=7)
-    y -= link
-
-    top_of_stack = y
-    for label, key, glyph in rows:
-        y -= rh
-        box(ax, 0, y, 100, rh)
-        gy = y + rh / 2
-        if glyph is None:
-            ax.text(50, gy, label, ha="center", va="center", fontsize=7.4,
-                    color="black", style="italic")
-            continue
-        if glyph == "tree_alt":
-            tree(ax, 11.0, gy, 2.5, key, alternate=True)
-        elif glyph == "sheets":
-            sheets(ax, 11.0, gy, 2.4, key)
-        elif glyph == "cycle":
-            cycle(ax, 11.0, gy, 2.9, key)
-        else:
-            tree(ax, 8.8, gy, 2.5, key)
-            ax.add_patch(Rectangle((13.8, gy - 0.8), 2.8, 1.6,
-                                   facecolor="white", edgecolor=INK[key],
-                                   linewidth=LW, zorder=4))
-            arrow(ax, (13.7, gy), (11.9, gy), color=INK[key], scale=5)
-        rule(ax, 22.0, y + 1.0, y + rh - 1.0)
-        ax.text(26.0, gy, label.replace("\n", " "), ha="left", va="center",
-                fontsize=7.4, color="black")
-        y -= gap
-    y += gap
-
-    arrow(ax, (50, y), (50, y - link + 0.4), scale=7)
-    y -= link + hub_h
-    hub(y, matrix, "Shared evaluation league",
-        "colour-balanced  ·  randomised openings")
-
-    save(fig, "apparatus.png")
-
-
 # --- figure B, what each descendant inherited -----------------------------
 def warmstart():
     """Colour means provenance here, and it is borrowed from figure A on
@@ -308,5 +236,4 @@ def warmstart():
 
 
 if __name__ == "__main__":
-    apparatus()
     warmstart()

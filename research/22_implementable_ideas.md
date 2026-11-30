@@ -77,8 +77,6 @@ Three are borrowed from the language-model literature and transfer to moves. **p
 
 The project compares four ways of deciding a Xiangqi move on one shared implementation, so that the method is the only thing that differs. One board representation, one action space, one network architecture and one evaluation tournament are shared across all four. A random player sets the floor and the open-source engine Pikafish sets the ceiling. The question is not which agent is strongest in absolute terms, which is already known, but how much each paradigm contributes when everything around it is held constant.
 
-@FIG inline|apparatus|research/papers/figures/apparatus.png|All four paradigms are implemented over one shared environment and evaluated in one league, with a random player as the floor and the engine as the ceiling, so the decision function is the only component that changes between arms. The figure is a schematic and reports no measurement.
-
 Every proposed experiment in this document uses assets that already exist. None requires training a new model from scratch.
 
 @TABLE t4|Project assets. Nothing in Sections VI and VII requires anything beyond this list.
