@@ -47,25 +47,49 @@ def expected_pool(root):
     return names
 
 
-def runner_alive():
-    """True/False if we could tell, None if we could not look.
+def runner_status():
+    """(alive, started_at): True/False if we could tell, None if we could not look.
 
     Without this the report reads 'now playing X (started 41h ago)' for a run
     that died hours earlier, which is worse than saying nothing.
+
+    started_at is when the live runner process itself started, as a unix time,
+    or None. It is needed because the only other clock available here is the
+    last write to pairs.jsonl, and that answers a different question: a pair
+    is written when it FINISHES, so the gap since the last write is how long
+    the file has been quiet, not how long the current pair has been playing.
+    The two coincide only while the runner has never been restarted. After a
+    restart the quiet time keeps counting from the old write and overstates
+    the current pair, which once made a pair two minutes old read as 13h 14m.
     """
+    script = (
+        "$p = Get-CimInstance Win32_Process -Filter \"Name like '%python%'\" |"
+        " Where-Object { $_.CommandLine -like '*run_joint_round_robin*' };"
+        " if (-not $p) { 'none' } else {"
+        " ($p | Sort-Object CreationDate | Select-Object -First 1)"
+        ".CreationDate.ToString('o') }"
+    )
     try:
         import subprocess
         out = subprocess.run(
-            ["powershell", "-NoProfile", "-Command",
-             "(Get-CimInstance Win32_Process -Filter \"Name like '%python%'\" |"
-             " Where-Object { $_.CommandLine -like '*run_joint_round_robin*' } |"
-             " Measure-Object).Count"],
+            ["powershell", "-NoProfile", "-Command", script],
             capture_output=True, text=True, timeout=25, check=False)
-        if out.returncode == 0 and out.stdout.strip().isdigit():
-            return int(out.stdout.strip()) > 0
+        if out.returncode != 0:
+            return None, None
+        text = out.stdout.strip()
+        if text == "none":
+            return False, None
+        if not text:
+            return None, None
+        from datetime import datetime
+        try:
+            return True, datetime.fromisoformat(text).timestamp()
+        except ValueError:
+            # Alive, but the timestamp did not parse. Say so rather than
+            # inventing a start time: a wrong clock is worse than no clock.
+            return True, None
     except Exception:
-        pass
-    return None
+        return None, None
 
 
 def fmt_hms(seconds):
@@ -103,7 +127,7 @@ def main():
         agents = expected_pool(root)
         source = "inferred (this run has not written its manifest yet)"
 
-    alive = runner_alive()
+    alive, runner_started = runner_status()
 
     records = []
     if os.path.exists(pairs_path):
@@ -157,9 +181,24 @@ def main():
                   f"has been written for {fmt_hms(quiet)}.")
             print(f"  it stopped during : {a} vs {b}  (that pair's games are lost)")
             print("  resume with the same command; finished pairs are skipped")
-        else:
+        elif alive and runner_started is not None:
+            # The pair began at whichever came last: the runner starting, or
+            # the previous pair being written. Both are measured, not assumed.
+            began = max(runner_started, last_mtime)
+            since = ("the runner started" if began == runner_started
+                     else "the previous pair finished")
             print(f"\nnow playing : {a} vs {b}   "
-                  f"(started about {fmt_hms(quiet)} ago)")
+                  f"({fmt_hms(time.time() - began)} so far, since {since})")
+        elif alive:
+            print(f"\nnow playing : {a} vs {b}")
+            print("  a runner is alive, but its start time could not be read, so "
+                  "how long this pair has been playing is unknown")
+            print(f"  nothing has been written for {fmt_hms(quiet)}")
+        else:
+            print(f"\nprobably playing : {a} vs {b}")
+            print("  could not check whether a runner is alive")
+            print(f"  nothing has been written for {fmt_hms(quiet)} "
+                  f"(which is NOT how long this pair has been playing)")
         nxt = ", ".join(f"{x} vs {y}" for x, y in pending[1:4])
         if nxt:
             print(f"then        : {nxt}")
