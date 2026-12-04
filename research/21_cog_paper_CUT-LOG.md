@@ -130,3 +130,45 @@ section or appendix that is not present.
   to `research/paper/main.tex`, which uses the real IEEEtran class and already builds.
 - "this thesis" and "subsequent student" still appear once each. They do not break
   anonymity, but they read oddly in a conference paper.
+
+---
+
+## Added back on 2026-12-04 — the dataset correction (length risk)
+
+This is the one entry here that **adds** text rather than removing it, so it is
+recorded against the 8-page limit rather than as a saving.
+
+**Why.** D1's two source archives were never deduplicated against each other.
+75.6% of the unique games in the WXF file appear verbatim in the DPXQ file, and
+because the split was by game identifier rather than by content, 36.9% of the
+positions in the test split also occurred in train. The published 34.3%
+move-prediction accuracy was therefore measured partly on training data.
+
+**What changed in `21_cog_paper.md`.**
+
+- Table `d1stats`: 141,356 games / 11,624,921 positions → **109,421 /
+  8,911,231**, with a new "Removed: duplicate copies | 31,935" row, and the
+  split, outcome and mean-length rows updated to the deduplicated manifest
+  (`data/splits_dedup/dataset_manifest.json`).
+- Processing: five stages → **six**, the new stage being deduplication on the
+  canonical move sequence, placed before the split so the parts are disjoint by
+  content.
+- Section VI: "disjoint from training at the level of whole games" → disjoint
+  **by content**, with the reason.
+- Section VII-C: 63.2% / 32.3% / 34.3% → **61.8% / 31.7% / 33.0%**, plus a
+  caveat that the accuracies are the deduplicated network's while the Elo
+  figures are the pre-deduplication network's, which is the one in the league.
+- Section VII-D item 3: the 13.6%-vs-34.3% teacher comparison is **kept**,
+  because both halves were measured on the same pre-deduplication split and are
+  comparable to each other; a clause now says so and gives 33.0% alongside.
+
+**Net length.** About +1,250 characters, roughly a third of a column. **The page
+count has not been re-verified** — there is no TeX on this machine and the PDF
+build is run by hand. If it now spills to 9 pages, the cheapest cuts are the
+VII-C provenance caveat (move it to a footnote) and the 26-times clause in the
+processing paragraph.
+
+**Deliberately not changed.** Section V's "replay-validation of 141,356 recorded
+human games" stands: 141,356 games really were replay-validated, before
+deduplication removed copies. It is a count of validation work, not of corpus
+size.

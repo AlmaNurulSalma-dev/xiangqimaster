@@ -51,7 +51,7 @@ not depend on the Elo gap being significant, but the paper should not claim it i
 |---|---|
 | **Rules engine, action space, encoder, environment** | complete; 293 tests in the suite |
 | **All paradigms trained** | IL, PPO from scratch, IL→PPO, MCTS v1/v2, distillation at two net sizes |
-| **Datasets** | D1 141,356 human games (11.6M positions, committed manifest); D2 5,000 engine games; D3 MCTS replay buffer |
+| **Datasets** | D1 **109,421** unique human games (8.91M positions, `data/splits_dedup`) after removing 31,935 duplicate copies the two source archives shared; the pre-dedup 141,356-game split is kept in `data/splits` but leaks 36.9% of test positions into train; D2 5,000 engine games; D3 MCTS replay buffer |
 | **CoG paper** | `research/paper/cog.pdf` — 8 pages, real IEEEtran, anonymous, builds clean |
 | **Tsinghua study guide** | `research/papers/tsinghua-passk-study-guide.md` |
 

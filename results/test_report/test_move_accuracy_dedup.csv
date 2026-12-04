@@ -1,0 +1,5 @@
+phase,positions,top1_unmasked,top1_masked,top3_masked
+overall,162502,0.3304,0.4121,0.6578
+opening,39991,0.6088,0.6184,0.8681
+midgame,72801,0.2779,0.3641,0.6075
+endgame,49710,0.1832,0.3166,0.5623
