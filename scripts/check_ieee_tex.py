@@ -56,7 +56,7 @@ for g in re.findall(r"\\includegraphics\[[^\]]*\]\{([^}]+)\}", body):
     if not os.path.exists(os.path.join(root, g)):
         problems.append(f"missing graphic: {g}")
 print(f"graphics referenced: "
-      f"{len(re.findall(r'\\\\includegraphics', body))}")
+      f"{len(re.findall(r'\\includegraphics', body))}")
 
 stack = []
 for m in re.finditer(r"\\(begin|end)\{([^}]+)\}", body):
