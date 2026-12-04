@@ -162,10 +162,25 @@ move-prediction accuracy was therefore measured partly on training data.
   because both halves were measured on the same pre-deduplication split and are
   comparable to each other; a clause now says so and gives 33.0% alongside.
 
-**Net length.** About +1,250 characters, roughly a third of a column. **The page
-count has not been re-verified** — there is no TeX on this machine and the PDF
-build is run by hand. If it now spills to 9 pages, the cheapest cuts are the
-VII-C provenance caveat (move it to a footnote) and the 26-times clause in the
+**Net length.** +1,003 characters in `cog.tex`, markup included.
+
+**Page count: verified, still 8.** `tectonic` was no longer on the machine, so
+0.17.0 was downloaded and the paper rebuilt. Counted from two independent
+sources: `cog.log` says `Output written on cog.xdv (8 pages, 424420 bytes)`, and
+pdfplumber counts 8 pages in `cog.pdf` itself. Zero overfull boxes, three
+underfull (cosmetic line breaking). The slack is on page 8, whose right column
+now ends at y=348 of a 719-pt text block, against y=150 before this change — so
+the addition cost about 198 pt and roughly 370 pt, a little over half a column,
+is left. `check_anonymity.py` on the rebuilt PDF: no identifying text, all
+metadata fields empty.
+
+Also confirmed in the rendered text: 109,421 appears once, 8,911,231 once,
+31,935 twice, 33.0 twice, and the two deliberate survivors appear exactly once
+each — 34.3 in the teacher comparison and 141,356 in the replay-validation
+sentence. No stale figure is left anywhere in the PDF.
+
+If a later change does spill to 9 pages, the cheapest cuts are the VII-C
+provenance caveat (move it to a footnote) and the 26-times clause in the
 processing paragraph.
 
 **Deliberately not changed.** Section V's "replay-validation of 141,356 recorded
