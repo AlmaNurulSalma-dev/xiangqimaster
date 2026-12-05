@@ -62,55 +62,87 @@ opening-randomisation and round-robin tests were added; since then only the affe
 subsets have been run to completion (`tests/test_evaluation` and `tests/test_experiments`,
 60 passing). Run the whole suite before the next milestone rather than assuming it.
 
-## In flight
+## The joint league, finished
 
-**Joint round-robin** — `results/league`, **34 of 55 pairs**, running. 3,400 of 5,500 games
-played, 23h 20m of play recorded, 2,471s per pair on average. It has been interrupted three
-times — twice by the laptop, once by a planned shutdown — and resumed each time; resuming skips the finished pairs, and the runner refuses to resume if the
-protocol does not match what the manifest stored (100 games per pair, 6 random opening plies,
-seed 0, anchor `pikafish_d8` = 2600).
+**Joint round-robin** — **finished.** `results/league`, **55 of 55 pairs**, 5,500 games,
+45h 46m of play, 2,996s per pair on average. It was interrupted five times — three by the
+laptop, twice by a planned shutdown — and resumed each time; resuming skips the finished pairs,
+and the runner refuses to resume if the protocol does not match what the manifest stored (100
+games per pair, 6 random opening plies, seed 0, anchor `pikafish_d8` = 2600).
 
-The scope question below was decided by running it: `minimax_d3` is **in**. Its three finished
-pairs cost 3h 07m, 3h 13m and 4h 43m, which is the bulk of the time, but the pool is only
-comparable if it is complete.
+The scope question below was decided by running it: `minimax_d3` is **in**. Its ten pairs cost
+about 19 hours, the bulk of the run, but the pool is only comparable if it is complete.
 
-Remaining: 21 pairs, roughly **33 hours**. Nine of those are against `minimax_d3` or
-`pikafish_d8` and account for most of it; the rest finish in minutes each.
+### The one comparable Elo table
 
-There is no checkpoint *inside* a pair — a pair is written to `pairs.jsonl` only after all 100
-of its games finish. Stopping mid-pair loses that pair entirely, so it is worth waiting for the
-current one to be recorded before shutting the machine down.
+From `results/league/elo.csv`, anchored on `pikafish_d8` = 2600 on the absolute scale. This is
+the only table in the project that may be read down the column; the six older ones are each
+separately centred and must not be quoted against each other.
 
-### Two results to check when it finishes
+| Agent | Paradigm | Elo | ±95% | Score |
+|---|---|---|---|---|
+| `pikafish_d8` | engine anchor | 2600.0 | 87.2 | 0.985 |
+| `minimax_d3` | classical search | 2052.8 | 23.6 | 0.705 |
+| `il_human` | imitation | 1950.5 | 21.9 | 0.590 |
+| `mcts_v2` | selfplay RL + search | 1943.9 | 21.8 | 0.582 |
+| `minimax_d2` | classical search | 1897.0 | 21.6 | 0.523 |
+| `distill_big` | engine distillation | 1869.3 | 21.5 | 0.488 |
+| `distill_small` | engine distillation | 1853.3 | 21.6 | 0.468 |
+| `minimax_d1` | classical search | 1781.1 | 22.2 | 0.375 |
+| `il_then_ppo` | imitation → RL | 1718.4 | 23.5 | 0.298 |
+| `ppo_scratch` | selfplay RL | 1718.4 | 23.5 | 0.298 |
+| `random` | floor | 1615.2 | 27.6 | 0.188 |
 
-Neither is a known bug. Both are the shape AGENTS.md says to chase, and neither has been looked
-at yet, so neither should be quoted until it has.
+**`il_human` (1950.5) is an older checkpoint than the accuracy figures.** The league entered
+`il_agent2_phase1.pt`, trained before deduplication; the 33.0% accuracy reported for D1 is
+`il_dedup_phase1.pt`. The two were not separately re-rated. Both the paper and the test report
+say so.
+
+**Verified, not assumed.** `head_to_head.csv` was checked against two independent sources before
+being believed, because this is the file that was corrupted before: zero mirror violations
+(every pair of cells sums to 1.0), zero cells disagreeing with the 55 records in `pairs.jsonl`,
+and row means matching the score column of `elo.csv` to within 0.0005, which is three-decimal
+rounding. The old defect — half the matrix holding win rate and half holding score — is gone.
+
+**The tie at 1718.4 is arithmetic, not a bug.** `il_then_ppo` and `ppo_scratch` both total
+exactly 298.5 points of 1,000, from *different* per-opponent profiles (0.36 against
+`minimax_d1` versus 0.445, 0.26 against `distill_small` versus 0.28). In a **complete** round
+robin each agent faces the same field, so if two agents' ratings are equal their opponents'
+ratings are the same multiset and equal ratings are a fixed point of `fit_ratings`: Elo there is
+a function of total score alone. The confidence half-width is a function of (score, n) by
+construction, so it matches too.
+
+### Three results to check, none of them looked at yet
+
+Neither a known bug nor cleared. All three are the shape AGENTS.md says to chase, so none should
+be quoted until it has been checked.
+
+- **The move limit may be doing the drawing, in two pairs rather than one.** `MAX_PLIES` is 300
+  and a game that reaches it is scored a draw. `il_then_ppo` vs `random` averaged **252.63**
+  plies and `ppo_scratch` vs `random` **245.43**, against a next-highest of 107.86 across all
+  other pairs and 32.82 at the lowest. An average that close to the cap means a large share of
+  those pairs' 71 and 69 draws are games that ran out of moves rather than games that were
+  drawn, and a capped game scored 0.5 flatters whichever side was losing slowly. This is not
+  visible in the score matrix at all; only in `avg_plies`. It bears directly on the bottom two
+  rows of the table above: both agents' 0.298 may be partly an artefact of the stopping rule,
+  and the same mechanism acting on both is a plausible reason the tie happened at all.
+
+  The check is to replay those two pairs in their own directory, recording per-game ply counts,
+  and see what fraction finish at exactly 300. If it is most of them, the paper has to say so
+  where it reports confidence intervals. **Do not change `MAX_PLIES` to do this** — pairs played
+  under two different limits are not comparable and the runner is right to refuse them.
 
 - **`il_human` vs `minimax_d2` drew 76 of 100** (8W/76D/16L). `avg_plies` is not round, so the
-  games are distinct (73.11); the likely explanation is two positional agents locking each
-  other up.
-- **`il_then_ppo` won 27 games in 1,000**, now that its row is complete. Nineteen of those 27
-  are against `random`; against the eight agents above it, it won twice. This is less alarming
-  than it looked at 2-in-600: the agent does win when it can, it simply almost never can. It
-  stays on the list because the *shape* still matches the head-to-head bug in AGENTS.md, and
-  the row is cheap to re-derive from `pairs.jsonl`.
+  games are distinct (73.11); the likely explanation is two positional agents locking each other
+  up.
+- **`il_then_ppo` won 27 games in 1,000.** Nineteen of the 27 are against `random`; against the
+  eight agents above it, it won twice. Less alarming than it looked at 2-in-600: the agent does
+  win when it can, it simply almost never can. It stays on the list because the *shape* matches
+  the head-to-head bug in AGENTS.md, and the row is cheap to re-derive from `pairs.jsonl`.
 
-- **The move limit may be doing the drawing.** `MAX_PLIES` is 300 and a game that reaches it is
-  scored a draw. `il_then_ppo` vs `random` averaged **252.6 plies** — against a next-highest of
-  100.4 across all other pairs, and 36.8 at the lowest. An average that close to the cap means
-  a large share of that pair's 71 draws are games that ran out of moves rather than games that
-  were drawn, and a capped game scored 0.5 flatters whichever side was losing slowly. This is
-  not visible in the score matrix at all; it is only visible in `avg_plies`.
-
-  **Do not change `MAX_PLIES` while the league runs** — pairs played under two different limits
-  are not comparable and the runner is right to refuse them. The check is to replay that one
-  pair afterwards, in its own directory, recording per-game ply counts, and see what fraction
-  finish at exactly 300. If it is most of them, the draw rate is partly an artefact of the cap
-  and the paper has to say so when it reports confidence intervals.
-
-Draw rate across the league so far: **49.9%** of 3,000 games. That matters for what can be
-claimed: draws carry less information than decisive games, so the confidence intervals will be
-wider than a count of 5,500 games suggests.
+Draw rate across the finished league: **45.2%** of 5,500 games (2,486 draws). That matters for
+what can be claimed: draws carry less information than decisive games, so the confidence
+intervals are wider than a count of 5,500 games suggests.
 
 ## Not started
 
@@ -132,6 +164,40 @@ wider than a count of 5,500 games suggests.
 - **Figure captions in the proposal are stale.** `fig:elo`'s caption still says the MCTS agent
   "dominates its column".
 - **The MCTS simulation ablation is noise.** Non-monotonic over 20 games per setting.
+
+- **`--only` corrupts a results directory, and the defect is still unfixed.** Recorded here
+  because the note that used to hold it (`results/league/STALE-README.md`) was deleted once the
+  tables it warned about were rewritten correctly. `_write_manifest` in
+  `experiments/joint_round_robin.py` writes `manifest.json`, `elo.csv` and `head_to_head.csv`
+  unconditionally on its way out, for whatever pool the run held. A run restricted with
+  `--only ppo_scratch,random` on 2026-12-03 therefore narrowed `manifest.json`'s `agent_order`
+  from 11 agents to 2, wrote an unanchored Elo table (`pikafish_d8` at 3263.7 where the protocol
+  pins it at 2600), left `paradigm` blank for 9 of 11 agents, and made `joint_progress.py`
+  report one missing pair when three were missing. `pairs.jsonl` was untouched throughout and is
+  the durable record; the finished full-pool run rewrote both tables correctly.
+
+  The same unconditional write happens on an ordinary `--resume`: the 2026-12-05 resume rewrote
+  `manifest.json` with a new `written_at` and `git_commit`. There it is harmless, because the
+  pool is identical, and it was checked field by field after the fact. The fix is for
+  `_write_manifest` to compare the existing `agent_order` with the current pool and keep the
+  wider one or stop, the way the protocol check already does. **Until then, do not use `--only`
+  in a directory that holds results.** It has caused damage twice.
+
+- **`joint_progress.py`'s remaining-time estimate is unreliable and should not be quoted.** Its
+  additive fit of `seconds ≈ c_a + c_b` yields physically impossible negative per-agent costs
+  for five of the eleven agents. Over the last day of the run its "finishing around" moved from
+  Sat 02:07 to Sat 17:22 while the same pair played, which shows it responding to elapsed time
+  rather than to remaining work. Everything else the script reports — pair counts, liveness,
+  per-pair results — is read straight from `pairs.jsonl` and is sound.
+
+- **The runner prints nothing while a pair is in progress.** Output appears only when a pair
+  finishes, which is why two mid-run deaths could not be diagnosed: `run.log` held only the
+  startup lines. Per-game output would make the next failure readable.
+
+- **The documented way to run the league does not work.** `python scripts/run_joint_round_robin.py`
+  fails with `ModuleNotFoundError: No module named 'experiments'`, because running it as a script
+  puts `scripts/` on the path rather than the repository root. `PYTHONPATH` must be set to the
+  repository root first. This cost one pair of about two hours' play before it was noticed.
 
 ## Open decisions
 
