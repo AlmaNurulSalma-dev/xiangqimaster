@@ -596,17 +596,23 @@ All three decode to the absolute move `(2, 7, 2, 4)` and are verified equivalent
 `python -m src.data.pipeline --raw data/raw --out data/splits --notation iccs
 --spot-check 500` produced:
 - **141,556 games seen** → after filters, **141,356 kept** (26 too short < 10 plies,
-  174 too long > 300 plies, **0 illegal**).
-- **11,624,921 training positions** (one per ply).
-- Outcome distribution **Red / Black / Draw = 53,764 / 39,860 / 47,732** (Red's
-  first-move advantage is visible), **avg game length 82.24 plies**.
+  174 too long > 300 plies, **0 illegal**) → after deduplicating on the canonical
+  move sequence, **109,421 unique games** (**31,935 duplicate copies** the two
+  source archives shared).
+- **8,911,231 training positions** (one per ply).
+- Outcome distribution **Red / Black / Draw = 41,638 / 31,204 / 36,579** (Red's
+  first-move advantage is visible), **avg game length 81.44 plies**.
+- The current split is `data/splits_dedup`. The older `data/splits` is
+  pre-deduplication and leaks 36.9% of its test positions into training; do not
+  quote accuracy measured on it.
 - **Spot-check: 500/500 legal (100%)** — the dataset is clean, which is why full
   validation is safely skipped.
-- **Split:** train **113,084** / val **14,135** / test **14,137** games (80/10/10, at
-  the **game** level).
+- **Split:** train **87,536** / val **10,942** / test **10,943** games (80/10/10),
+  deduplicated **before** splitting, so the parts are disjoint by **content**, not
+  merely by game identity.
 
 ### 10.4 Output files
-`data/splits/{train,val,test}.jsonl` — one game per line as `{"o": outcome, "m":
+`data/splits_dedup/{train,val,test}.jsonl` — one game per line as `{"o": outcome, "m":
 [[fr,fc,tr,tc], …]}` (moves, not raw tokens, so training needs no re-parsing). Plus
 `dataset_manifest.json` (the stats above + seed/fractions — the reproducibility
 record, and the only data file committed to git). The big JSONL files are gitignored
@@ -663,7 +669,7 @@ whole comparison coherent.
   cuda --save results/checkpoints/il_agent2_phase1.pt` (add `--resume` to continue).
 - Hyperparameters (`config.py`): lr `1e-3`, `30` epochs, batch `512`, AdamW, weight
   decay `1e-4`.
-- Uses `LazyXiangqiILDataset` (can't fit 11.6M tensors in RAM). Data-loading cost ≈
+- Uses `LazyXiangqiILDataset` (can't fit 8.9M tensors in RAM). Data-loading cost ≈
   20 min/epoch of encoding, negligible next to GPU compute. Checkpoints **every
   epoch** to survive Colab disconnects. Success metric: val top-1 accuracy ~40–55%.
   Estimated ~6–8 h for 30 epochs on a Colab T4.
@@ -763,7 +769,7 @@ Each major decision and the reason:
   ordering makes alpha-beta pruning far more effective.
 - **AlphaZero-style value evaluation (no random rollouts) in MCTS.** The value head
   replaces slow simulations — faster and stronger.
-- **Lazy dataset + skip full validation for the big corpus.** 141k games ≈ 11.6M
+- **Lazy dataset + skip full validation for the big corpus.** 109k unique games ≈ 8.9M
   positions; materializing tensors needs tens of GB and full validation ≈ 22h. So:
   persist JSONL, encode on the fly, spot-check legality.
 - **Game-level split, seeded.** Prevents data leakage; reproducible.
@@ -806,8 +812,9 @@ agent has been TRAINED yet.**
 - Policy-Value network (ResNet body + heads) + SB3 extractor.
 - All four agents (Minimax, PPO, IL/Neural, MCTS) + Random + Engine wrapper.
 - Evaluation stack: Elo, metrics, tournament/round-robin, opening analysis.
-- **Data pipeline + a real 141k-game dataset built and split** (train 113,084 / val
-  14,135 / test 14,137; ~11.6M positions; spot-checked 100% legal). Manifest committed.
+- **Data pipeline + a real 109k-unique-game dataset built and split** (train 87,536 /
+  val 10,942 / test 10,943; 8.91M positions; spot-checked 100% legal). Manifest
+  committed.
 - Lazy dataset + IL training entry point + IL→PPO transfer + per-epoch checkpoint/resume.
 - All 5 experiment scripts (coded + unit-tested).
 - Streamlit dashboard (boots locally); Colab notebook; public repo with README + this guide.
@@ -970,7 +977,7 @@ A: So one network can play both sides. It always sees "me at the bottom moving u
 it never has to learn two mirror-image strategies.
 
 **Q: Why can't I train on my laptop?**
-A: The code and dataset build fine on CPU, but training touches ~11.6M positions per
+A: The code and dataset build fine on CPU, but training touches ~8.9M positions per
 epoch (IL) or hundreds of thousands of self-play steps (PPO) — that needs a GPU
 (Colab). CPU would take days per epoch.
 

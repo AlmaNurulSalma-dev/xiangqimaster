@@ -53,8 +53,10 @@ highest-probability legal move equal the move the human master played? Reported 
 2,086 actions, legality-masked top-1 and top-3, and broken down by game phase.
 
 Elo measures strength; this measures *what was learned*. They can diverge, and the divergence
-is informative: the imitation network matches 63.2% of master moves in the opening but only
-32.3% in the endgame — the behaviour imitation-learning theory predicts, where coverage thins.
+is informative: the imitation network matches 61.8% of master moves in the opening but only
+31.7% in the endgame — the behaviour imitation-learning theory predicts, where coverage thins.
+(Measured on the deduplicated split; the earlier figures of 63.2% and 32.3% came from a split
+that leaked 36.9% of its test positions into training.)
 
 **It is not a measure of move quality.** A move the master did not play may be equally good or
 better. It measures agreement with a demonstrator, which is the construct imitation learning

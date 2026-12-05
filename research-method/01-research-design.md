@@ -86,10 +86,11 @@ to the protocol, not the statistics.
 ## 5. Sampling
 
 - **Positions and games (corpus).** Not a random sample of all Xiangqi: a convenience sample of
-  published tournament records, 141,356 games retained of 141,556 collected. The population it
-  generalises to is *recorded competitive human play*, not casual or online play. Splitting is
-  at the **whole-game** level, 80/10/10, with a fixed seed, so no position from a training game
-  can appear in validation or test.
+  published tournament records, 109,421 unique games retained of 141,556 collected (200 failed
+  the length filter; 31,935 were duplicate copies the two archives shared). The population it
+  generalises to is *recorded competitive human play*, not casual or online play. The corpus is
+  deduplicated on the canonical move sequence **before** splitting 80/10/10 with a fixed seed,
+  so the parts are disjoint by content and not merely by game identity.
 - **Evaluation games.** The round-robin is a **census of pairings**, not a sample: every agent
   meets every other. Sampling occurs *within* a pairing, over openings and colours.
 

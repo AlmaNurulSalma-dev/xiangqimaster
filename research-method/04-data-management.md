@@ -25,10 +25,12 @@ cleaning as a published corpus while adding legal and reproducibility uncertaint
 because a change of method is itself a methodological decision, and because provenance should
 be reportable.
 
-**Pipeline, five stages.** Parse the movetext (auto-detecting WXF or ICCS notation) → **replay
+**Pipeline, six stages.** Parse the movetext (auto-detecting WXF or ICCS notation) → **replay
 every game through the project's own rules engine**, discarding any with an illegal or
-unparseable move → filter to 10–300 plies → encode each position to the 14×10×9 tensor with its
-policy and value label → split at whole-game level, 80/10/10, fixed seed.
+unparseable move → filter to 10–300 plies → **deduplicate on the canonical move sequence** →
+encode each position to the 14×10×9 tensor with its policy and value label → split 80/10/10,
+fixed seed. Deduplication comes before the split, so the three parts are disjoint by content
+and not merely by game identity.
 
 Stage two does double duty: it cleans the data *and* acts as a large-scale conformance test of
 the rule engine. 141,556 games replayed with **zero** illegal-move rejections is a stronger
@@ -42,20 +44,24 @@ statement about the engine than any unit test.
 | Rejected: illegal | **0** |
 | Rejected: shorter than 10 plies | 26 |
 | Rejected: longer than 300 plies | 174 |
-| **Retained** | **141,356** |
-| Positions | 11,624,921 |
-| Split (games) | 113,084 / 14,135 / 14,137 |
-| Split (positions) | 9,296,810 / 1,165,000 / 1,163,111 |
-| Outcomes R / B / draw | 53,764 / 39,860 / 47,732 |
-| Mean game length | 82.24 plies |
+| Removed: duplicate copies | 31,935 |
+| **Retained** | **109,421** |
+| Positions | 8,911,231 |
+| Split (games) | 87,536 / 10,942 / 10,943 |
+| Split (positions) | 7,131,635 / 892,137 / 887,459 |
+| Outcomes R / B / draw | 41,638 / 31,204 / 36,579 |
+| Mean game length | 81.44 plies |
 | Independent spot-check | 500 / 500 replayed legally |
 
 **Integrity.** The split and its statistics are written to a committed manifest, so the corpus
-can be rebuilt exactly. The spot-check re-validated 500 randomly drawn games through a separate
+can be rebuilt exactly. The pre-deduplication split is kept at `data/splits` but must not be
+used to report held-out accuracy: 36.9% of its test positions occur verbatim in its training
+set, because the two source archives share 31,935 game records and the split was made by game
+identity rather than by content. The spot-check re-validated 500 randomly drawn games through a separate
 pass.
 
 **A property worth noting for analysis.** The outcome distribution is imbalanced — Red wins
-53,764 against Black's 39,860, roughly 57:43 among decisive games. Any value head trained on
+41,638 against Black's 31,204, roughly 57:43 among decisive games. Any value head trained on
 this inherits a Red-favouring prior, which is one reason colour is balanced at evaluation time.
 
 ## 3. D2 and D3
