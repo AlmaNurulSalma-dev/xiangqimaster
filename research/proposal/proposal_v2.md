@@ -113,7 +113,7 @@ The system is a single substrate shared by every agent; only the decision proced
 
 The study is a controlled comparative experiment. The **independent variable** is the paradigm, or in the ablations the single lever varied; the **dependent variable** is fitted Elo, supported by move-prediction accuracy. Everything else is a **control**: the same engine, action space, encoding, architecture and protocol, a matched number of self-play steps where two learning methods are compared, and a fixed seed with the split in a committed manifest. Because only the decision function varies, differences are attributable to the paradigm rather than to the surrounding engineering.
 
-The data are 141,356 legal human games, about 11.6 million positions, split at game level into 113k/14k/14k. Every game is replay-validated through the project's own rule engine, which both cleans the corpus and tests the engine at scale. A separate engine self-play corpus supports the teacher-distillation lever.
+The data are 109,421 unique legal human games, about 8.9 million positions, split 80/10/10 into 88k/11k/11k. The 141,356 games that survived validation and length filtering are deduplicated on the canonical move sequence first, removing 31,935 copies the two source archives shared, so the three parts are disjoint by content and not merely by game identity. Every game is replay-validated through the project's own rule engine, which both cleans the corpus and tests the engine at scale. A separate engine self-play corpus supports the teacher-distillation lever.
 
 ---
 

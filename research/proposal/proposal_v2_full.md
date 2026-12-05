@@ -131,7 +131,7 @@ The study is a controlled comparative experiment. The **independent variable** i
 
 ### D. Data
 
-141,356 legal human games, approximately 11.6 million positions, are split at the game level into 113k/14k/14k training, validation and test sets and recorded in a committed manifest for reproducibility. Every game is replay-validated through the project's own rule engine before use, which both cleans the corpus and serves as a large-scale conformance test of the engine. A separate engine self-play corpus supports the teacher-distillation lever of RQ3.
+109,421 unique legal human games, approximately 8.9 million positions, are split 80/10/10 into 88k/11k/11k training, validation and test sets and recorded in a committed manifest for reproducibility. The 141,356 games that survived validation and length filtering are deduplicated on the canonical move sequence before the split, which removes 31,935 duplicate copies the two source archives shared and leaves the three parts disjoint by content rather than merely by game identity. Every game is replay-validated through the project's own rule engine before use, which both cleans the corpus and serves as a large-scale conformance test of the engine. A separate engine self-play corpus supports the teacher-distillation lever of RQ3.
 
 ---
 
