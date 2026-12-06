@@ -202,9 +202,54 @@ intervals are wider than a count of 5,500 games suggests.
 ## Not started
 
 - **The pass@k analysis above.** Needs no training; everything it uses is on disk.
-- **Pikafish's assigned rating.** Currently a placeholder of 2600 at depth 8. The whole absolute
-  scale hangs on this number and the hardware it was measured on. It can be changed after the
-  fact: `--anchor-rating <n> --resume` refits from stored results without replaying a game.
+- **Pikafish's assigned rating: searched for, and there is no defensible number.** Checked
+  2026-12-06. Published figures for Pikafish are 3954 (one arXiv paper, pool not stated), about
+  3500 (a forum recollection), 2334 +/- 84 (Mistboard, anchored on random legal moves = 1500)
+  and about 2800 (xiangqi.ca, the top of a scale they set themselves). Those are four different
+  origins, not a disagreement about strength, and **every one of them is for Pikafish at full
+  strength, not at depth 8 on this laptop.** On the human scale the Chinese and Asian
+  federations use, 2800 was first crossed in May 2023 and not held; the top peaks are 2773,
+  2755 and 2675.
+
+  **2600 is almost certainly too high, and the table says so itself.** If the engine at depth 8
+  is 2600, then depth-three alpha-beta with a hand-written evaluation is 2053, around a strong
+  national master, and a player choosing uniformly at random among legal moves is 1615, around a
+  decent club player. Both are impossible. An anchor whose floor is absurd is the wrong anchor,
+  and no measurement is needed to see it.
+
+  **Recommended instead: anchor the random player at 1500.** It is a defined, reproducible
+  reference that needs no guess about anyone's absolute strength, and it is stated as a
+  convention rather than claimed as a fact. The shift is -115.2 and changes no difference:
+  `pikafish_d8` 2484.8, `minimax_d3` 1937.6, `il_human` 1835.3, `mcts_v2` 1828.7, `minimax_d2`
+  1781.8, `distill_big` 1754.1, `distill_small` 1738.1, `minimax_d1` 1665.9, both PPO variants
+  1603.2, `random` 1500.0. No game needs replaying; anchoring only translates the scale.
+
+  **One caveat on that, against my own first reading.** Mistboard uses the same convention and
+  reports Pikafish at 2334, which looks like corroboration of the 2484.8 above. It is weaker
+  than it looks: a fitted Elo scale depends on the whole field, not only on where the origin is
+  pinned, so two leagues with different opponents and different draw rates are still not
+  comparable. Taken at face value it would also say this project's depth-8 engine is 150 Elo
+  *stronger* than Mistboard's full-strength Pikafish, which the depth ladder below rules out.
+
+- **How far depth 8 is from full search, measured.** `scripts/measure_depth_ladder.py`, 40 games
+  per pair, six random opening plies, both engines built fresh for each match:
+
+  | Match | Score for d8 | W/D/L | Elo difference |
+  |---|---|---|---|
+  | d8 vs d4 | 0.812 | 26/13/1 | **+255 +/- 138** |
+  | d8 vs d10 | 0.325 | 0/26/14 | **-127 +/- 115** |
+  | d8 vs d12 | 0.250 | 1/18/21 | **-191 +/- 124** |
+  | d8 vs d16 | 0.150 | 0/12/28 | **-301 +/- 151** |
+
+  Monotone in depth, and still falling at 16, at roughly 55 to 65 Elo per two plies across this
+  range. So depth 8 is at least 300 Elo below depth 16 and far further below a full-strength
+  engine at a tournament time control, which is what every published figure describes. That is
+  the use of this table: it is the measured amount by which any external rating for the engine
+  would have to be carried *down* before it could be attached to this pool. Extrapolating past
+  depth 16 is not measurement and is not done here.
+
+  The intervals are wide because 40 games is a small match; the deepest pair alone took 31
+  minutes. The signs and the ordering are what this supports, not the exact figures.
 
 ## Known problems in the existing results
 
