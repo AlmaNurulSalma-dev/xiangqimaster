@@ -324,4 +324,7 @@ intervals are wider than a count of 5,500 games suggests.
 2. ~~Resume the round-robin without `minimax_d3`?~~ **Decided: it stays in.** Dropping it
    would have saved roughly 30 hours, but the whole point of the joint league is one comparable
    pool, and a pool missing a row is not that.
-3. What rating is Pikafish assigned, at what depth and on what hardware?
+3. ~~What rating is Pikafish assigned, at what depth and on what hardware?~~ **Decided
+   2026-12-06: nothing is assigned to Pikafish.** There is no defensible absolute value for
+   depth 8 (see the anchor entry above), so the scale is anchored on the random player at
+   1500 as a stated convention and Pikafish's rating is estimated like everyone else's.
