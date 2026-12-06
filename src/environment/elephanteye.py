@@ -211,6 +211,66 @@ class ElephantEyeEngine:
                 break
         return score_cp, is_mate, best
 
+    def analyse_multipv(
+        self, board: Board, *, depth: int | None = None, multipv: int = 128
+    ) -> dict[str, int]:
+        """Score *every* root move in one search: ``{ucci_move: score_cp}``.
+
+        ``analyse()`` returns the engine's opinion of the position, which is the
+        score of its best move only. Asking "how good is each of the other
+        legal moves?" with repeated ``searchmoves`` calls costs one search per
+        move; MultiPV answers it in one, because the engine reports a principal
+        variation per root move.
+
+        Scores are from the side to move's point of view and are comparable
+        within a position, which is all the caller needs: the margin is always
+        taken against the best score in the same dictionary. They are NOT
+        comparable across positions, and the engine's MultiPV maximum (128 in
+        the Pikafish build used here) caps how many moves can be scored --
+        enough for xiangqi, where no position has that many legal moves.
+
+        Only the deepest iteration's line is kept per move: a depth-limited
+        search prints a full set of MultiPV lines at every iteration, and the
+        shallow ones would otherwise overwrite the deep ones for moves whose
+        rank changed.
+        """
+        assert self.proc is not None and self.proc.stdout is not None
+        self._send(f"setoption name MultiPV value {multipv}")
+        self._send(f"position fen {board_to_fen(board)}")
+        self._send(f"go depth {depth or self.depth}")
+        best_depth: dict[str, int] = {}
+        scores: dict[str, int] = {}
+        for _ in range(self.read_limit):
+            line = self.proc.stdout.readline()
+            if line == "":
+                raise RuntimeError("engine ended before 'bestmove'")
+            text = line.strip()
+            if text.startswith("bestmove"):
+                break
+            if not text.startswith("info") or " multipv " not in text:
+                continue
+            toks = text.split()
+            try:
+                d = int(toks[toks.index("depth") + 1])
+                i = toks.index("score")
+                kind, value = toks[i + 1], int(toks[i + 2])
+                move = toks[toks.index("pv") + 1]
+            except (ValueError, IndexError):
+                continue
+            if kind == "cp":
+                cp = value
+            elif kind == "mate":
+                cp = 30000 - abs(value) if value >= 0 else -(30000 - abs(value))
+            else:
+                continue
+            if d >= best_depth.get(move, -1):
+                best_depth[move] = d
+                scores[move] = cp
+        # leave the engine as it was found, so an ordinary bestmove() call
+        # after this one is not silently a MultiPV search
+        self._send("setoption name MultiPV value 1")
+        return scores
+
     def close(self) -> None:
         if self.proc is None:
             return

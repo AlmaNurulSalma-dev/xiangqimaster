@@ -102,3 +102,5 @@ research/paper/cog.out
 research/paper/cog.synctex.gz
 results/league/
 results/league_plycheck*/
+results/pass_at_k_smoke/
+results/pass_at_k_run.log
