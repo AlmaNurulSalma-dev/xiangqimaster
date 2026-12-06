@@ -112,25 +112,50 @@ ratings are the same multiset and equal ratings are a fixed point of `fit_rating
 a function of total score alone. The confidence half-width is a function of (score, n) by
 construction, so it matches too.
 
-### Three results to check, none of them looked at yet
+### Results to check: one settled, three open
 
-Neither a known bug nor cleared. All three are the shape AGENTS.md says to chase, so none should
-be quoted until it has been checked.
+All are the shape AGENTS.md says to chase. The first was chased and is settled; the rest should
+not be quoted until they have been.
 
-- **The move limit may be doing the drawing, in two pairs rather than one.** `MAX_PLIES` is 300
-  and a game that reaches it is scored a draw. `il_then_ppo` vs `random` averaged **252.63**
-  plies and `ppo_scratch` vs `random` **245.43**, against a next-highest of 107.86 across all
-  other pairs and 32.82 at the lowest. An average that close to the cap means a large share of
-  those pairs' 71 and 69 draws are games that ran out of moves rather than games that were
-  drawn, and a capped game scored 0.5 flatters whichever side was losing slowly. This is not
-  visible in the score matrix at all; only in `avg_plies`. It bears directly on the bottom two
-  rows of the table above: both agents' 0.298 may be partly an artefact of the stopping rule,
-  and the same mechanism acting on both is a plausible reason the tie happened at all.
+- **The move limit was doing the drawing. Checked 2026-12-06, and confirmed.** `MAX_PLIES` is
+  300 and a game that reaches it is scored a draw. Both suspect pairs were replayed from the
+  `pair_seed` stored in `pairs.jsonl`, recording per-game ply counts, in their own directories
+  (`results/league_plycheck*`); `MAX_PLIES` was not touched.
 
-  The check is to replay those two pairs in their own directory, recording per-game ply counts,
-  and see what fraction finish at exactly 300. If it is most of them, the paper has to say so
-  where it reports confidence intervals. **Do not change `MAX_PLIES` to do this** — pairs played
-  under two different limits are not comparable and the runner is right to refuse them.
+  | Pair | At the cap | Draws at the cap | Median plies | Score, capped games dropped |
+  |---|---|---|---|---|
+  | `ppo_scratch` vs `random` | 58 / 100 | 58 of 69 (84%) | 300 | 0.5119 over 42 (league: 0.505) |
+  | `il_then_ppo` vs `random` | 66 / 100 | 66 of 71 (93%) | 300 | 0.6324 over 34 (league: 0.545) |
+  | `il_human` vs `random` (control) | **0 / 100** | 0 of 33 | 61 | 0.8350 over 100 |
+
+  Both replays reproduced their stored record exactly — score, W/D/L and `avg_plies` — so these
+  are the same games, with the ply counts no longer summarised away. The median ply count in
+  both suspect pairs is **300**: more than half of those games never ended. The control, chosen
+  because its `avg_plies` was ordinary (75.75) while it still drew 29, has **no** game within
+  126 plies of the cap, which separates a real draw from a manufactured one cleanly.
+
+  **What this does and does not change.** It does *not* move the Elo much: dropping every capped
+  game shifts `ppo_scratch` from 0.505 to 0.5119. It does change what the number means. "An
+  agent that draws a lot" is the wrong description; "an agent that cannot finish a game" is the
+  right one, and the two are indistinguishable in the score matrix. For the paper it bears on
+  the confidence intervals: 58 and 66 games stopped by an arbitrary rule carry far less
+  information than that many real draws, so the interval implied by n=1,000 is too narrow for
+  those two rows. The tie at 1718.4 is also partly this: the same mechanism acted on both
+  agents.
+
+- **`il_human` does not replay deterministically, and this was found by accident.** The control
+  above was meant only as a contrast, but it **failed** the reproduction check that both PPO
+  pairs passed: stored 0.845 with 70W/29D/1L and `avg_plies` 75.75, replayed 0.835 with
+  67W/33D/0L and 68.84, from the same seed 27000 through the same `play_match`. The cap
+  conclusion above survives it — no game came near 300 either way — but it means `il_human`'s
+  league row cannot be re-derived from the seed, unlike `ppo_scratch`'s and `il_then_ppo`'s. The
+  suspects are non-determinism in the `NeuralAgent` move choice or in torch on CPU. Unchecked.
+  **Nothing about `il_human` should be described as reproducible from the stored seed until it
+  is.**
+
+  One run of the check also exited with code 4 and no traceback, after the two PPO pairs had
+  printed, and the same command then succeeded. The cause is not known and should not be
+  guessed at.
 
 - **`il_human` vs `minimax_d2` drew 76 of 100** (8W/76D/16L). `avg_plies` is not round, so the
   games are distinct (73.11); the likely explanation is two positional agents locking each other
