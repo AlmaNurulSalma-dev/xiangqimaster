@@ -383,7 +383,7 @@ def f_levers():
     conservative: both ratings come from the same fit and are correlated.
     """
     import math
-    d = {a: (v, c) for a, v, c in read_elo("results/league/elo.csv")}
+    d = {a: (v, c) for a, v, c in read_elo("results/league/elo_random1500.csv")}
 
     def lever(a, b):
         (va, ca), (vb, cb) = d[a], d[b]
@@ -416,13 +416,20 @@ def f_levers():
 
 
 def f_elo_joint():
-    """The one comparable table: 11 agents, one pool, anchored on the engine.
+    """The one comparable table: 11 agents, one pool, anchored on the random player.
 
-    Unlike every earlier panel this is NOT centred on 1500. The origin is set
-    by assigning the engine 2,600, so the bars are absolute only to the extent
-    that number is right; the *gaps* between bars are what the league measured.
+    The origin is set by assigning a uniform random legal-move player 1500.
+    That is a convention, not a measurement, but it is one anyone can
+    reproduce, and it asserts nothing about anybody's absolute strength. The
+    earlier version of this figure assigned the engine 2,600 instead, which no
+    published rating supports for depth 8 and which put the random mover at
+    1615. Re-anchoring is a pure translation: no gap between bars changed.
+
+    The *gaps* are what the league measured; the absolute positions are only as
+    meaningful as the convention. Note that Pikafish now carries a real
+    interval, because here its rating is estimated rather than assigned.
     """
-    rows = read_elo("results/league/elo.csv")
+    rows = read_elo("results/league/elo_random1500.csv")
     fig, ax = plt.subplots(figsize=(3.30, 2.95))
     rows = sorted(rows, key=lambda r: r[1])
     names = [LAB.get(r[0], r[0]) for r in rows]
@@ -430,19 +437,21 @@ def f_elo_joint():
     y = np.arange(len(rows))
     hi = {"minimax_d3", "il_human", "mcts_v2", "pikafish_d8"}
     cols = [NAVY if r[0] in hi else "#9fb0c9" for r in rows]
-    # The anchor carries no error bar: 2,600 is assigned, not estimated, so an
-    # interval around it would suggest an uncertainty the league did not measure.
-    err = [0.0 if r[0] == "pikafish_d8" else ee for r, ee in zip(rows, e)]
+    # The anchor carries no error bar: 1500 is assigned, not estimated, so an
+    # interval around it would suggest an uncertainty the league did not
+    # measure. Pikafish keeps its +/-87.2, which is wide because a 985/1000
+    # score constrains a rating only loosely from below.
+    err = [0.0 if r[0] == "random" else ee for r, ee in zip(rows, e)]
     ax.barh(y, v, xerr=err, height=0.62, color=cols, edgecolor=BK, linewidth=0.7,
             error_kw=dict(ecolor=BK, lw=0.7, capsize=2.2))
     ax.set_yticks(y); ax.set_yticklabels(names, fontsize=5.5)
     for i, vv in enumerate(v):
         ax.text(vv + err[i] + 14, i, "%.0f" % vv, va="center", fontsize=5.6)
-    ax.axvline(2600, color=GREY, lw=0.7, ls=(0, (3, 2)))
-    ax.set_xlabel("Elo, one pool anchored at Pikafish $d=8$ = 2,600 "
+    ax.axvline(1500, color=GREY, lw=0.7, ls=(0, (3, 2)))
+    ax.set_xlabel("Elo, one pool, random player anchored at 1500 "
                   "(bars show 95% CI)", fontsize=6.6)
     ax.tick_params(axis="x", labelsize=6.2)
-    ax.set_xlim(1500, max(v) + 170)
+    ax.set_xlim(1400, max(v) + max(err) + 170)
     ax.grid(axis="x", color=LGREY, lw=0.5)
     ax.set_axisbelow(True)
     fig.tight_layout(pad=0.2)

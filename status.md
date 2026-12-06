@@ -75,23 +75,32 @@ about 19 hours, the bulk of the run, but the pool is only comparable if it is co
 
 ### The one comparable Elo table
 
-From `results/league/elo.csv`, anchored on `pikafish_d8` = 2600 on the absolute scale. This is
+From `results/league/elo_random1500.csv`, **anchored on the random player at 1500**. This is
 the only table in the project that may be read down the column; the six older ones are each
 separately centred and must not be quoted against each other.
 
+The runner wrote `elo.csv` with `pikafish_d8` assigned 2600. That number is not defensible (see
+the anchor entry below), so `scripts/anchor_league_elo.py` re-anchors it on the random player and
+writes a second file; the raw runner output is left untouched. The shift is -115.2 Elo. Anchoring
+is a pure translation, so **no gap, no interval and no score changed** — checked by recomputing
+all five levers from the re-anchored file and getting the same five values (+271.7, -81.2, +16.0,
+-6.6, +0.0). `pikafish_d8` now carries a real +/-87.2 rather than a meaningless one: here its
+rating is estimated, not assigned. The interval is wide because 985/1000 pins a rating only
+loosely from below.
+
 | Agent | Paradigm | Elo | ±95% | Score |
 |---|---|---|---|---|
-| `pikafish_d8` | engine anchor | 2600.0 | 87.2 | 0.985 |
-| `minimax_d3` | classical search | 2052.8 | 23.6 | 0.705 |
-| `il_human` | imitation | 1950.5 | 21.9 | 0.590 |
-| `mcts_v2` | selfplay RL + search | 1943.9 | 21.8 | 0.582 |
-| `minimax_d2` | classical search | 1897.0 | 21.6 | 0.523 |
-| `distill_big` | engine distillation | 1869.3 | 21.5 | 0.488 |
-| `distill_small` | engine distillation | 1853.3 | 21.6 | 0.468 |
-| `minimax_d1` | classical search | 1781.1 | 22.2 | 0.375 |
-| `il_then_ppo` | imitation → RL | 1718.4 | 23.5 | 0.298 |
-| `ppo_scratch` | selfplay RL | 1718.4 | 23.5 | 0.298 |
-| `random` | floor | 1615.2 | 27.6 | 0.188 |
+| `pikafish_d8` | engine | 2484.8 | 87.2 | 0.985 |
+| `minimax_d3` | classical search | 1937.6 | 23.6 | 0.705 |
+| `il_human` | imitation | 1835.3 | 21.9 | 0.590 |
+| `mcts_v2` | selfplay RL + search | 1828.7 | 21.8 | 0.582 |
+| `minimax_d2` | classical search | 1781.8 | 21.6 | 0.523 |
+| `distill_big` | engine distillation | 1754.1 | 21.5 | 0.488 |
+| `distill_small` | engine distillation | 1738.1 | 21.6 | 0.468 |
+| `minimax_d1` | classical search | 1665.9 | 22.2 | 0.375 |
+| `il_then_ppo` | imitation → RL | 1603.2 | 23.5 | 0.298 |
+| `ppo_scratch` | selfplay RL | 1603.2 | 23.5 | 0.298 |
+| `random` | floor (anchor) | 1500.0 | — | 0.188 |
 
 **`il_human` (1950.5) is an older checkpoint than the accuracy figures.** The league entered
 `il_agent2_phase1.pt`, trained before deduplication; the 33.0% accuracy reported for D1 is
@@ -217,12 +226,21 @@ intervals are wider than a count of 5,500 games suggests.
   decent club player. Both are impossible. An anchor whose floor is absurd is the wrong anchor,
   and no measurement is needed to see it.
 
-  **Recommended instead: anchor the random player at 1500.** It is a defined, reproducible
+  **Anchored on the random player at 1500 — applied 2026-12-06.** It is a defined, reproducible
   reference that needs no guess about anyone's absolute strength, and it is stated as a
   convention rather than claimed as a fact. The shift is -115.2 and changes no difference:
   `pikafish_d8` 2484.8, `minimax_d3` 1937.6, `il_human` 1835.3, `mcts_v2` 1828.7, `minimax_d2`
   1781.8, `distill_big` 1754.1, `distill_small` 1738.1, `minimax_d1` 1665.9, both PPO variants
   1603.2, `random` 1500.0. No game needs replaying; anchoring only translates the scale.
+  Applied by `scripts/anchor_league_elo.py` to `results/league/elo_random1500.csv`; the two
+  figures (`p13_elo_joint.png`, `p23_levers.png`) and Sections I, IV and VII of the paper now
+  read from it. `elo.csv` is left as the runner wrote it. The paper keeps one sentence saying
+  the earlier run assigned 2600 and why that was dropped, rather than deleting the history.
+  Rebuilt `cog.pdf`: 8 pages, verified with pdfplumber on the PDF, not from the log. The
+  rewritten paragraph first took it to 9 pages (150pt over), and was cut from 201 words to
+  130 to pay for itself; page 8 now ends at y=718.7 of the 719-pt block, so there is no slack
+  left at all. 2053, 1944, 1869 and 1718 each now count zero in the rendered text; 2600
+  appears once, in the sentence that explains it.
 
   **One caveat on that, against my own first reading.** Mistboard uses the same convention and
   reports Pikafish at 2334, which looks like corroboration of the 2484.8 above. It is weaker

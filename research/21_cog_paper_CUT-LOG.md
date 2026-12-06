@@ -347,3 +347,42 @@ correction; and every dataset figure unchanged from the first entry — 109,421,
 
 **Still not done.** The 2,600 is a placeholder. The league measures gaps, and the
 paper now says so, but the absolute scale rests on that one assumed number.
+
+---
+
+## 2026-12-06 — the league re-anchored on the random player at 1500
+
+**Why.** The absolute scale rested on assigning Pikafish at depth 8 the value
+2,600, which the previous entry already flagged as a placeholder. Searching for
+the right value established that there is no right value to find: the published
+Pikafish ratings (3954, ~3500, 2334, ~2800) come from four different pools and
+all describe the engine at full strength, and a depth ladder measured for this
+paper puts depth 8 at least 300 Elo below depth 16 and still falling. Keeping
+2,600 also put a uniform random mover at 1615 and a 3-ply alpha-beta search at
+2053, which is not credible. The random player at 1500 asserts nothing about
+anyone's strength and is reproducible from the rules alone.
+
+**Not a cut, an addition, then a cut to pay for it.** The VII-A paragraph
+explaining the origin was rewritten and grew from 75 to 201 words, which took the
+build to **9 pages** — 150 pt over, five bibliography items on a ninth page. It
+was then cut to **130 words**: the four published figures were reduced to two
+examples ("3954, 2334 and others"), and the sentences restating that re-anchoring
+needs no replay and that the ratings are still not absolute were compressed into
+one each. Nothing load-bearing was dropped — the convention, its reproducibility,
+why 2,600 went, the depth-ladder bound, and translation invariance all remain.
+
+**Back to 8 pages, with no slack.** pdfplumber on `cog.pdf`: 8 pages, page 8's
+text ending at y=718.7 of the 719-pt block. The previous entry recorded ~180 pt
+of slack; this change spent all of it. Any further addition must now be paid for
+by an equal cut.
+
+**What was checked in the artefact, not the log.** 2053, 1944, 1869 and 1718 each
+count zero in the extracted PDF text; 1938, 1829, 1754 and 1603 appear once each
+and 1835 three times; 2600 appears once, in the sentence that explains why it was
+dropped; 1950 appears once, as Shannon's publication year. The five lever values
+recomputed from the re-anchored table are identical to the five from the original
+(+271.7, -81.2, +16.0, -6.6, +0.0), which is the independent check that the
+re-anchoring really was a translation.
+
+**Not checked.** `check_anonymity.py` was not re-run: this build is the named
+version, and the anonymous build is produced separately.
