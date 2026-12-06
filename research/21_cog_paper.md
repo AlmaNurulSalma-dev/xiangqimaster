@@ -267,7 +267,7 @@ Three are acknowledged. *Scale*: all conclusions hold at the scale of Section VI
 ## VII. RESULTS OBTAINED SO FAR
 ### A. Ranking (RQ1)
 
-{{f:elomain}} gives the main league, a five-agent round robin. Monte Carlo tree search over the learned network is the strongest paradigm at 1691 Elo, ahead of imitation learning at 1597, minimax at 1460, imitation-initialised PPO at 1452, and the random floor at 1300. A second league with the engine included places all learned agents on a scale that has an external reference: Pikafish at search depth eight reaches 2062, roughly 570 Elo above the best project agent in that league.
+{{f:elomain}} gives the main league, a five-agent round robin. Monte Carlo tree search over the learned network is the strongest paradigm at 1691 Elo, ahead of imitation learning at 1597, minimax at 1460, imitation-initialised PPO at 1452, and the random floor at 1300. A second league with the engine included places all learned agents on a scale that has an external reference: Pikafish at search depth eight reaches 2062, roughly 570 Elo above the best project agent in that league. These ratings predate the joint league. A complete eleven-agent round robin, anchored on the engine instead of centred on 1500, has since finished; within it the strongest non-engine agent is depth-three minimax, and the lead of tree search over imitation does not survive. The ranking in this section is therefore provisional, and is superseded by that league rather than confirmed by it.
 
 @FIG col | elomain | research/figures/paper/p13_elo_main.png | Main league: relative Elo of the four paradigms with 95% confidence intervals, from a colour-balanced round robin anchored at 1500.
 

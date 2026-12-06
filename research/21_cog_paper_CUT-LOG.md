@@ -235,3 +235,50 @@ two deliberate survivors 34.3 and 141,356 once each.
 provenance caveat (to a footnote), then the 26-times clause in the processing
 paragraph. This new paragraph is a worse candidate than either: it is the one
 place the limitation is stated.
+
+---
+
+## 2026-12-06 (second entry) — the ranking in VII-A is marked provisional
+
+**What happened first.** A correction was approved to change Section VI-A's
+"the pool is anchored at 1500" to the joint league's absolute anchor of 2600.
+**It was not made, because the claim is true.** Section VII-A reports the old
+five-agent, pool-relative league — MCTS 1691, imitation 1597, minimax 1460,
+PPO 1452, random 1300 — and its figure, `p13_elo_main.png`, is from 6 November.
+Changing the anchor sentence alone would have left a 2600 claim standing above
+a table and a figure centred on 1500: a new defect, of exactly the shape this
+repository keeps warning about.
+
+**What was added instead.** Three sentences at the end of VII-A's first
+paragraph: that these ratings predate the joint league, that a complete
+eleven-agent round robin anchored on the engine has since finished, that within
+it the strongest non-engine agent is depth-three minimax and tree search's lead
+over imitation does not survive, and that the ranking in the section is
+therefore provisional and superseded rather than confirmed.
+
+The two claims about the new league are stated **entirely from inside the joint
+table**, with no figure quoted across tables, because the old tournaments are
+separately centred and cannot be compared with it. Checked in `elo.csv`:
+`minimax_d3` 2052.8 +/- 23.6 does not overlap `il_human` 1950.5 +/- 21.9, so the
+lead is real; `il_human` and `mcts_v2` 1943.9 +/- 21.8 do overlap, so "tree
+search is strongest" is not supported there.
+
+**Net length.** +390 characters of Markdown.
+
+**Page count: verified, still 8.** `cog.log` says `Output written on cog.xdv
+(8 pages, 435340 bytes)`; pdfplumber counts 8 pages in `cog.pdf`. Zero overfull
+boxes, the same three cosmetic underfull. Page 8's right column moved from y=509
+to y=536 of the 719-pt block — the note cost only 27 pt, because it lands
+mid-document and the reflow absorbed most of it, leaving roughly **180 pt, under
+a third of a column.**
+
+`check_anonymity.py` on the rebuilt PDF: no identifying text, every metadata
+field empty. Regenerated with `--anonymous`; a count of the author's name,
+affiliation, student ID and email in `cog.tex` returns zero for each.
+
+**What this does not do.** It does not report the joint league. Updating
+Section VII to the finished league means a new figure built from `elo.csv`,
+rewritten RQ1 and RQ2 claims, and a decision about the anchor: the old league
+*fitted* Pikafish at 2062 from play, while the joint league *assigns* it 2600,
+which `status.md` still records as a placeholder. That 538-Elo gap has to be
+settled before a new table goes in, not after.
