@@ -170,6 +170,35 @@ def main() -> int:
     print("  policy probability of the move search chose: median %.3f, 10th pct %.3f"
           % (probs[n // 2], probs[int(0.1 * n)]))
 
+    # --- MCTS against the network's own top-1, PAIRED ---
+    # Both are evaluated on the same positions, so comparing two independent
+    # Wilson intervals throws most of the power away. McNemar's test uses only
+    # the positions where the two disagree, which is the whole information
+    # content of a paired binary comparison.
+    print("" + chr(10) + "=== search against the network's own top choice, paired ===")
+    print("margin   top-1   mcts    diff   mcts-only  net-only   McNemar p")
+    for margin in MARGINS:
+        b = c = 0   # b: mcts passes, top-1 does not; c: the reverse
+        t1 = mc = 0
+        for r in recs:
+            a_ok = passes(r["engine_scores"], r["net_topk"][0][0], margin)
+            m_ok = passes(r["engine_scores"], r["mcts"], margin)
+            t1 += a_ok
+            mc += m_ok
+            if m_ok and not a_ok:
+                b += 1
+            elif a_ok and not m_ok:
+                c += 1
+        # exact binomial two-sided test on b out of b+c at p=0.5
+        nn = b + c
+        if nn == 0:
+            pval = 1.0
+        else:
+            tail = sum(math.comb(nn, i) for i in range(0, min(b, c) + 1)) / 2 ** nn
+            pval = min(1.0, 2 * tail)
+        print("%5d  %6.3f  %6.3f  %+6.3f  %8d  %8d  %10.4f"
+              % (margin, t1 / n, mc / n, (mc - t1) / n, b, c, pval))
+
     # --- the pre-registered rejection criterion ---
     print("\n=== the pre-registered rejection criterion (status.md) ===")
     outside = [r for r in recs if r["mcts_rank_in_policy"] > 50]
