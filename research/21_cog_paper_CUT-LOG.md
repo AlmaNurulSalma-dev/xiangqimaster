@@ -187,3 +187,51 @@ processing paragraph.
 human games" stands: 141,356 games really were replay-validated, before
 deduplication removed copies. It is a count of validation work, not of corpus
 size.
+
+---
+
+## 2026-12-06 — an addition: the league's reproducibility limit
+
+The second entry that *adds* text. Recorded here for the same reason as the
+first: the page limit is 8, and the only honest way to spend space is to say
+what was spent and what is left.
+
+**What was added.** One paragraph at the end of Section V-I, stating that the
+league's games are not bit-reproducible from the recorded seed, why (the runner
+reuses one instance of each agent across pairs, so the random player's generator
+state and the engine's process state carry over), the measured size of the
+effect (0.835 or 0.900 against the 0.845 recorded, for one pair replayed twice),
+and the thing a reader most needs: that this biases nothing, because each state
+is a different but equally valid sample, and that a replay disagreeing with the
+table is therefore not evidence against the table.
+
+**Why it is in the paper at all.** The title claims a *reproducible* comparison
+and Section V-I is titled "Implementation and reproducibility". The existing
+"determinism where it matters" sentence is correctly scoped to the dataset split
+and is not false, but a reader would reasonably carry the claim across to the
+league. Leaving the limit for a reader to find would be exactly the failure the
+paper's own methodology section criticises.
+
+**Net length.** +728 characters of Markdown.
+
+**Page count: verified, still 8.** Two independent sources again: `cog.log` says
+`Output written on cog.xdv (8 pages, 431460 bytes)`, and pdfplumber counts 8
+pages in `cog.pdf`. Zero overfull boxes, three underfull (the same three as
+before, all cosmetic). Page 8's right column now ends at y=509 of the 719-pt
+block, against y=348 before this change: the paragraph cost about 161 pt, and
+roughly **210 pt — about a third of a column — is left.** The margin is now
+thin enough that the next addition should expect to displace something.
+
+`check_anonymity.py` on the rebuilt PDF: no identifying text, every metadata
+field empty. The regeneration was run with `--anonymous`; without that flag
+`md_to_ieee.py` writes the real author block, which has happened once before.
+
+Also confirmed in the rendered text: the three new figures 0.835, 0.900 and
+0.845 each appear exactly once, and every dataset figure is unchanged from the
+previous entry — 109,421 once, 8,911,231 once, 31,935 twice, 33.0 twice, and the
+two deliberate survivors 34.3 and 141,356 once each.
+
+**Still the cheapest cuts if a later change spills to 9 pages:** the VII-C
+provenance caveat (to a footnote), then the 26-times clause in the processing
+paragraph. This new paragraph is a worse candidate than either: it is the one
+place the limitation is stated.
