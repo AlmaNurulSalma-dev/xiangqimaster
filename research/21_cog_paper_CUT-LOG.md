@@ -386,3 +386,47 @@ re-anchoring really was a translation.
 
 **Not checked.** `check_anonymity.py` was not re-run: this build is the named
 version, and the anonymous build is produced separately.
+
+---
+
+## 2026-12-06 (second) — the fourth contribution claimed more than the levers showed
+
+**The defect.** Contribution 3 in Section VII-F read: *"the binding constraint on
+strength is model capacity and the amount of training data rather than the choice
+of algorithm."* Stated as an empirical finding. But the capacity lever measures
+**+16 ± 31 Elo** in the joint league and 43 Elo inside ±78 in the earlier
+tournament — unresolved in both. The paper's own levers figure, three paragraphs
+later, already said capacity sat inside its interval. So Section VII-F contradicted
+itself across one page, and the contribution list asserted as measured the one
+thing the measurement could not separate.
+
+This is the same shape as the three bugs in `AGENTS.md`: plausible, reviewed, and
+caught only by checking a claim against a second source — here the figure the same
+section cites.
+
+**What changed.** Contribution 3 now states what was measured (search depth +272,
+teacher −81, three levers inside their intervals) instead of the inference drawn
+from it. The VII-D interpretation paragraph now says the capacity-plus-data
+explanation is *a hypothesis consistent with the plateau, not a measured result*,
+and adds that these data cannot separate it from a data-volume or an optimisation
+limit. VII-D's opening sentence said "none produced a significant gain", which
+was literally true but concealed that one lever was significantly *harmful*; it
+now says so. Item 2 gained the league's tighter measurement of the same lever,
+so the weaker and the stronger measurement both appear.
+
+**Paid for, because there was no slack.** The additions came to +213 characters
+and took the build to **9 pages**, 69.7 pt over. Recovered by cutting four
+redundancies rather than by weakening the correction: the duplicate "every lever
+tried here except search depth failed to move strength" (VII-F states it with
+numbers), the stale "intrinsic 1690 ceiling" sentence (1690 came from a
+separately-centred tournament and cannot be quoted against the joint league), the
+scheduling note on the MCTS ablation (a plan, not a result), and some wordiness in
+the VII-F opener. Net **−53 characters** against the previous build.
+
+**Verified in the PDF.** 8 pages; page 8 ends at y=718.7 of the 719-pt block, the
+same as before, so no slack was gained or lost. "binding constraint on strength is
+model capacity" and "intrinsic 1690" each count zero in the extracted text;
+"hypothesis consistent with", "+16" and "cannot resolve it" each count once. The
+phrase "significantly harmful" is present but hyphenated across a line break, so a
+naive string search for it returns zero — worth knowing before trusting such a
+check.

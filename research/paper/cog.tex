@@ -81,7 +81,7 @@ This work makes four contributions.
 \begin{enumerate}
 \item A single reproducible codebase in which four distinct AI paradigms play the same game through the same interfaces, so that differences in measured strength are attributable to the algorithms rather than to the surrounding engineering.
 \item An evaluation league for Xiangqi that reports relative Elo with confidence intervals, that includes an open-source engine as a yardstick, together with a held-out move-prediction accuracy metric.
-\item An empirical finding, obtained from four independent ablations, that at the scale available to a single-laptop researcher the binding constraint on strength is model capacity and the amount of training data rather than the choice of algorithm.
+\item An attribution, from five levers read off one pool, of what moves strength at single-laptop scale: classical search depth is worth 272 Elo and the choice of teacher −81, while capacity, search at decision time and an imitation start for PPO each sit inside their own interval.
 \item An open artefact --- a rules engine, three documented datasets, trained checkpoints, and an interactive demonstrator --- intended for reuse and extension.
 \end{enumerate}
 
@@ -419,16 +419,16 @@ The imitation network's accuracy varies sharply by game phase. After masking ill
 
 \label{sec:VIID}
 
-Four separate interventions were attempted to push strength higher, and none produced a significant gain.
+Four separate interventions were attempted to push strength higher. None produced a significant gain, and one was significantly harmful.
 
 \begin{enumerate}
-\item \textbf{More search.} Increasing the MCTS simulation count eightfold, from 100 to 800 per move, did not improve the score against the network baseline. This ablation used twenty games per setting, so it establishes the absence of a large effect rather than the absence of any effect; it is scheduled for repetition at a larger sample.
-\item \textbf{More capacity.} Quadrupling the network from 1.15 M to 4.85 M parameters produced a 43-Elo change within the same tournament, well inside the 95\% confidence interval of roughly 78 Elo.
+\item \textbf{More search.} Increasing the MCTS simulation count eightfold, from 100 to 800 per move, did not improve the score against the network baseline. This ablation used twenty games per setting, so it establishes the absence of a large effect rather than of any effect.
+\item \textbf{More capacity.} Quadrupling the network from 1.15 M to 4.85 M parameters produced a 43-Elo change within one tournament, inside its 95\% interval of roughly 78 Elo. The joint league measures the same lever far more tightly and still cannot resolve it: +16 ± 31 Elo.
 \item \textbf{A stronger teacher.} In the joint league the engine-distilled network reaches 1754 against 1835 for the human-taught network, 81 Elo \emph{below} it with no overlap between the intervals; an earlier five-agent tournament could not separate the two (1502 against 1490), and the larger league resolves it against the engine-taught network. Its move-prediction accuracy plateaued at about 13.6\% against 34.3\% for the human-taught network on the same unmasked metric. Both of those figures were measured on the pre-deduplication split, against each other; on the deduplicated split the human-taught network scores 33.0\%.
 \item \textbf{More training.} Validation top-one accuracy rose from about 26\% to about 34\% over the first two-thirds of training and then stopped improving, so the remaining epochs added capacity utilisation rather than skill.
 \end{enumerate}
 
-Four independent levers converging on the same ceiling is the signature of a shared upstream constraint rather than four separate algorithmic limits. The interpretation adopted here is that at this scale the system is limited by model capacity in combination with the volume of training signal that the available compute can deliver --- a relationship that has been characterised quantitatively in other domains, where model size and data must be scaled together for either to help \cite{ref23,ref24}. It is important to state what this does \emph{not} claim: it does not claim that Xiangqi has an intrinsic 1690 ceiling, only that this scale does.
+Three of the four stop at the same ceiling, which points to a constraint upstream of any single algorithm; the fourth moved strength \emph{down}. The explanation offered here --- that at this scale model capacity and the volume of training signal bind together, as model size and data must be scaled jointly for either to help \cite{ref23,ref24} --- is a hypothesis consistent with that plateau, not a measured result. The capacity lever is itself unresolved, so these data cannot separate it from a data-volume or an optimisation limit.
 
 \subsection{A methodological finding}
 
@@ -440,7 +440,7 @@ During the first MCTS training run the replay buffer was discarded each time tra
 
 \label{sec:VIIF}
 
-Section~\ref{sec:VIID} asks what limits a paradigm from improving further; a separate question is which single factor contributes most in the first place. Fig.~\ref{fig:levers} places five levers on one scale, all read off the same pool, so comparing them is legitimate.
+Section~\ref{sec:VIID} asks what limits further improvement; a separate question is which factor contributes most in the first place. Fig.~\ref{fig:levers} places five levers on one scale, all read off the same pool, so comparing them is legitimate.
 
 Two are distinguishable from zero. Search depth in classical search is worth 272 Elo from depth one to depth three, the largest effect measured anywhere in this project. Teacher strength is worth −81: the engine-taught network is \emph{below} the human-taught one. The other three --- network capacity, search at decision time over a learned network, and an imitation start for PPO --- each sit within their own interval.
 
