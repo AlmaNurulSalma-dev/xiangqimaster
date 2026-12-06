@@ -143,19 +143,49 @@ not be quoted until they have been.
   those two rows. The tie at 1718.4 is also partly this: the same mechanism acted on both
   agents.
 
-- **`il_human` does not replay deterministically, and this was found by accident.** The control
-  above was meant only as a contrast, but it **failed** the reproduction check that both PPO
-  pairs passed: stored 0.845 with 70W/29D/1L and `avg_plies` 75.75, replayed 0.835 with
-  67W/33D/0L and 68.84, from the same seed 27000 through the same `play_match`. The cap
-  conclusion above survives it — no game came near 300 either way — but it means `il_human`'s
-  league row cannot be re-derived from the seed, unlike `ppo_scratch`'s and `il_then_ppo`'s. The
-  suspects are non-determinism in the `NeuralAgent` move choice or in torch on CPU. Unchecked.
-  **Nothing about `il_human` should be described as reproducible from the stored seed until it
-  is.**
+- **The league is not reproducible from its stored seeds, and the cause is found.** Checked
+  2026-12-06. This started as a control pair that unexpectedly failed its reproduction check and
+  ended somewhere worse than the move-limit finding.
 
-  One run of the check also exited with code 4 and no traceback, after the two PPO pairs had
-  printed, and the same command then succeeded. The cause is not known and should not be
-  guessed at.
+  `experiments/joint_round_robin.py` caches each agent in `built` and reuses the same instance
+  for every pair. `RandomAgent` holds one `np.random.default_rng(seed)` for its lifetime, so
+  `random`'s RNG state at the start of a pair depends on every pair it already played **in that
+  process** — and because the run was interrupted and resumed five times, that history differs
+  from any fresh replay. Demonstrated directly on `il_human` vs `random`, seed 27000:
+
+  | | Score | W/D/L | avg plies |
+  |---|---|---|---|
+  | stored in `pairs.jsonl` | 0.8450 | 70/29/1 | 75.75 |
+  | shared `RandomAgent`, first replay | 0.8350 | 67/33/0 | 68.84 |
+  | shared `RandomAgent`, second replay | **0.9000** | 80/20/0 | 67.10 |
+  | fresh `RandomAgent`, first replay | 0.8350 | 67/33/0 | 68.84 |
+  | fresh `RandomAgent`, second replay | 0.8350 | 67/33/0 | 68.84 |
+
+  A fresh opponent gives the same answer every time; a reused one does not. 0.835 against 0.900
+  is a 6.5-point swing in score, tens of Elo — not rounding.
+
+  **The engine is stateful too.** `minimax_d1` vs `pikafish_d8`, seed 43000, replayed twice
+  through one engine process: 0.0250 then 0.0050, against 0.0100 stored. Both participants are
+  otherwise deterministic, so this is the Pikafish process carrying state across games.
+
+  **What was ruled out before concluding this.** The imitation network is not the culprit:
+  30 forward passes on one position are bit-identical, the top-1 minus top-2 legal logit has a
+  median of 1.068 and never falls below 8.5e-3 over 60 plies, and `il_agent2_phase1.pt` has not
+  been touched since 2026-10-02. `NeuralAgent`, `MCTSAgent` and the PPO agents are all built
+  with `deterministic=True`, and `MinimaxAgent` is built with `rng=None`, which makes its
+  tie-breaking strict. The randomness is in the two stateful participants, not in the networks.
+
+  **What this does and does not mean.** It does **not** bias anything: every game was really
+  played, and a different RNG state gives a different but equally valid sample of the same
+  distribution. What is false is the reproducibility claim — the manifest records a seed, and the
+  methodology documents say the run can be rebuilt exactly. For the 19 pairs involving `random`
+  or `pikafish_d8` it cannot. **Do not describe the league as reproducible from the stored seed,
+  and do not describe a replay that differs as a discrepancy in the results.**
+
+  The fix is to build stateful agents fresh per pair, or reseed them from `pair_seed` before each
+  pair, and to reset the engine between games. It is not applied, and must not be applied
+  quietly: it changes every number in `elo.csv`, which makes it a different protocol and means
+  replaying all 55 pairs. That is a decision, not a cleanup.
 
 - **`il_human` vs `minimax_d2` drew 76 of 100** (8W/76D/16L). `avg_plies` is not round, so the
   games are distinct (73.11); the likely explanation is two positional agents locking each other
