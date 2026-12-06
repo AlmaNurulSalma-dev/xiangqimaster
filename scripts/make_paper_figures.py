@@ -130,7 +130,7 @@ def f_arch():
 
 # ================================================================ M1 =======
 def f_m1():
-    fig, ax = plt.subplots(figsize=(3.30, 2.95)); blank(ax)
+    fig, ax = plt.subplots(figsize=(3.30, 1.95)); blank(ax)
     L = {"r": (0.50, 0.90), "a": (0.26, 0.655), "b": (0.76, 0.655),
          "a1": (0.11, 0.405), "a2": (0.40, 0.405), "b1": (0.63, 0.405), "b2": (0.90, 0.405)}
     for k, (x, y) in L.items():
@@ -344,7 +344,14 @@ LAB = {"MCTS_v2": "M4  MCTS + network", "IL_only": "M2  Imitation learning",
        "Minimax_d2": "M1  Minimax, $d=2$", "ILPPO_rand": "M3b  IL then PPO",
        "Random": "Random baseline", "Pikafish_d8": "Pikafish engine, $d=8$",
        "Distill_pika": "Engine-distilled net", "IL_human": "M2  Imitation learning",
-       "Distill_small": "Distilled, 1.15 M", "Distill_big": "Distilled, 4.85 M"}
+       "Distill_small": "Distilled, 1.15 M", "Distill_big": "Distilled, 4.85 M",
+       "pikafish_d8": "Pikafish engine, $d=8$ (anchor)",
+       "minimax_d3": "M1  Minimax, $d=3$", "minimax_d2": "M1  Minimax, $d=2$",
+       "minimax_d1": "M1  Minimax, $d=1$", "il_human": "M2  Imitation learning",
+       "mcts_v2": "M4  MCTS + network", "il_then_ppo": "M3b  IL then PPO",
+       "ppo_scratch": "M3a  PPO from scratch",
+       "distill_big": "Distilled, 4.85 M", "distill_small": "Distilled, 1.15 M",
+       "random": "Random baseline"}
 
 
 def _elo_panel(ax, rows, hi=None, xlo=1100):
@@ -364,6 +371,82 @@ def _elo_panel(ax, rows, hi=None, xlo=1100):
     ax.set_xlim(xlo, max(v) + max(e) + 130)
     ax.grid(axis="x", color=LGREY, lw=0.5)
     ax.set_axisbelow(True)
+
+
+def f_levers():
+    """What moved the needle, every lever read off ONE pool.
+
+    The previous version of this figure had no generating script and drew the
+    search lever without a confidence interval, which made a difference its own
+    tournament could not resolve look decisive. Every bar here carries one. The
+    half-width is sqrt(ca^2 + cb^2) on the two agents' intervals, which is
+    conservative: both ratings come from the same fit and are correlated.
+    """
+    import math
+    d = {a: (v, c) for a, v, c in read_elo("results/league/elo.csv")}
+
+    def lever(a, b):
+        (va, ca), (vb, cb) = d[a], d[b]
+        return va - vb, math.sqrt(ca * ca + cb * cb)
+
+    items = [("Search depth, classical\n($d=1$ to $d=3$)", lever("minimax_d3", "minimax_d1")),
+             ("Teacher strength\n(engine vs human)", lever("distill_big", "il_human")),
+             ("Network capacity\n$\\times 4$ (1.15 M to 4.85 M)", lever("distill_big", "distill_small")),
+             ("Search at decision time\n(MCTS vs imitation)", lever("mcts_v2", "il_human")),
+             ("Imitation start for PPO\n(vs from scratch)", lever("il_then_ppo", "ppo_scratch"))]
+    fig, ax = plt.subplots(figsize=(3.30, 1.65))
+    y = np.arange(len(items))[::-1]
+    vals = [i[1][0] for i in items]; errs = [i[1][1] for i in items]
+    cols = [NAVY if abs(v) > e else "#9fb0c9" for v, e in zip(vals, errs)]
+    ax.barh(y, vals, xerr=errs, height=0.60, color=cols, edgecolor=BK, lw=0.7,
+            error_kw=dict(ecolor=BK, lw=0.7, capsize=2.2))
+    ax.set_yticks(y); ax.set_yticklabels([i[0] for i in items], fontsize=5.6)
+    for yy, v, e in zip(y, vals, errs):
+        off = e + 10 if v >= 0 else -(e + 10)
+        ax.text(v + off, yy, "%+.0f" % v, va="center",
+                ha="left" if v >= 0 else "right", fontsize=6.2)
+    ax.axvline(0, color=BK, lw=0.8)
+    ax.set_xlabel("Elo change from that one lever, everything else held fixed",
+                  fontsize=6.6)
+    ax.tick_params(axis="x", labelsize=6.2)
+    ax.set_xlim(min(vals) - max(errs) - 70, max(vals) + max(errs) + 70)
+    ax.grid(axis="x", color=LGREY, lw=0.5); ax.set_axisbelow(True)
+    fig.tight_layout(pad=0.2)
+    save(fig, "p23_levers.png")
+
+
+def f_elo_joint():
+    """The one comparable table: 11 agents, one pool, anchored on the engine.
+
+    Unlike every earlier panel this is NOT centred on 1500. The origin is set
+    by assigning the engine 2,600, so the bars are absolute only to the extent
+    that number is right; the *gaps* between bars are what the league measured.
+    """
+    rows = read_elo("results/league/elo.csv")
+    fig, ax = plt.subplots(figsize=(3.30, 2.95))
+    rows = sorted(rows, key=lambda r: r[1])
+    names = [LAB.get(r[0], r[0]) for r in rows]
+    v = [r[1] for r in rows]; e = [r[2] for r in rows]
+    y = np.arange(len(rows))
+    hi = {"minimax_d3", "il_human", "mcts_v2", "pikafish_d8"}
+    cols = [NAVY if r[0] in hi else "#9fb0c9" for r in rows]
+    # The anchor carries no error bar: 2,600 is assigned, not estimated, so an
+    # interval around it would suggest an uncertainty the league did not measure.
+    err = [0.0 if r[0] == "pikafish_d8" else ee for r, ee in zip(rows, e)]
+    ax.barh(y, v, xerr=err, height=0.62, color=cols, edgecolor=BK, linewidth=0.7,
+            error_kw=dict(ecolor=BK, lw=0.7, capsize=2.2))
+    ax.set_yticks(y); ax.set_yticklabels(names, fontsize=5.5)
+    for i, vv in enumerate(v):
+        ax.text(vv + err[i] + 14, i, "%.0f" % vv, va="center", fontsize=5.6)
+    ax.axvline(2600, color=GREY, lw=0.7, ls=(0, (3, 2)))
+    ax.set_xlabel("Elo, one pool anchored at Pikafish $d=8$ = 2,600 "
+                  "(bars show 95% CI)", fontsize=6.6)
+    ax.tick_params(axis="x", labelsize=6.2)
+    ax.set_xlim(1500, max(v) + 170)
+    ax.grid(axis="x", color=LGREY, lw=0.5)
+    ax.set_axisbelow(True)
+    fig.tight_layout(pad=0.2)
+    save(fig, "p13_elo_joint.png")
 
 
 def f_elo_main():
@@ -516,7 +599,7 @@ def f_timeline():
 if __name__ == "__main__":
     print("formal figures ->", OUT)
     f_arch(); f_m1(); f_m2(); f_m3(); f_m4(); f_pipeline()
-    f_elo_main(); f_elo_engine(); f_accuracy()
+    f_elo_main(); f_elo_engine(); f_elo_joint(); f_levers(); f_accuracy()
     f_abl_search(); f_abl_capacity(); f_compute(); f_timeline()
 
 

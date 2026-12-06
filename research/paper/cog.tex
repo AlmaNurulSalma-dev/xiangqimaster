@@ -30,7 +30,7 @@
 \maketitle
 
 \begin{abstract}
-Computer game playing has produced four fundamentally different and historically successful families of artificial intelligence: adversarial tree search, supervised imitation of human experts, self-play reinforcement learning, and the hybrid of Monte Carlo tree search with a learned neural network. Each family has been demonstrated separately and on different games, which makes the published results difficult to compare: the domain, the network architecture, the amount of data and the amount of computation all differ simultaneously. This paper presents a controlled study that removes those confounds. All four paradigms are implemented on a single domain, Xiangqi (Chinese chess), using one shared board representation, one shared action space, one shared neural architecture and one shared evaluation league, so that the only variable that changes is the learning algorithm itself. Of the five interventions tried in order to raise playing strength, only the presence of search at decision time produced a change distinguishable from noise.
+Computer game playing has produced four fundamentally different and historically successful families of artificial intelligence: adversarial tree search, supervised imitation of human experts, self-play reinforcement learning, and the hybrid of Monte Carlo tree search with a learned neural network. Each family has been demonstrated separately and on different games, which makes the published results difficult to compare: the domain, the network architecture, the amount of data and the amount of computation all differ simultaneously. This paper presents a controlled study that removes those confounds. All four paradigms are implemented on a single domain, Xiangqi (Chinese chess), using one shared board representation, one shared action space, one shared neural architecture and one shared evaluation league, so that the only variable that changes is the learning algorithm itself. Of the five interventions tried in order to raise playing strength, two produced a change distinguishable from noise over a thousand games per agent: search depth in classical search, and the choice of teacher, whose effect was negative. Search at decision time over a learned network, which an earlier and much smaller tournament had made to look decisive, was not one of them.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -229,16 +229,9 @@ Spot-check legality (500 games) & 500 / 500 \\
 
 The system is organised as a single substrate shared by every agent. Only the decision procedure between ``encoded position'' and ``chosen action'' differs between paradigms. This is the structural device that makes the comparison controlled, and it follows directly from the methodological recommendation of Henderson \emph{et al.} \cite{ref15}.
 
-Fig.~\ref{fig:framework} shows the apparatus as a whole: one shared engine, action space and policy-value network feed four interchangeable decision functions, and every agent is rated on a single Elo scale by a colour-balanced round robin anchored to an engine.
+The apparatus as a whole: one shared engine, action space and policy-value network feed four interchangeable decision functions, and every agent is rated on a single Elo scale by a colour-balanced round robin anchored to an engine.
 
 Concretely, the substrate is five modules. The \emph{environment} implements the rules and generates legal moves. The \emph{action space} assigns every geometrically possible move a fixed index. The \emph{encoder} turns a position into a tensor. The \emph{network} maps that tensor to a move distribution and a scalar evaluation. The \emph{arena} plays agents against each other and fits ratings. Every agent implements a single interface, \texttt{select\_move(board) -> action}, and nothing else about an agent is visible to the rest of the system. Adding a fifth paradigm therefore requires implementing one function, which is what makes the league reusable rather than a one-off experiment.
-
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{../proposal/figures/gfig4_framework.png}
-\caption{The controlled apparatus. One shared engine, action space and policy-value network feed four interchangeable decision functions, which are the only variable, and all agents are rated on a single Elo scale by a colour-balanced round robin anchored to Pikafish.}
-\label{fig:framework}
-\end{figure}
 
 \subsection{State representation, action space and masking}
 
@@ -386,7 +379,7 @@ Six studies have been completed, each targeting a specific question; Section~\re
 
 \label{sec:VIE}
 
-Three are acknowledged. \emph{Scale}: all conclusions hold at the scale of Section~\ref{sec:VIII} and may not extrapolate. \emph{Anchoring}: Elo is comparable within a tournament, not across tournaments, so cross-study comparisons in this paper are made only where agents appeared in the same league. \emph{Sample size}: the later leagues use 80 to 100 games per agent, which yields confidence intervals of roughly 70 to 100 Elo; differences smaller than that are not claimed as significant.
+Three are acknowledged. \emph{Scale}: all conclusions hold at the scale of Section~\ref{sec:VIII} and may not extrapolate. \emph{Anchoring}: Elo is comparable within a tournament, not across tournaments, so cross-study comparisons in this paper are made only where agents appeared in the same league. \emph{Sample size}: the earlier leagues use 80 to 100 games per agent, which yields confidence intervals of roughly 70 to 100 Elo; the joint league of Section~\ref{sec:VIIA} plays a thousand games per agent and reaches roughly ±22. Differences smaller than the interval of the league they come from are not claimed as significant, and one claim made before the joint league did not meet that standard (Section~\ref{sec:VIIF}).
 
 \section{Results Obtained so Far}
 \label{sec:VII}
@@ -395,26 +388,30 @@ Three are acknowledged. \emph{Scale}: all conclusions hold at the scale of Secti
 
 \label{sec:VIIA}
 
-Fig.~\ref{fig:elomain} gives the main league, a five-agent round robin. Monte Carlo tree search over the learned network is the strongest paradigm at 1691 Elo, ahead of imitation learning at 1597, minimax at 1460, imitation-initialised PPO at 1452, and the random floor at 1300. A second league with the engine included places all learned agents on a scale that has an external reference: Pikafish at search depth eight reaches 2062, roughly 570 Elo above the best project agent in that league. These ratings predate the joint league. A complete eleven-agent round robin, anchored on the engine instead of centred on 1500, has since finished; within it the strongest non-engine agent is depth-three minimax, and the lead of tree search over imitation does not survive. The ranking in this section is therefore provisional, and is superseded by that league rather than confirmed by it.
+Fig.~\ref{fig:elojoint} gives the league: eleven agents in one pool, a hundred colour-balanced games per pairing with six random opening plies, 5,500 in all. It is the only table here whose rows may be read against one another; the six earlier tournaments were each re-centred on 1500 and cannot be.
+
+The strongest non-engine agent is depth-three minimax at 2053, clear of imitation learning at 1950 with no overlap between their intervals. Monte Carlo tree search over the learned network follows at 1944, and its interval does overlap imitation's, so search over a learned network is not shown to beat imitation here.
+
+The origin of that scale is assumed rather than measured. Pikafish at search depth eight is \emph{assigned} 2600, and only the gaps are the league's own result: the engine is 547 Elo above the best project agent. An earlier tournament reported Pikafish at 2062, which was not an external reference but the same pool re-centred on 1500: a difference of origin, not of measurement. Any absolute reading of the figure is only as good as the 2600.
 
 \begin{figure}[t]
 \centering
-\includegraphics[width=\columnwidth]{../figures/paper/p13_elo_main.png}
-\caption{Main league: relative Elo of the four paradigms with 95\% confidence intervals, from a colour-balanced round robin anchored at 1500.}
-\label{fig:elomain}
+\includegraphics[width=\columnwidth]{../figures/paper/p13_elo_joint.png}
+\caption{The one comparable table: eleven agents, one pool, 5,500 games, with 95\% confidence intervals. The scale is fixed by assigning Pikafish at depth eight 2,600, so that bar carries no interval.}
+\label{fig:elojoint}
 \end{figure}
 
 \subsection{The imitation effect (RQ2)}
 
 \label{sec:VIIB}
 
-The result here was contrary to expectation and is the most interesting finding so far. In the separate seven-agent round robin of study S1, which included every PPO variant and is therefore anchored differently from the five-agent league above, imitation learning \emph{alone} scored 1689 Elo, while every self-play variant scored between 1444 and 1526 --- including the variants initialised from the imitation network. Self-play at the scale used here did not improve on imitation; in the self-play-opponent configuration it actively degraded it. The explanation consistent with the literature is sample efficiency: policy-gradient self-play is known to require very large numbers of environment interactions \cite{ref7,ref8}, and 500,000 steps is several orders of magnitude below what the landmark results used \cite{ref11,ref18}. The honest conclusion at this stage is therefore not ``self-play is inferior'' but ``self-play is not competitive at this scale'', which is exactly the kind of claim this project is designed to make precisely.
+The result here was contrary to expectation and is the most interesting finding so far. In the joint league imitation learning \emph{alone} reaches 1950, while PPO from scratch and PPO initialised from the imitation network both reach 1718 --- the same rating, 232 Elo below imitation. The two tie exactly because, in a complete round robin, a fitted rating is a function of total score alone. What matters for RQ2 is the second comparison: the imitation start left no measurable trace on the final agent, a difference of 0 Elo against an interval of 31. Self-play here did not improve on imitation, nor on itself when started from it. The explanation consistent with the literature is sample efficiency: policy-gradient self-play is known to require very large numbers of environment interactions \cite{ref7,ref8}, and 500,000 steps is several orders of magnitude below what the landmark results used \cite{ref11,ref18}. The honest conclusion at this stage is therefore not ``self-play is inferior'' but ``self-play is not competitive at this scale'', which is exactly the kind of claim this project is designed to make precisely.
 
 \subsection{What the network learned}
 
 \label{sec:VIIC}
 
-The imitation network's accuracy varies sharply by game phase. After masking illegal moves it predicts the human's exact move 61.8\% of the time in the opening but only 31.7\% in the endgame; unmasked, the overall figure is 33.0\%. This is the behaviour the imitation-learning literature predicts: the opening is a comparatively small, heavily repeated region of the state space that is well covered by the demonstrations, whereas endgames are long-tailed and tactical, and performance degrades where coverage thins \cite{ref5,ref6}. One caveat on provenance: these accuracies are those of the network trained on the deduplicated split, whereas the Elo figures reported above are those of the network trained before deduplication, which is the one entered in the league. The two differ by about half a point of accuracy in favour of the deduplicated model and were not separately re-rated.
+The imitation network's accuracy varies sharply by game phase. After masking illegal moves it predicts the human's exact move 61.8\% of the time in the opening but only 31.7\% in the endgame; unmasked, the overall figure is 33.0\%. This is the behaviour the imitation-learning literature predicts: the opening is a comparatively small, heavily repeated region of the state space that is well covered by the demonstrations, whereas endgames are long-tailed and tactical, and performance degrades where coverage thins \cite{ref5,ref6}. One caveat on provenance: these accuracies are the deduplicated network's, while the Elo figures above are the pre-deduplication network's, which is the one in the league. The two were not separately re-rated.
 
 \subsection{The binding constraint (RQ3)}
 
@@ -425,7 +422,7 @@ Four separate interventions were attempted to push strength higher, and none pro
 \begin{enumerate}
 \item \textbf{More search.} Increasing the MCTS simulation count eightfold, from 100 to 800 per move, did not improve the score against the network baseline. This ablation used twenty games per setting, so it establishes the absence of a large effect rather than the absence of any effect; it is scheduled for repetition at a larger sample.
 \item \textbf{More capacity.} Quadrupling the network from 1.15 M to 4.85 M parameters produced a 43-Elo change within the same tournament, well inside the 95\% confidence interval of roughly 78 Elo.
-\item \textbf{A stronger teacher.} The engine-distilled network reached 1502 Elo against 1490 for the human-taught network in the same league --- statistically indistinguishable --- and its move-prediction accuracy plateaued at about 13.6\% against 34.3\% for the human-taught network on the same unmasked metric. Both of those figures were measured on the pre-deduplication split, against each other; on the deduplicated split the human-taught network scores 33.0\%.
+\item \textbf{A stronger teacher.} In the joint league the engine-distilled network reaches 1869 against 1950 for the human-taught network, 81 Elo \emph{below} it with no overlap between the intervals; an earlier five-agent tournament could not separate the two (1502 against 1490), and the larger league resolves it against the engine-taught network. Its move-prediction accuracy plateaued at about 13.6\% against 34.3\% for the human-taught network on the same unmasked metric. Both of those figures were measured on the pre-deduplication split, against each other; on the deduplicated split the human-taught network scores 33.0\%.
 \item \textbf{More training.} Validation top-one accuracy rose from about 26\% to about 34\% over the first two-thirds of training and then stopped improving, so the remaining epochs added capacity utilisation rather than skill.
 \end{enumerate}
 
@@ -441,14 +438,18 @@ During the first MCTS training run the replay buffer was discarded each time tra
 
 \label{sec:VIIF}
 
-Section~\ref{sec:VIID} asks what limits a given paradigm from improving further; a separate question is which single factor contributes most to better performance in the first place. The five interventions listed above, plus one comparison across paradigms rather than within one, answer it from measurements already reported. In the same five-agent round robin, Monte Carlo tree search over the learned network reached 1691 Elo against imitation learning's 1597, a 94-Elo gap, with the engine, encoding, network and protocol held identical between them (Fig.~\ref{fig:elomain}).
+Section~\ref{sec:VIID} asks what limits a paradigm from improving further; a separate question is which single factor contributes most in the first place. Fig.~\ref{fig:levers} places five levers on one scale, all read off the same pool, so comparing them is legitimate.
 
-Fig.~\ref{fig:levers} places these five outcomes on one scale. Items 1 through 4 cluster near zero, each one within or close to its own confidence interval; item 5 is an order of magnitude larger than any of them. Of everything tried so far, only the presence of search at decision time produced a change large enough to be distinguishable from noise. This is reported as the finding the measurements support, not as the only factor that could matter: the search-depth ablation (item 1) used twenty games per setting and is scheduled for repetition at a larger sample, and none of the five interventions has yet been repeated at the larger scale now available, so a lever that was flat at this scale is not thereby shown to be flat at every scale.
+Two are distinguishable from zero. Search depth in classical search is worth 272 Elo from depth one to depth three, the largest effect measured anywhere in this project. Teacher strength is worth −81: the engine-taught network is \emph{below} the human-taught one. The other three --- network capacity, search at decision time over a learned network, and an imitation start for PPO --- each sit within their own interval.
+
+An earlier version of this figure reported that lever as +94 Elo and drew it without an interval, from eighty games per agent whose own intervals, ±92 and ±80, could not resolve a difference of that size. The correction is recorded rather than quietly applied: a figure that omits the interval on its largest bar is the practice this paper cites Henderson \emph{et al.} \cite{ref15} against.
+
+None of this says a lever flat at this scale is flat at every scale.
 
 \begin{figure}[t]
 \centering
 \includegraphics[width=\columnwidth]{../figures/paper/p23_levers.png}
-\caption{What moved the needle. Elo change from each lever tried, holding everything else fixed. Network capacity and teacher strength are each within their own confidence interval; adding search at decision time is not.}
+\caption{What moved the needle. Elo change from each lever, everything else held fixed, all read off the joint league. Bars whose interval excludes zero are shaded dark: classical search depth, and teacher strength, which is negative.}
 \label{fig:levers}
 \end{figure}
 

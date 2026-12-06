@@ -282,3 +282,68 @@ rewritten RQ1 and RQ2 claims, and a decision about the anchor: the old league
 *fitted* Pikafish at 2062 from play, while the joint league *assigns* it 2600,
 which `status.md` still records as a placeholder. That 538-Elo gap has to be
 settled before a new table goes in, not after.
+
+---
+
+## 2026-12-06 (third entry) — Section VII now reports the joint league
+
+The largest change yet, and the first that overturns a claim rather than
+qualifying one. The previous entry marked VII-A provisional; this one replaces
+it.
+
+**What the joint league changed.**
+
+| Claim as it stood | What the joint league says |
+|---|---|
+| MCTS is the strongest paradigm, 1691 | Depth-three minimax is, 2053; MCTS is 1944 |
+| MCTS beats imitation by 94 Elo | 1944 against 1950, a difference of 7 with an interval of 31 |
+| Engine teacher is indistinguishable from human, 1502 vs 1490 | Engine-taught is 81 Elo *below*, 1869 against 1950, no overlap |
+| Only search at decision time moved the needle | Two levers move: classical search depth +272, teacher strength -81 |
+| Pikafish reaches 2062 on a scale with an external reference | 2062 was the same pool re-centred on 1500; the new scale assigns 2,600 |
+
+**The error that mattered most.** The abstract's closing sentence — "only the
+presence of search at decision time produced a change distinguishable from
+noise" — was not supported even by the tournament it came from. That tournament
+gave MCTS 1690.9 +/- 92.1 and imitation 1597.1 +/- 79.8: the intervals overlap
+by a wide margin, so a 94-Elo gap was never distinguishable from noise at eighty
+games per agent. The joint league, at a thousand games per agent, puts the same
+lever at -7 +/- 31. The abstract, VII-A, VII-B, VII-D item 3, VII-F and the
+limitations paragraph in VI are all corrected, and VII-F now states the
+correction instead of quietly applying it.
+
+**Figures.** `p13_elo_joint.png` is new, built from `results/league/elo.csv`. The
+anchor bar deliberately carries **no** error bar: 2,600 is assigned, not
+estimated, and an interval around it would imply an uncertainty the league never
+measured. `p23_levers.png` is rebuilt from the same CSV, every bar now carrying
+an interval — the old version drew its largest bar, +94, without one, which is
+how the unsupported claim survived. The old figure had **no generating script at
+all**; it is now `f_levers()` in `scripts/make_paper_figures.py`, so it cannot be
+orphaned again. `p13_elo_main.png` is no longer referenced.
+
+**The cut, to stay at 8 pages.** The first build came to 9 pages, 321 pt over.
+Recovered in this order: both new figures shrunk (2.95 to 1.95 in, 2.25 to 1.65
+in, with smaller tick labels); the VII-C provenance caveat shortened, which was
+the fallback cut named in the first entry; four paragraphs tightened without
+losing a claim; and finally **the `framework` figure removed**, with its
+introducing sentence kept as prose. That figure was a block diagram of one shared
+engine, action space and network feeding four decision functions — content the
+sentence states directly and the `axes` table restates, so it was the only
+graphic in the paper carrying nothing its text did not. The `board` figure stays:
+it shows geometry that prose cannot.
+
+**Page count: verified, 8.** `cog.log` says `Output written on cog.xdv (8 pages,
+438248 bytes)`; pdfplumber counts 8 in `cog.pdf`. Zero overfull boxes. Page 8's
+right column ends at y=536 of the 719-pt block, so roughly 180 pt is left — the
+same slack as before the change, because the cut paid for the addition.
+
+`check_anonymity.py` on the rebuilt PDF: no identifying text, every metadata
+field empty. Regenerated with `--anonymous`; the author's name, affiliation,
+student ID and email each count zero in `cog.tex`.
+
+**Checked in the rendered text:** 2053, 1944, 547, 272, 1869 and 232 Elo once
+each; 2,600 twice; 2062 once, in the sentence that explains it; +94 once, in the
+correction; and every dataset figure unchanged from the first entry — 109,421,
+8,911,231, 34.3 and 141,356 once each.
+
+**Still not done.** The 2,600 is a placeholder. The league measures gaps, and the
+paper now says so, but the absolute scale rests on that one assumed number.
