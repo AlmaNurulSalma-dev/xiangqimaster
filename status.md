@@ -308,6 +308,18 @@ intervals are wider than a count of 5,500 games suggests.
   rather than to remaining work. Everything else the script reports — pair counts, liveness,
   per-pair results — is read straight from `pairs.jsonl` and is sound.
 
+- **A long background run has now exited with code 4, no traceback, twice.** First the
+  ply-check run on 2026-12-06, which died after the two PPO pairs printed and whose
+  `per_game.json` for `il_then_ppo` was therefore never written; then the pass@k run on
+  2026-12-10, which stopped at 1,540 of 2,000 positions after 10,515s. Neither left a
+  traceback, an exception or a non-empty stderr, and in both cases the same command
+  afterwards ran further. **The cause is not known and is not guessed at here.** Both runs
+  were resumable and lost nothing permanent, which is the only reason this is an annoyance
+  rather than a disaster -- `AGENTS.md` is right that everything long must checkpoint.
+  Candidates not yet tested: the laptop's thermal shutdown (it has killed two runs before),
+  the engine subprocess dying and taking the parent with it, and the host killing the
+  background job. Worth instrumenting before the next long run, not worth theorising about.
+
 - **The runner prints nothing while a pair is in progress.** Output appears only when a pair
   finishes, which is why two mid-run deaths could not be diagnosed: `run.log` held only the
   startup lines. Per-game output would make the next failure readable.
