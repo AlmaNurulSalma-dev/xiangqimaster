@@ -1,0 +1,65 @@
+positions: 2000 (distinct games 2000); reproduction failures: 0
+moves with no rank (not legal here?): {'mcts': 0, 'minimax_d3': 0, 'distill_big': 0, 'random': 0, 'human': 0, 'engine_best': 0, 'net_top1': 0}
+
+=== share of positions where the arm's move is inside the network's top-k ===
+arm                         top-1          top-3          top-5         top-10         top-20         top-50   med  p90  max  med rank/n_legal
+mcts                 57.2% +/-2.2   81.0% +/-1.7   88.1% +/-1.4   95.2% +/-0.9   99.1% +/-0.4  100.0% +/-0.1     1    7   39   0.043
+minimax_d3           23.6% +/-1.9   44.2% +/-2.2   55.4% +/-2.2   71.6% +/-2.0   87.5% +/-1.4  100.0% +/-0.1     4   23   52   0.150
+distill_big          34.8% +/-2.1   58.1% +/-2.2   71.5% +/-2.0   85.8% +/-1.5   96.2% +/-0.8  100.0% +/-0.1     3   13   47   0.087
+random                4.7% +/-0.9   11.8% +/-1.4   18.4% +/-1.7   33.0% +/-2.1   59.0% +/-2.2   99.7% +/-0.3    17   36   56   0.529
+human                38.4% +/-2.1   65.8% +/-2.1   75.2% +/-1.9   87.4% +/-1.5   95.9% +/-0.9  100.0% +/-0.1     2   13   54   0.069
+engine_best          36.1% +/-2.1   60.7% +/-2.1   71.5% +/-2.0   84.5% +/-1.6   94.5% +/-1.0  100.0% +/-0.1     2   15   54   0.080
+net_top1            100.0% +/-0.1  100.0% +/-0.1  100.0% +/-0.1  100.0% +/-0.1  100.0% +/-0.1  100.0% +/-0.1     1    1    1   0.027
+random (exact)        5.0%           12.3%           18.2%           32.3%           59.1%           99.6%          19.0 (expected median rank)
+approved@25 (ex)     30.5%           52.7%           63.8%           79.3%           92.5%          100.0%        
+approved@50 (ex)     25.4%           45.5%           56.1%           73.1%           89.4%          100.0%        
+approved@100 (ex)    19.4%           35.8%           45.8%           62.8%           83.2%           99.9%        
+
+sampled random vs exact: top-1 0.046 vs 0.050, top-3 0.118 vs 0.123, top-5 0.184 vs 0.182, top-10 0.330 vs 0.323, top-20 0.591 vs 0.591, top-50 0.997 vs 0.996
+
+=== inside the top-10, paired against MCTS (McNemar) ===
+  top-1   mcts vs minimax_d3    mcts-only  788  minimax_d3-only  116  p=1.9e-123
+  top-1   mcts vs distill_big   mcts-only  655  distill_big-only  207  p=7e-55
+  top-1   mcts vs random        mcts-only 1077  random-only   26  p=4.4e-280
+  top-1   mcts vs human         mcts-only  507  human-only  131  p=4.4e-53
+  top-1   mcts vs engine_best   mcts-only  554  engine_best-only  133  p=6.5e-62
+  top-5   mcts vs minimax_d3    mcts-only  743  minimax_d3-only   88  p=6e-130
+  top-5   mcts vs distill_big   mcts-only  451  distill_big-only  120  p=4.6e-46
+  top-5   mcts vs random        mcts-only 1425  random-only   31  p=0
+  top-5   mcts vs human         mcts-only  365  human-only  107  p=5.3e-34
+  top-5   mcts vs engine_best   mcts-only  427  engine_best-only   94  p=1.1e-51
+  top-10  mcts vs minimax_d3    mcts-only  527  minimax_d3-only   56  p=4.9e-97
+  top-10  mcts vs distill_big   mcts-only  254  distill_big-only   68  p=2.1e-26
+  top-10  mcts vs random        mcts-only 1261  random-only   17  p=0
+  top-10  mcts vs human         mcts-only  223  human-only   68  p=2e-20
+  top-10  mcts vs engine_best   mcts-only  271  engine_best-only   59  p=1.3e-33
+
+=== engine approval, paired against the network's top-1 (McNemar) ===
+margin  arm               approved      top-1   diff   arm-only top1-only  p
+   25   mcts             0.668+/-0.021  0.603  +0.066      271      139  6.8e-11
+   25   minimax_d3       0.422+/-0.022  0.603  -0.180      228      589  1.4e-37
+   25   distill_big      0.431+/-0.022  0.603  -0.171      148      490  1.1e-43
+   25   random           0.145+/-0.015  0.603  -0.457       67      981  5.2e-209
+   25   human            0.793+/-0.018  0.603  +0.191      530      149  6e-51
+   25   engine_best      1.000+/-0.001  0.603  +0.398      795        0  9.6e-240
+   50   mcts             0.755+/-0.019  0.683  +0.072      259      115  7e-14
+   50   minimax_d3       0.528+/-0.022  0.683  -0.155      224      534  4.8e-30
+   50   distill_big      0.526+/-0.022  0.683  -0.157      138      451  1e-39
+   50   random           0.212+/-0.018  0.683  -0.470       65     1006  1.2e-217
+   50   human            0.881+/-0.014  0.683  +0.199      485       88  1.9e-67
+   50   engine_best      1.000+/-0.001  0.683  +0.317      634        0  2.8e-191
+  100   mcts             0.842+/-0.016  0.772  +0.070      229       90  4e-15
+  100   minimax_d3       0.684+/-0.020  0.772  -0.088      215      391  8.1e-13
+  100   distill_big      0.647+/-0.021  0.772  -0.125      128      378  1.1e-29
+  100   random           0.323+/-0.020  0.772  -0.450       70      969  4.1e-203
+  100   human            0.947+/-0.010  0.772  +0.174      397       48  1.9e-69
+  100   engine_best      1.000+/-0.001  0.772  +0.228      456        0  1.1e-137
+
+=== approval@50 split by whether the arm's move is inside the top-10 ===
+  mcts         inside: 0.769 (n=1903)   outside: 0.474 (n=97)
+  minimax_d3   inside: 0.623 (n=1432)   outside: 0.289 (n=568)
+  distill_big  inside: 0.581 (n=1717)   outside: 0.194 (n=283)
+  random       inside: 0.405 (n=659)   outside: 0.118 (n=1341)
+
+minimax_d3 time per move: median 4.5s, max 39.6s
+wrote results/negative_control/summary.json

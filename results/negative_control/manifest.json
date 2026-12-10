@@ -1,0 +1,18 @@
+{
+  "src": "results/pass_at_k/positions.jsonl",
+  "splits": "data/splits_dedup",
+  "checkpoint": "results/checkpoints/il_dedup_phase1.pt",
+  "distill": "results/checkpoints/distill_big.pt",
+  "minimax_depth": 3,
+  "random_seed_base": 0,
+  "device": "cuda",
+  "out": "results/negative_control",
+  "resume": true,
+  "git_commit": "6ff7b96023eccf3ce84c59a6540958cd8723ead4",
+  "written_at": "2026-12-10 13:12:53",
+  "arms": {
+    "minimax_d3": "MinimaxAgent(depth=3), rng=None, as in run_joint_round_robin.py",
+    "distill_big": "NeuralAgent(distill_big.pt), deterministic=True, as in the league",
+    "random": "np.random.default_rng(random_seed_base + game).choice(legal indices)"
+  }
+}

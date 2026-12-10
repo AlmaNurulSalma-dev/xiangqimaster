@@ -1,6 +1,6 @@
 # Where this project stands
 
-**Last updated:** 30 November 2026 · **Defence:** end of May 2027
+**Last updated:** 10 December 2026 · **Defence:** end of May 2027
 
 > What the project *is*: [`project.md`](project.md). How to work in it: [`agents.md`](agents.md).
 
@@ -279,15 +279,80 @@ loosened, which suggested search was filtering blunders rather than finding best
 n=2,000 it is flat across margins. That was noise, and the partial number should not have been
 given a mechanism.
 
-**Not done.** The negative control. If `minimax_d3`'s move -- which shares no weights with
-this network -- also sits inside the network's top-10 in ~95% of positions, then the coverage
-figure is a property of Xiangqi and not of search, and the claim must rest on the paired
-approval gain alone. **Do not quote the coverage number until that control has run.** The plan
-is `research/23_mechanism_paper_BRIEF.md`.
+### Experiment F, the negative control: run 2026-12-10
+
+**Verdict: the headline survives, but not as written above.** Most of "95% inside the top-10"
+is a property of Xiangqi and of the network, not of search. Competent moves from agents that
+share no weights with the network already land in its top-10 72-86% of the time. What is
+specific to search is the **excess over that**, and it is large and significant against every
+control. **Never quote 95.2% against zero or against random; quote it against the controls.**
+
+`scripts/measure_negative_control.py` -> `results/negative_control/positions.jsonl`, analysed
+by `scripts/analyse_negative_control.py` (`analysis.txt`, `summary.json`). Same 2,000
+positions, same frozen `il_dedup_phase1.pt`, the engine scores read from
+`results/pass_at_k/positions.jsonl`. No engine was run, nothing was trained, and nothing was
+added to `results/league/`. Each control's move is located in the same network's ranking.
+
+| whose move | inside top-1 | top-5 | **top-10** | median rank | approved @50cp |
+|---|---|---|---|---|---|
+| MCTS (400 sims, frozen net) | 57.2% | 88.1% | **95.2% +/- 0.9** | 1 | 0.755 |
+| `distill_big` (greedy) | 34.8% | 71.5% | 85.8% +/- 1.5 | 3 | 0.526 |
+| Pikafish's best (reference) | 36.1% | 71.5% | 84.5% +/- 1.6 | 2 | 1.000 |
+| an engine-approved move at random, 50cp (exact) | 25.4% | 56.1% | 73.1% | -- | 1.000 |
+| `minimax_d3` (league build) | 23.6% | 55.4% | 71.6% +/- 2.0 | 4 | 0.528 |
+| uniform random legal move | 4.7% | 18.4% | 33.0% +/- 2.1 | 17 | 0.212 |
+| human move (reference; the net imitates it) | 38.4% | 75.2% | 87.4% +/- 1.5 | 2 | 0.881 |
+
+Paired against MCTS on "inside top-10" (McNemar): vs `minimax_d3` 527 MCTS-only against 56,
+p ~ 1e-97; vs `distill_big` 254 against 68, p ~ 1e-26; vs Pikafish's best 271 against 59,
+p ~ 1e-33. The approval gain over the network's top-1 at 50cp is **+7.2 points (259 against
+115, p ~ 7e-14)**, and the controls, each paired the same way, all fall *below* the top-1.
+
+**Checked against a second source, and all agreed.**
+- Every one of the 2,000 positions reproduced the stored record: the board (FEN), the stored
+  top-50 ordering and the stored MCTS rank. 0 mismatches.
+- The sampled random arm matches the exact formula min(k,n)/n at every k (top-10 33.0% sampled
+  against 32.3% exact); median rank 17 against an expected 19.
+- `analyse_pass_at_k.py`, run independently on the same file, gives the same paired counts at
+  50cp (259 / 115).
+
+**How to read it, and what it does not show.**
+- The baseline for "inside the top-10" is about **72-86%, not 33%**. Good moves are
+  concentrated, as the brief feared; the brief's worry was right in kind, but the effect is
+  not large enough to absorb MCTS's 95%.
+- **The excess is partly by design, and F cannot separate the two.** MCTS uses this network's
+  policy as its PUCT prior, so its moves are pulled towards the network's ranking whatever the
+  mechanism. F shows that the coverage is not *only* Xiangqi. It does **not** show that search
+  *cannot* reach outside the prior. That is B3's job: truncate or flatten the prior and see
+  what search recovers. The claim should lean on B3 and on the paired approval gain, with
+  coverage reported against these controls as supporting evidence.
+- When MCTS does leave the top-10 (97 positions), its move is approved at only 0.474, against
+  0.769 inside. In this sample, going outside the prior does not pay.
+
+**Not checked.**
+- **How often `minimax_d3` breaks a tie.** Its evaluation is material-only and ties go by
+  move-generation order, so some of its moves are arbitrary among equals. Its rank is partly
+  move-order, not judgement. Counting root ties needs a second pass; not done.
+- **`distill_big` is approved less often (0.526) than the imitation net's top-1 (0.683), even
+  though its targets came from Pikafish.** Unexpected, and not chased. Candidates: its
+  training depth or its targets differ from this verifier's, or the distillation itself
+  underfit. It does not affect F's conclusion, which uses only its rank, but it should not be
+  quoted until explained.
+- **`minimax_d3` is approved less often than the network's top-1 (0.528 against 0.683), yet
+  outranks `il_human` in the league (1937.6 against 1835.3).** The checkpoints differ
+  (`il_agent2_phase1.pt` in the league, `il_dedup_phase1.pt` here), and per-move approval at a
+  50cp margin is not playing strength. Unexplained; not to be put next to each other in print.
+- Only MCTS at 400 simulations was tested. How the excess changes with the simulation count
+  is B1.
+
+The plan for what follows is `research/23_mechanism_paper_BRIEF.md`. B3 is now the most
+important experiment, because F has handed the burden of the claim to it.
 
 ## Not started
 
-- **The pass@k analysis above.** Needs no training; everything it uses is on disk.
+- **The rest of the mechanism experiments** (B3, B1, C, D, E in
+  `research/23_mechanism_paper_BRIEF.md`). The pass@k measurement and control F are done; see
+  above.
 - **Pikafish's assigned rating: searched for, and there is no defensible number.** Checked
   2026-12-06. Published figures for Pikafish are 3954 (one arXiv paper, pool not stated), about
   3500 (a forum recollection), 2334 +/- 84 (Mistboard, anchored on random legal moves = 1500)
