@@ -1,0 +1,60 @@
+positions 2000; at 50cp top-1 0.683, search 0.755, gain +0.072 (search-only 259, top-1-only 115)
+  [must equal status.md: 0.683 / 0.755 / +7.2, 259 / 115]
+
+feature correlations (Spearman):
+  spread~n_legal +0.28  spread~ply -0.08  spread~density50 -0.77
+  n_legal~ply -0.50  n_legal~density50 -0.44
+  ply~density50 +0.17
+  
+
+=== by spread (quintile edges 73, 145, 244, 429) ===
+bin  range            n    density  top-1  search   gain [95%% CI]        recovery  harm
+Q1       0-72.5      398   0.621   0.920  0.937  +0.018 [-0.008,+0.043]  0.500(32)  0.025(366)
+Q2      73-144       397   0.195   0.746  0.798  +0.053 [+0.010,+0.096]  0.475(101)  0.091(296)
+Q3     145-242       402   0.102   0.604  0.654  +0.050 [+0.005,+0.097]  0.340(159)  0.140(243)
+Q4     244-428       402   0.078   0.550  0.657  +0.107 [+0.062,+0.152]  0.370(181)  0.109(221)
+Q5     429-2e+03     401   0.060   0.599  0.731  +0.132 [+0.087,+0.180]  0.460(161)  0.087(240)
+  top minus bottom quintile, gain: +0.115 [+0.062, +0.162]
+  same difference at 25cp +0.110, at 100cp +0.102 (robustness to the margin)
+
+=== by n_legal (quintile edges 28, 34, 39, 44) ===
+bin  range            n    density  top-1  search   gain [95%% CI]        recovery  harm
+Q1       1-27        367   0.447   0.779  0.850  +0.071 [+0.035,+0.106]  0.444(81)  0.035(286)
+Q2      28-33        361   0.230   0.670  0.762  +0.091 [+0.047,+0.136]  0.429(119)  0.074(242)
+Q3      34-38        399   0.176   0.679  0.737  +0.058 [+0.018,+0.100]  0.359(128)  0.085(271)
+Q4      39-43        425   0.134   0.694  0.744  +0.049 [+0.009,+0.092]  0.392(130)  0.102(295)
+Q5      44-62        448   0.103   0.607  0.699  +0.092 [+0.045,+0.138]  0.426(176)  0.125(272)
+  top minus bottom quintile, gain: +0.021 [-0.038, +0.078]
+  same difference at 25cp +0.013, at 100cp +0.037 (robustness to the margin)
+
+=== by ply (quintile edges 20, 32, 45, 63) ===
+bin  range            n    density  top-1  search   gain [95%% CI]        recovery  harm
+Q1      10-19        378   0.170   0.905  0.929  +0.024 [-0.008,+0.058]  0.694(36)  0.047(342)
+Q2      20-31        413   0.131   0.688  0.751  +0.063 [+0.019,+0.107]  0.434(129)  0.106(284)
+Q3      32-44        397   0.175   0.577  0.700  +0.123 [+0.078,+0.169]  0.417(168)  0.092(229)
+Q4      45-62        398   0.223   0.603  0.681  +0.078 [+0.030,+0.123]  0.380(158)  0.121(240)
+Q5      63-156       414   0.349   0.655  0.725  +0.070 [+0.031,+0.109]  0.336(143)  0.070(271)
+  top minus bottom quintile, gain: +0.046 [-0.002, +0.097]
+  same difference at 25cp +0.082, at 100cp +0.057 (robustness to the margin)
+
+=== by density50 (quintile edges 0.0345, 0.0714, 0.147, 0.353) ===
+bin  range            n    density  top-1  search   gain [95%% CI]        recovery  harm
+Q1  0.0161-0.0339    398   0.025   0.482  0.593  +0.111 [+0.065,+0.156]  0.311(206)  0.104(192)
+Q2  0.0345-0.0698    387   0.052   0.579  0.672  +0.093 [+0.044,+0.140]  0.393(163)  0.125(224)
+Q3  0.0714-0.146     414   0.102   0.630  0.725  +0.094 [+0.048,+0.140]  0.444(153)  0.111(261)
+Q4   0.147-0.353     401   0.231   0.810  0.835  +0.025 [-0.017,+0.065]  0.553(76)  0.098(325)
+Q5   0.356-1         400   0.640   0.910  0.948  +0.037 [+0.013,+0.062]  0.583(36)  0.016(364)
+  top minus bottom quintile, gain: -0.073 [-0.126, -0.025]
+  same difference at 25cp -0.066, at 100cp -0.081 (robustness to the margin)
+
+=== POST HOC: spread with density held fixed ===
+density stratum   n    low-spread half gain   high-spread half gain
+  D1             398    +0.105 (n=200)          +0.116 (n=198)
+  D2             387    +0.026 (n=194)          +0.161 (n=193)
+  D3             414    +0.053 (n=207)          +0.135 (n=207)
+  D4             401    +0.015 (n=203)          +0.035 (n=198)
+  D5             400    +0.015 (n=201)          +0.060 (n=199)
+  high minus low spread, within density strata: +0.059 [+0.021, +0.096]
+  linear model gain ~ rank(spread) + rank(density), lowest-to-highest effect:
+    spread   +0.163 [+0.053, +0.271]
+    density  +0.015 [-0.095, +0.124]

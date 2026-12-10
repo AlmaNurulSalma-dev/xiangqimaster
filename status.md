@@ -348,11 +348,75 @@ p ~ 1e-33. The approval gain over the network's top-1 at 50cp is **+7.2 points (
 The plan for what follows is `research/23_mechanism_paper_BRIEF.md`. B3 is now the most
 important experiment, because F has handed the burden of the claim to it.
 
+### Experiment D, where search helps: analysed 2026-12-10
+
+**Verdict: the brief's prediction holds, and it is not only arithmetic.** Search's gain over
+the network's top-1 grows with how expensive a typical move is, and the growth survives
+holding the obvious confound fixed.
+
+`scripts/analyse_where_search_helps.py` -> `results/where_search_helps/` (`analysis.txt`,
+`summary.json`). A pure function of `results/pass_at_k/positions.jsonl`: no run, no engine, no
+training. Its overall figures reproduce the pass@k analysis exactly (top-1 0.683, search
+0.755, 259 search-only against 115 top-1-only), which is the second-source check.
+
+**Definitions, fixed before looking.** Approval at 50cp as everywhere else. *Spread* = best
+minus median of the legal-move scores after clipping to +/-1000cp, because the engine encodes
+mate as about +/-30000 and 277 of 2,000 positions hold a move that blunders into mate; an
+unclipped spread would measure only that. *Density* = share of legal moves approved. Quintile
+bins, bootstrap intervals over positions.
+
+| spread quintile (cp) | n | density | top-1 | search | gain [95% CI] | recovery | harm |
+|---|---|---|---|---|---|---|---|
+| 0-72 | 398 | 0.621 | 0.920 | 0.937 | +1.8 [-0.8, +4.3] | 0.50 (of 32) | 0.025 |
+| 73-144 | 397 | 0.195 | 0.746 | 0.798 | +5.3 [+1.0, +9.6] | 0.48 | 0.091 |
+| 145-242 | 402 | 0.102 | 0.604 | 0.654 | +5.0 [+0.5, +9.7] | 0.34 | 0.140 |
+| 244-428 | 402 | 0.078 | 0.550 | 0.657 | +10.7 [+6.2, +15.2] | 0.37 | 0.109 |
+| 429+ | 401 | 0.060 | 0.599 | 0.731 | **+13.2 [+8.7, +18.0]** | 0.46 | 0.087 |
+
+Recovery is P(search approved | top-1 not); harm is P(search not | top-1 approved). Top
+quintile minus bottom: **+11.5 points [+6.2, +16.2]**, and +11.0 / +10.2 at 25cp / 100cp, so
+the shape does not depend on the margin.
+
+**The confound, checked post hoc.** Spread and density correlate at -0.77, and where most
+moves pass the gain is near zero by construction (Q1: 62% of legal moves approved). Two checks,
+both added *after* seeing the table and labelled so in the script:
+- Within each density quintile, the high-spread half has the larger gain in **all five**
+  strata; pooled, **+5.9 points [+2.1, +9.6]** with density held fixed.
+- Linear model on ranks, gain ~ spread + density: spread **+16.3 [+5.3, +27.1]** from lowest
+  to highest, density +1.5 [-9.5, +12.4]. Given spread, density adds nothing.
+
+In the widest-spread fifth, where a random legal move is approved 6% of the time, search
+turns 46% of the network's failures into approved moves. That is what reweighting predicts:
+the prior's mistakes cost most there, and the better move is still on its list (F: inside the
+top-10 in 95%).
+
+**The other features.** `n_legal`: flat, top minus bottom +2.1 [-3.8, +7.8]. `ply`: peaks in
+the midgame (ply 32-44, +12.3 [+7.8, +16.9]) and is smallest in the opening (ply 10-19, +2.4),
+where the network's top-1 is already approved 90.5% of the time; top minus bottom +4.6
+[-0.2, +9.7], not significant. The midgame peak agrees with the human-move decomposition
+above, but it was not predicted and is reported as description, not as a finding.
+
+**Not checked.**
+- **Other spread definitions.** Standard deviation, interquartile range, best minus second
+  best were deliberately not tried, so that the result was not chosen among them. Whether it
+  holds under them is unknown.
+- **Multiplicity.** Four features by five bins, intervals uncorrected. Only the spread trend
+  was predicted; treat the rest as description.
+- **Spread and ply interact?** Not modelled. Spread correlates with `ply` at only -0.08, so
+  the two effects are not obviously the same one, but that is not a test.
+- **Recovery is not monotone** (0.50, 0.48, 0.34, 0.37, 0.46). The gain decomposes as
+  P(top-1 fails) x recovery - P(top-1 passes) x harm. From Q1 to Q3 it rises because the top-1
+  fails more often (8% to 40%), giving search something to recover. From Q3 to Q5 the top-1
+  fails equally often (40% in both), and the rise comes from recovery going up (0.34 to 0.46)
+  and harm going down (0.14 to 0.09). Recovery and harm intervals were not computed, so this
+  split is a reading of point estimates, not a tested claim.
+- Only MCTS at 400 simulations, as in F.
+
 ## Not started
 
-- **The rest of the mechanism experiments** (B3, B1, C, D, E in
-  `research/23_mechanism_paper_BRIEF.md`). The pass@k measurement and control F are done; see
-  above.
+- **The rest of the mechanism experiments** (B3, B1, C in
+  `research/23_mechanism_paper_BRIEF.md`). The pass@k measurement, control F and D are done,
+  and E is resolved; see above.
 - **Pikafish's assigned rating: searched for, and there is no defensible number.** Checked
   2026-12-06. Published figures for Pikafish are 3954 (one arXiv paper, pool not stated), about
   3500 (a forum recollection), 2334 +/- 84 (Mistboard, anchored on random legal moves = 1500)
