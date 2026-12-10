@@ -1,0 +1,14 @@
+{
+  "splits": "data/splits_dedup",
+  "checkpoint": "results/checkpoints/il_dedup_phase1.pt",
+  "positions": 2000,
+  "engine_depth": 12,
+  "multipv": 128,
+  "simulations": 400,
+  "seed": 0,
+  "device": "cuda",
+  "out": "results/pass_at_k",
+  "resume": true,
+  "engine_exe": "engines\\pikafish\\extracted\\Pikafish-Windows-x86-64-universal.exe",
+  "positions_planned": 2000
+}

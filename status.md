@@ -208,6 +208,83 @@ Draw rate across the finished league: **45.2%** of 5,500 games (2,486 draws). Th
 what can be claimed: draws carry less information than decisive games, so the confidence
 intervals are wider than a count of 5,500 games suggests.
 
+## Search-as-reweighting: measured 2026-12-10
+
+`scripts/measure_pass_at_k.py` on **2,000 positions**, one per **distinct** test game
+(deduplicated split), MCTS at 400 simulations over the **frozen** `il_dedup_phase1.pt`,
+verified by Pikafish at depth 12 with MultiPV above the legal-move count. Analysed by
+`scripts/analyse_pass_at_k.py`. Raw per-move engine scores are kept in
+`results/pass_at_k/positions.jsonl`, so any margin or any k recomputes without re-searching.
+
+**The finding. Search does not reach outside the network's proposals; it chooses better
+among them.**
+
+| | |
+|---|---|
+| search's move inside the network's top-1 | 57.2% +/- 2.2 |
+| inside top-5 | 88.1% +/- 1.4 |
+| inside top-10 | **95.2% +/- 0.9** |
+| inside top-50 | 100% -- **never once outside** |
+| rank of search's move: median / 90th / max | 1 / 7 / 39 |
+
+And the reweighting is worth something. Paired (McNemar, same positions), search's move is
+engine-approved more often than the network's own top choice at **every** margin:
+
+| margin | net top-1 | search | difference | p |
+|---|---|---|---|---|
+| 10cp | 0.505 | 0.579 | +7.3 | <0.0001 |
+| 50cp | 0.683 | 0.755 | +7.2 | <0.0001 |
+| 200cp | 0.855 | 0.916 | +6.1 | <0.0001 |
+
+The pre-registered rejection criterion did not fire: it needed search outside the top-50 in
+more than 10% of positions, and the figure is 0.0%.
+
+**The human-move anomaly, chased and explained.** The master's move is approved far more
+often (0.881 at 50cp) than either the network (0.683) or search (0.755), which was not
+predicted. It is not an anomaly: it is the move-prediction accuracy gap, in centipawns.
+
+| | n | human | net top-1 | search |
+|---|---|---|---|---|
+| net top-1 **is** the human move | 768 (38.4%) | 0.952 | 0.952 | 0.900 |
+| they **differ** | 1,232 (61.6%) | 0.838 | 0.515 | 0.665 |
+
+Where the network reproduces the demonstrator the two are the same move and approval is
+identical by construction. Where it departs -- 61.6% of positions -- it departs to a
+materially worse move, 0.515 against 0.838. **Search recovers (0.665-0.515)/(0.838-0.515) =
+46% of what the network loses by departing**, which is exactly what reweighting predicts: the
+better move was already on the network's list, and search found it. The gap is widest in the
+midgame (ply 30-59: net 0.577, human 0.848).
+
+**Two design defects in the borrowed instrument, found and fixed.**
+
+- **k = 50 is meaningless here.** A position has ~40 legal moves, so pass@50 asks "does any
+  legal move pass?", true by construction; `sat@k` shows k >= n_legal in 95% of positions at
+  k=50, and the column reads 1.000 in every row. The k grid came from the language-model
+  setting, where candidates are unbounded. There is **no large-k regime in Xiangqi**, so the
+  Yue et al. crossover shape cannot be reproduced and must not be claimed.
+- **The estimator in `research-method/02-measurement.md` is in the wrong place.** 1 -
+  C(n-c,k)/C(n,k) does not apply to the network's pass@k -- a deterministic top-k ranking has
+  no sampling variance to reduce. It is exactly right for the **random-move null**, and is
+  used there. Every pass@k cell is now reported against that null, which matters: at a 200cp
+  margin **48.0% of all legal moves** pass.
+
+**Verifier validation, both independent of the result.** The scored move set equalled this
+project's own legal-move generator in **0 mismatches of 2,000** -- a different code path, via
+FEN. Of the positions where MultiPV's best differed from a plain search's best (158 of 2,000
+counted across both runs), the median gap was 5cp, 93% were within 25cp, and there were
+**zero negative gaps**: MultiPV never preferred a move its own scoring rated worse.
+
+**One reading I got wrong and corrected.** At n=327 the effect appeared to grow as the margin
+loosened, which suggested search was filtering blunders rather than finding best moves. At
+n=2,000 it is flat across margins. That was noise, and the partial number should not have been
+given a mechanism.
+
+**Not done.** The negative control. If `minimax_d3`'s move -- which shares no weights with
+this network -- also sits inside the network's top-10 in ~95% of positions, then the coverage
+figure is a property of Xiangqi and not of search, and the claim must rest on the paired
+approval gain alone. **Do not quote the coverage number until that control has run.** The plan
+is `research/23_mechanism_paper_BRIEF.md`.
+
 ## Not started
 
 - **The pass@k analysis above.** Needs no training; everything it uses is on disk.

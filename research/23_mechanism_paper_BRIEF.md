@@ -56,24 +56,24 @@ admits a sharper answer.*
 ## 2. What is already measured (do not redo this)
 
 `scripts/measure_pass_at_k.py` → `results/pass_at_k/positions.jsonl`,
-analysed by `scripts/analyse_pass_at_k.py`. At **n = 1,540** of a planned 2,000
+analysed by `scripts/analyse_pass_at_k.py`. At **n = 2,000** (complete)
 (one position per **distinct** test game, dedup split, frozen `il_dedup_phase1.pt`,
 Pikafish depth 12 MultiPV, MCTS 400 simulations):
 
 | quantity | value |
 |---|---|
-| search's move inside the network's top-1 | 57.6% ± 2.5 |
-| inside top-5 | 88.6% ± 1.6 |
-| inside top-10 | **95.3% ± 1.1** |
+| search's move inside the network's top-1 | 57.2% ± 2.2 |
+| inside top-5 | 88.1% ± 1.4 |
+| inside top-10 | **95.2% ± 0.9** |
 | inside top-50 | 100% — **never outside** |
-| rank: median / 90th / max | 1 / 6 / 38 |
-| approval of search's move vs network top-1, 50cp, **paired** | +6.6 points, p < 0.0001 |
+| rank: median / 90th / max | 1 / 7 / 39 |
+| approval of search's move vs network top-1, 50cp, **paired** | +7.2 points, p < 0.0001 |
 
 The paired comparison matters: unpaired Wilson intervals are ±2.5 each and throw
 the power away. McNemar is in the analysis script.
 
 **Verifier validation, both independent of the result:** the scored move set equals
-this project's own legal-move generator in **0 mismatches of 1,540**; and in the
+this project's own legal-move generator in **0 mismatches of 2,000**; and in the
 71-of-327 positions where MultiPV's best differs from a plain search's best, the
 median gap is 5cp, 93% are within 25cp, and there are **zero negative gaps** —
 MultiPV never prefers a move its own scoring rates worse.
@@ -81,7 +81,7 @@ MultiPV never prefers a move its own scoring rates worse.
 ### Already-corrected mistakes, so they are not repeated
 
 - At n=327 the effect looked like it grew with the margin ("search filters
-  blunders"). At n=1,540 it is **flat** across margins. That was noise.
+  blunders"). At n=2,000 it is **flat** across margins. That was noise.
 - The estimator in `research-method/02-measurement.md`,
   1 - C(n-c,k)/C(n,k), does **not** apply to the network's pass@k: the top-k is a
   deterministic ranking, not k samples. It is correct for the **random baseline**,
@@ -154,18 +154,19 @@ moves** (compute it from `engine_scores`). Prediction: the gain is largest where
 spread is large — where the prior's mistakes are expensive. Needs no new runs at
 all, only the existing file.
 
-### E. The unexplained anomaly — must be resolved before submission
+### E. The human-move anomaly — RESOLVED 2026-12-10, do not redo
 
-The **human** master's move is engine-approved more often than either the network's
-top-1 or search's move: 0.881 against 0.686 and 0.752 at a 50cp margin. This was not
-predicted and has **no verified explanation**. Do not publish a number next to it
-without one. Candidates to test, not to assert:
+The master's move is engine-approved more often (0.881 at 50cp) than either the
+network (0.683) or search (0.755). This is **not** an anomaly: it is the
+move-prediction accuracy gap expressed in centipawns. The network reproduces the
+human move in 38.4% of positions, where the two are the same move and approval is
+identical by construction (0.952). In the other 61.6% it departs to a materially
+worse move — 0.515 against the human's 0.838 — and **search recovers 46% of that
+loss** (0.665). Full decomposition in `status.md`.
 
-1. corpus strength — these are games between strong players;
-2. agreement by construction — engine and strong humans both prefer "principled"
-   moves, so approval may measure style overlap;
-3. a sampling artefact — check whether positions where the human move *is* the
-   engine's best are over-represented by the ply sampler.
+That number is the most quotable thing the measurement produced, and it is a
+prediction of the mechanism rather than a surprise: the better move was already on
+the network's list, so search could find it.
 
 ---
 
