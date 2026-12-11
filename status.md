@@ -499,11 +499,69 @@ is approved, averaged over those positions.
   variance. 500 of the 2,000 positions; the other 1,500 were not run.
 - T=1 (unmodified) and `trunc:all` are the same run; the brief's T = 1 arm is that row.
 
+### Experiment B1, more simulations: run 2026-12-11
+
+**Verdict: approval saturates, as predicted; the chosen move's rank does not, against the
+prediction.** From 400 to 800 simulations approval does not move. But search keeps drifting
+further from the network's top-1 as it searches longer, and that drift buys nothing.
+
+`scripts/measure_sim_saturation.py` -> `results/sim_saturation/` (`positions.jsonl`,
+`manifest.json`, `run.log`); `scripts/analyse_sim_saturation.py` -> `analysis.txt`,
+`summary.json`. Same frozen `il_dedup_phase1.pt`, c_puct 1.5, the same 500 positions as B3
+(`random.Random(0).sample`). The search is deterministic, so the tree after n simulations of
+an 800-simulation search is the tree an n-simulation search ends with. The script runs the
+steps of `run_mcts` once to 800 and reads the root at 25, 50, 100, 200, 400 and 800; nothing in
+`src/` is edited. 43 minutes, 0 lines lost.
+
+**Decision rule, written into the analysis script before the full run was analysed:** the
+mechanism is contradicted if the 400 -> 800 step at 50cp is positive with a 95% interval
+excluding zero.
+
+**Checks.**
+- The 400 snapshot reproduces the stored pass@k MCTS move in **500 of 500** positions, from a
+  separate run.
+- `run_mcts` itself, rerun at every count on every 25th position, agrees with the snapshot in
+  **120 of 120** searches.
+- Top-1 (0.672) and 400 (0.766) match B3's figures on the same positions.
+
+| simulations | approved@50 | step from previous [95% CI] | only-new / only-old, p | move is net top-1 | rank 2-3 | 4-10 | >10 | changed since previous |
+|---|---|---|---|---|---|---|---|---|
+| 0 (top-1) | 0.672 | - | - | 1.000 | - | - | - | - |
+| 25 | 0.694 | +2.2 [-0.4, +5.2] | 28/17, p=0.14 | 0.792 | 0.154 | 0.034 | 0.020 | 0.208 |
+| 50 | 0.714 | +2.0 [-0.4, +4.4] | 24/14, p=0.14 | 0.782 | 0.168 | 0.040 | 0.010 | 0.150 |
+| 100 | 0.740 | +2.6 [+0.4, +4.8] | 22/9, p=0.029 | 0.702 | 0.218 | 0.066 | 0.014 | 0.146 |
+| 200 | 0.748 | +0.8 [-1.4, +3.2] | 20/16, p=0.62 | 0.642 | 0.228 | 0.102 | 0.028 | 0.148 |
+| 400 | **0.766** | +1.8 [-0.6, +4.0] | 21/12, p=0.16 | 0.590 | 0.234 | 0.130 | 0.046 | 0.166 |
+| 800 | **0.762** | **-0.4 [-2.6, +1.8]** | 15/17, p=0.86 | 0.534 | 0.268 | 0.144 | 0.054 | 0.156 |
+
+- **Approval flattens.** 400 -> 800 is -0.4 points [-2.6, +1.8] at 50cp, +0.4 at 25cp and at
+  100cp. By the rule fixed in advance the mechanism is not contradicted. The largest step the
+  interval does not rule out is +1.8 points. The rise is gradual, not a knee: each step to 400
+  is small and mostly not significant on its own, and 100 -> 800 is +2.2 [-1.0, +5.6].
+- **The rank distribution keeps moving, against the brief's second prediction.** The share of
+  positions where search plays the network's top-1 falls steadily, from 0.79 at 25 to 0.53 at
+  800, and moves beyond rank 10 rise from 2% to 5%. From 400 to 800 the move changes in 78
+  positions (15.6%), and those changes split 15 gained against 17 lost. Longer search keeps
+  reordering, but past 400 the reordering is churn, not improvement.
+- Read together: the *useful* reweighting is done by about 400, and the moves it finds are
+  mostly the network's rank 2-3 (F, B3). Extra search does not stop changing the answer; it
+  stops improving it.
+
+**Not checked.**
+- **Power.** n = 500, so a 400 -> 800 gain of up to about 2 points is not excluded. The other
+  1,500 pass@k positions were not run. `--positions 2000 --resume` would extend the run
+  without redoing these 500, since the seeded sample of all 2,000 contains them.
+- **Beyond 800.** Whether approval falls or the drift grows at 1,600 and above is unknown.
+- **Why the rank keeps drifting.** Not chased. A candidate is value-head noise: with more
+  visits, small differences in backed-up Q decide between near-equal moves. Untested.
+- One network, c_puct 1.5, no root noise. The earlier game-level ablation (100 -> 800, 20
+  games each) is a different measurement and is not compared with this one.
+
 ## Not started
 
-- **The rest of the mechanism experiments** (B1, C in
-  `research/23_mechanism_paper_BRIEF.md`). The pass@k measurement, control F, D and B3 are
-  done, and E is resolved; see above.
+- **The rest of the mechanism experiments** (C in
+  `research/23_mechanism_paper_BRIEF.md`). The pass@k measurement, control F, D, B3 and B1
+  are done, and E is resolved; see above.
 - **Pikafish's assigned rating: searched for, and there is no defensible number.** Checked
   2026-12-06. Published figures for Pikafish are 3954 (one arXiv paper, pool not stated), about
   3500 (a forum recollection), 2334 +/- 84 (Mistboard, anchored on random legal moves = 1500)
