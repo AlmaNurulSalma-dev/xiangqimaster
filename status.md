@@ -557,11 +557,75 @@ excluding zero.
 - One network, c_puct 1.5, no root noise. The earlier game-level ablation (100 -> 800, 20
   games each) is a different measurement and is not compared with this one.
 
+### Experiment C, which head does the work: run 2026-12-11
+
+**Verdict: the value head does all of the gain, and it needs the prior to do it.** When search
+gets a value head that says nothing, it returns the network's top-1 and gains nothing. With
+B3, this gives the mechanism in one sentence: **the prior proposes a short list, the value
+head chooses from it, and neither does anything alone.**
+
+`scripts/measure_value_ablation.py` -> `results/value_ablation/` (`positions.jsonl`,
+`manifest.json`, `run.log`); `scripts/analyse_value_ablation.py` -> `analysis.txt`,
+`summary.json`. Same network, 400 simulations, c_puct 1.5, the same 500 positions as B3 and
+B1. The leaf value is replaced by patching `src.agents.mcts._evaluate` in the script's own
+process; the priors are the network's, unchanged, and nothing in `src/` is edited. Arms:
+- `value:net`, unchanged;
+- `value:zero`, 0 at every leaf;
+- `value:noise`, uniform on [-1, 1], seeded per position.
+
+Terminal positions are still scored -1 by `_simulate` without calling `_evaluate`, so search
+still sees checkmate; `terminal_seen` records when it did. 60 minutes, 1,500 searches,
+0 lines lost.
+
+**Decision rule, written into the analysis script before any C result was seen:** the value
+head does the work if `value:zero` and `value:noise` are both no better than the network's
+top-1 while `value:net` is better.
+
+**Checks.**
+- `value:net` reproduces the stored pass@k MCTS move in **500 of 500** positions.
+- Its approval at 25/50/100cp (0.696 / 0.766 / 0.856) matches B1's 400-simulation snapshot
+  exactly.
+- Top-1 (0.672) matches B3 and B1.
+- **Internal check:** with a zero value and no terminal node in the tree, PUCT should
+  spread visits in proportion to the prior and return top-1. It does in **403 of 404** such
+  positions.
+
+| arm | approved@50 | @25 | @100 | vs net top-1 (only-arm / only-top-1, p) | move is top-1 | rank >10 |
+|---|---|---|---|---|---|---|
+| network top-1 | 0.672 | 0.600 | 0.774 | - | 1.000 | - |
+| search, real value | **0.766** | 0.696 | 0.856 | 73/26, p=2.5e-6 | 0.590 | 0.046 |
+| search, value = 0 | **0.662** | 0.592 | 0.762 | 1/6, p=0.12 | **0.966** | 0.006 |
+| search, value = noise | **0.610** | 0.516 | 0.708 | 13/44, **worse**, p=4.7e-5 | 0.648 | 0.070 |
+
+- **Without an informative value, search is the prior's argmax.** `value:zero` plays the
+  top-1 in 96.6% of positions and is approved at 0.662 against 0.672. The whole +9.4-point
+  gain is the value head's.
+- **A wrong value is worse than none.** Noise moves search off the top-1 about as often as the
+  real value does (35% against 41%), but to worse moves: 6.2 points below top-1. Leaving the
+  prior's top choice pays only when the value is informative.
+- **Put together with B3.** Real value with a uniform prior gives 0.498 (B3). Real prior
+  with no value gives 0.662. Both together give 0.766. The gain exists only in combination,
+  and B3 located it in the prior's top five.
+- **Terminal nodes do not help.** In the 96 positions where the zero-value tree reached a
+  checkmate or stalemate, search left the top-1 in 16, and approval there is 0.479 against
+  the top-1's 0.521. Those 96 positions are harder for everyone (top-1 0.521 against 0.708
+  elsewhere), so the split is descriptive, not a comparison.
+
+**Not checked.**
+- **Only one constant and one noise distribution.** A constant other than 0 is not
+  equivalent: the sign flips at every ply, so it biases selection. Noise matched to the value
+  head's real distribution, or the real value plus noise at several levels, would say how
+  much value accuracy the gain needs. Not run.
+- **`terminal_seen` counts simulations that ended at a node with no legal moves**, without
+  telling checkmate from stalemate. Not separated.
+- One network, 400 simulations, 500 positions; the other 1,500 were not run.
+
 ## Not started
 
-- **The rest of the mechanism experiments** (C in
-  `research/23_mechanism_paper_BRIEF.md`). The pass@k measurement, control F, D, B3 and B1
-  are done, and E is resolved; see above.
+- **The mechanism experiments in `research/23_mechanism_paper_BRIEF.md` are all run**
+  (pass@k, F, D, B3, B1, C; E resolved), each on the positions and settings recorded above.
+  What is not started is what each section lists under "Not checked", and the decision in
+  the brief's section 6 on whether any of it goes into the CoG paper, which is the user's.
 - **Pikafish's assigned rating: searched for, and there is no defensible number.** Checked
   2026-12-06. Published figures for Pikafish are 3954 (one arXiv paper, pool not stated), about
   3500 (a forum recollection), 2334 +/- 84 (Mistboard, anchored on random legal moves = 1500)
