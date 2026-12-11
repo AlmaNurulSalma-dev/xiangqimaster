@@ -487,9 +487,13 @@ is approved, averaged over those positions.
 - **The p-values in the rescue table are approximate.** The binomial test treats
   `rand-outside` as a constant rate, but it is an average of per-position rates. They were
   computed by hand from the analysis output, not by the script.
-- **Where the rescued moves sit in the full prior** (their rank) was not tabulated. Whether
-  root-only rescues are the network's rank-2 moves, which would still be reweighting within the
-  full prior, or deep ones, is the next thing to look at.
+- **Where the rescued moves sit in the full prior**, tabulated afterwards from
+  `rank_in_full_prior`; the counts reproduce the table (38, 22, 10). Under top-1 at the root
+  only, 17 of the 38 rescues are the network's rank 2-3, 33 are inside its top 10, and the
+  deepest is rank 29. Under top-1 at all nodes: 9 of 22 at rank 2, the deepest rank 35. So the
+  rescues come back mostly to moves the full network already ranked highly, which is still
+  reweighting within the network's prior, just not within the truncated one. Not a test: no
+  baseline for what rank a chance rescue would have.
 - **The Q = 0 mechanism for leaving the support** was not verified against visit traces.
 - One network, 400 simulations, c_puct 1.5, one seed: search is deterministic, so no seed
   variance. 500 of the 2,000 positions; the other 1,500 were not run.
