@@ -412,11 +412,94 @@ above, but it was not predicted and is reported as description, not as a finding
   split is a reading of point estimates, not a tested claim.
 - Only MCTS at 400 simulations, as in F.
 
+### Experiment B3, degrading the prior: run 2026-12-11
+
+**Verdict: the weak form of the claim holds, the strict form does not.** Search's gain lives
+in the prior's top few moves, and with no prior it falls well below the network's own top-1.
+But "search *cannot* recover an approved move the prior placed outside the top m", the
+brief's wording, is false as stated. It does, rarely: at chance level when every node's prior
+is truncated, and above chance when only the root's is.
+
+`scripts/measure_degraded_prior.py` -> `results/degraded_prior/` (`positions.jsonl`,
+`manifest.json`, `run.log`); `scripts/analyse_degraded_prior.py` -> `analysis.txt`,
+`summary.json`. Same frozen `il_dedup_phase1.pt`, MCTS at 400 simulations, on 500 of the 2,000
+pass@k positions (`random.Random(0).sample`). The policy was transformed by patching
+`src.agents.mcts._evaluate` inside the script's own process. `MCTSAgent` and `mcts.py` are
+untouched. `trunc:m` keeps the top m priors and renormalises. `temp:T` is p^(1/T), with
+`temp:inf` uniform. `scope:all` applies the transform at every node, `scope:root` at the root
+only. Run in two parts (paused 2026-12-10, resumed 2026-12-11), 6,500 searches, 0 lines lost.
+
+**Checks.**
+- The unmodified configuration reproduces the stored pass@k MCTS move in **500 of 500**
+  positions.
+- On these 500, approval for the network's top-1 (0.672) and the stored MCTS move (0.766) were
+  recomputed directly from `results/pass_at_k/positions.jsonl`, and match the analysis.
+- The "inside the support" flag disagrees with "rank <= m" in 0 of 6,500 records.
+
+**Approval at 50cp**, n = 500. Network top-1 0.672; uniform random move 0.213.
+
+| prior given to search | approved | vs unmodified (only-this / only-base, McNemar p) | vs top-1 |
+|---|---|---|---|
+| unmodified | **0.766** | - | +9.4 |
+| top-20 / top-10, all nodes | 0.766 / 0.766 | 1/1, 6/6 | +9.4 |
+| top-5, all nodes | 0.762 | 14/16, p=0.86 | +9.0 |
+| top-3, all nodes | 0.746 | 22/32, p=0.22 | +7.4 |
+| **top-1, all nodes** | **0.680** | 27/70, p=1.5e-5 | **+0.8, p=0.64** |
+| top-1, root only | 0.740 | 26/39, p=0.14 | +6.8 |
+| T=2 | 0.748 | 27/36, p=0.31 | +7.6 |
+| T=4 | 0.698 | 30/64, p=6e-4 | +2.6, p=0.32 |
+| **uniform (T=inf)** | **0.498** | 24/158, p=2e-25 | **-17.4**, p=1.5e-10 |
+
+The same ordering holds at 25cp and 100cp (`analysis.txt`).
+
+- **The gain is inside the top 5.** Cutting the prior to five moves at every node costs 0.4
+  points, which is not detectable. Cutting it to one removes the whole gain. Search reorders a
+  short list.
+- **Without the prior, search is worse than no search.** With a uniform prior, value head plus
+  tree reach 0.498. That is far above a random move (0.213) but 17 points below the network's
+  plain top-1. This is the brief's "honest ceiling" on search adding skill by itself.
+
+**Rescues**, the decisive count: positions where none of the prior's top m is approved, yet
+search's move is. `rand-outside` is the chance a uniformly random move from outside the top m
+is approved, averaged over those positions.
+
+| truncation | no top-m move approved | rescued | rate | rand-outside | one-sided p |
+|---|---|---|---|---|---|
+| top-1, all nodes | 164 | 22 | 0.13 | 0.103 | 0.12 |
+| top-1, root only | 164 | **38** | **0.23** | 0.103 | **1.4e-6** |
+| top-3, all nodes | 64 | 8 | 0.12 | 0.077 | 0.12 |
+| top-3, root only | 64 | 10 | 0.16 | 0.077 | 0.024 |
+| top-5 / top-10, all nodes | 42 / 21 | 5 / 2 | 0.12 / 0.10 | 0.057 / 0.055 | not computed |
+
+- **With every node's prior truncated, rescues are at chance.** Search does reach outside the
+  support: under top-1 at all nodes it plays an outside move in 85 of 500 positions, and in
+  481 it spends some root visits outside. But what it finds there is about as good as a random
+  pick.
+- **With only the root truncated, it rescues at about twice chance.** The subtree still has the
+  full prior, so the values it backs up are informed. This is the one result against the
+  strict claim. It is small, though: 38 of 500 positions (7.6%), and only after the prior's
+  top-1 has been forced to be the only candidate.
+- How search leaves the support at all is inferred, not tested. In this PUCT an unvisited
+  child has Q = 0. Once the supported move's backed-up Q is negative, a zero-prior child can
+  win the selection.
+
+**Not checked.**
+- **The p-values in the rescue table are approximate.** The binomial test treats
+  `rand-outside` as a constant rate, but it is an average of per-position rates. They were
+  computed by hand from the analysis output, not by the script.
+- **Where the rescued moves sit in the full prior** (their rank) was not tabulated. Whether
+  root-only rescues are the network's rank-2 moves, which would still be reweighting within the
+  full prior, or deep ones, is the next thing to look at.
+- **The Q = 0 mechanism for leaving the support** was not verified against visit traces.
+- One network, 400 simulations, c_puct 1.5, one seed: search is deterministic, so no seed
+  variance. 500 of the 2,000 positions; the other 1,500 were not run.
+- T=1 (unmodified) and `trunc:all` are the same run; the brief's T = 1 arm is that row.
+
 ## Not started
 
-- **The rest of the mechanism experiments** (B3, B1, C in
-  `research/23_mechanism_paper_BRIEF.md`). The pass@k measurement, control F and D are done,
-  and E is resolved; see above.
+- **The rest of the mechanism experiments** (B1, C in
+  `research/23_mechanism_paper_BRIEF.md`). The pass@k measurement, control F, D and B3 are
+  done, and E is resolved; see above.
 - **Pikafish's assigned rating: searched for, and there is no defensible number.** Checked
   2026-12-06. Published figures for Pikafish are 3954 (one arXiv paper, pool not stated), about
   3500 (a forum recollection), 2334 +/- 84 (Mistboard, anchored on random legal moves = 1500)
