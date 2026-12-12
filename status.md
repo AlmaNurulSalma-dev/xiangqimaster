@@ -710,8 +710,8 @@ median s.d. of 0.136, and the best of them leads the second by a median 0.094 (n
 
 - **The mechanism experiments in `research/23_mechanism_paper_BRIEF.md` are all run**
   (pass@k, F, D, B3, B1, C; E resolved), each on the positions and settings recorded above.
-  What is not started is what each section lists under "Not checked", and the decision in
-  the brief's section 6 on whether any of it goes into the CoG paper, which is the user's.
+  What is not started is what each section lists under "Not checked". The brief's section 6
+  is decided: none of it goes into the CoG paper (see Open decisions).
 - **Pikafish's assigned rating: searched for, and there is no defensible number.** Checked
   2026-12-06. Published figures for Pikafish are 3954 (one arXiv paper, pool not stated), about
   3500 (a forum recollection), 2334 +/- 84 (Mistboard, anchored on random legal moves = 1500)
@@ -832,8 +832,10 @@ median s.d. of 0.136, and the best of them leads the second by a median 0.094 (n
 
 ## Open decisions
 
-1. Does the pass@k analysis go **in the CoG paper**, or stay a separate NeurIPS-style paper?
-   They are different papers and the answer changes what gets written next.
+1. ~~Does the pass@k analysis go **in the CoG paper**, or stay a separate NeurIPS-style
+   paper?~~ **Decided 2026-12-13 by the user: it stays whole for the mechanism paper.** The
+   CoG paper (8 of 8 pages) is not changed for it; none of the pass@k, F, D, B3, B1 or C
+   results go into `research/21_cog_paper.md`.
 2. ~~Resume the round-robin without `minimax_d3`?~~ **Decided: it stays in.** Dropping it
    would have saved roughly 30 hours, but the whole point of the joint league is one comparable
    pool, and a pool missing a row is not that.
