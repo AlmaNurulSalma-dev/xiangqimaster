@@ -135,6 +135,41 @@ def main() -> int:
             say("  %-14s n=%3d  zero %.3f  top-1 %.3f  net %.3f  (zero's move != top-1 in %d)"
                 % (label, len(gs), z, t, nt, dif))
 
+    # graded damage: the real value plus N(0, s), on the positions complete in
+    # every gauss arm and in value:net (a subset of the main table's positions
+    # when the main arms have been extended further than the gauss arms)
+    gcfgs = sorted((c for c in by if c.startswith("value:gauss:")), key=lambda c: float(c.split(":")[2]))
+    if gcfgs:
+        gg = sorted(set.intersection(*(set(by[c]) for c in gcfgs + ["value:net"])))
+        m = len(gg)
+        say("\n=== value = real value + N(0, s), clipped to [-1, 1]; %d positions ===" % m)
+        ref = {"net top-1": sum(passes(sc(g), top1(g), 50) for g in gg) / m,
+               "value:net": sum(passes(sc(g), by["value:net"][g]["move"], 50) for g in gg) / m}
+        say("  reference on these positions: net top-1 %.3f, unmodified search %.3f"
+            % (ref["net top-1"], ref["value:net"]))
+        say("%-17s %13s %7s %7s  %-24s %-24s %s" % ("arm", "approved@50", "@25", "@100",
+                                                    "vs value:net (b/c, p)", "vs net top-1 (b/c, p)",
+                                                    "move == top-1"))
+        for c in gcfgs:
+            k = {mg: sum(passes(sc(g), by[c][g]["move"], mg) for g in gg) for mg in MARGINS}
+            _, h = wilson(k[50], m)
+
+            def pair2(other):
+                b = sum(passes(sc(g), by[c][g]["move"], 50) and not passes(sc(g), other(g), 50) for g in gg)
+                d = sum(passes(sc(g), other(g), 50) and not passes(sc(g), by[c][g]["move"], 50) for g in gg)
+                return b, d, mcnemar(b, d)
+
+            pn = pair2(lambda g: by["value:net"][g]["move"])
+            pt = pair2(top1)
+            same = sum(by[c][g]["move"] == top1(g) for g in gg) / m
+            say("%-17s %.3f+/-%.3f  %.3f  %.3f  %3d/%3d p=%-11.2g %3d/%3d p=%-11.2g %.3f"
+                % (c, k[50] / m, h, k[25] / m, k[100] / m, *pn, *pt, same))
+            summary["arms"][c] = {"approved": {str(mg): k[mg] / m for mg in MARGINS},
+                                  "wilson_half_50": h, "vs_net": pn, "vs_top1": pt,
+                                  "same_as_top1": same}
+        summary["gauss_n"] = m
+        summary["gauss_ref"] = ref
+
     os.makedirs(args.out, exist_ok=True)
     with open(os.path.join(args.out, "summary.json"), "w", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=2)

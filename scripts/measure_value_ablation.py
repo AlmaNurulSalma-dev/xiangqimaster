@@ -27,7 +27,10 @@ the network's, unchanged) and replaces the returned value.
                    `results/pass_at_k/positions.jsonl` (the second-source check);
 - ``value:zero``   0.0 for every leaf;
 - ``value:noise``  uniform on [-1, 1], from `numpy.random.default_rng(game)`, so
-                   each position's noise is fixed and the run is reproducible.
+                   each position's noise is fixed and the run is reproducible;
+- ``value:gauss:s`` the real value plus N(0, s), clipped to [-1, 1], same seeding:
+                   graded damage, to see how much value accuracy the gain needs.
+                   The same seed across s gives common random numbers.
 
 The move is chosen as `MCTSAgent.select_move` chooses it: `run_mcts`, then the
 first argmax of root visits. No engine is run; approval is read from stored
@@ -68,8 +71,9 @@ _ORIG_SIMULATE = mcts_mod._simulate
 
 
 class Patch:
-    def __init__(self, kind: str, rng: np.random.Generator):
+    def __init__(self, kind: str, rng: np.random.Generator, param: float | None = None):
         self.kind = kind
+        self.param = param
         self.rng = rng
         self.n_eval = 0
         self.terminal_seen = 0
@@ -81,6 +85,9 @@ class Patch:
             value = 0.0
         elif self.kind == "noise":
             value = float(self.rng.uniform(-1.0, 1.0))
+        elif self.kind == "gauss":
+            # the real value plus N(0, sigma), clipped to the value head's range
+            value = float(np.clip(value + self.rng.normal(0.0, self.param), -1.0, 1.0))
         return priors, value
 
     def simulate(self, root, root_board, network, c_puct):
@@ -158,7 +165,11 @@ def main() -> int:
     meta = dict(vars(args))
     meta.update(git_commit=commit, written_at=time.strftime("%Y-%m-%d %H:%M:%S"),
                 c_puct=MCTS_C_PUCT, subset_games=[r["game"] for r in subset])
-    with open(os.path.join(args.out, "manifest.json"), "w", encoding="utf-8") as fh:
+    # keep the first run's manifest; a later invocation (resume, extension) gets its own
+    man = os.path.join(args.out, "manifest.json")
+    if os.path.exists(man):
+        man = os.path.join(args.out, "manifest-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
+    with open(man, "w", encoding="utf-8") as fh:
         json.dump(meta, fh, indent=2)
 
     t0 = time.time()
@@ -177,7 +188,9 @@ def main() -> int:
             continue
         full_rank = {m: i + 1 for i, (m, _) in enumerate(r["net_topk"])}
         for cfg in todo:
-            patch = Patch(cfg.split(":")[1], np.random.default_rng(gi))
+            parts = cfg.split(":")
+            patch = Patch(parts[1], np.random.default_rng(gi),
+                          float(parts[2]) if len(parts) > 2 else None)
             ts = time.time()
             chosen, visits = search(board, net, args.simulations, MCTS_C_PUCT, patch)
             secs = time.time() - ts

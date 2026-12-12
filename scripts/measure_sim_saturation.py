@@ -147,7 +147,11 @@ def main() -> int:
     meta.update(git_commit=commit, written_at=time.strftime("%Y-%m-%d %H:%M:%S"),
                 c_puct=MCTS_C_PUCT, counts_parsed=counts,
                 subset_games=[r["game"] for r in subset])
-    with open(os.path.join(args.out, "manifest.json"), "w", encoding="utf-8") as fh:
+    # keep the first run's manifest; a later invocation (resume, extension) gets its own
+    man = os.path.join(args.out, "manifest.json")
+    if os.path.exists(man):
+        man = os.path.join(args.out, "manifest-%s.json" % time.strftime("%Y%m%d-%H%M%S"))
+    with open(man, "w", encoding="utf-8") as fh:
         json.dump(meta, fh, indent=2)
 
     t0 = time.time()
