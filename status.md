@@ -569,68 +569,81 @@ excluding zero. On 500 positions it did not fire; on 2,000 it does.
 - One network, c_puct 1.5, no root noise. The earlier game-level ablation (100 -> 800, 20
   games each) is a different measurement and is not compared with this one.
 
-### Experiment C, which head does the work: run 2026-12-11
+### Experiment C, which head does the work: run 2026-12-11, extended to 2,000 positions 2026-12-12
 
-**Verdict: the value head does all of the gain, and it needs the prior to do it.** When search
-gets a value head that says nothing, it returns the network's top-1 and gains nothing. With
-B3, this gives the mechanism in one sentence: **the prior proposes a short list, the value
-head chooses from it, and neither does anything alone.**
+**Verdict, unchanged at n=2,000: the value head does all of the gain, and it needs the prior
+to do it.** When search gets a value head that says nothing, it returns the network's top-1
+and gains nothing. With B3, this gives the mechanism in one sentence: **the prior proposes a
+short list, the value head chooses from it, and neither does anything alone.**
 
 `scripts/measure_value_ablation.py` -> `results/value_ablation/` (`positions.jsonl`,
-`manifest.json`, `run.log`); `scripts/analyse_value_ablation.py` -> `analysis.txt`,
-`summary.json`. Same network, 400 simulations, c_puct 1.5, the same 500 positions as B3 and
-B1. The leaf value is replaced by patching `src.agents.mcts._evaluate` in the script's own
-process; the priors are the network's, unchanged, and nothing in `src/` is edited. Arms:
+`manifest.json`, `manifest-20261212-122245.json` for the extension, `run.log`);
+`scripts/analyse_value_ablation.py` -> `analysis.txt`, `summary.json`. Same network, 400
+simulations, c_puct 1.5. The first 500 positions are the B3 and B1 subset (60 minutes,
+2026-12-11); the other 1,500 of the 2,000 pass@k positions ran on 2026-12-12 (173 minutes,
+4,500 searches), by `--positions 2000 --resume`. 0 lines lost. The leaf value is replaced by
+patching `src.agents.mcts._evaluate` in the script's own process; the priors are the
+network's, unchanged, and nothing in `src/` is edited. Arms:
 - `value:net`, unchanged;
 - `value:zero`, 0 at every leaf;
 - `value:noise`, uniform on [-1, 1], seeded per position.
 
 Terminal positions are still scored -1 by `_simulate` without calling `_evaluate`, so search
-still sees checkmate; `terminal_seen` records when it did. 60 minutes, 1,500 searches,
-0 lines lost.
+still sees checkmate; `terminal_seen` records when it did.
 
 **Decision rule, written into the analysis script before any C result was seen:** the value
 head does the work if `value:zero` and `value:noise` are both no better than the network's
 top-1 while `value:net` is better.
 
 **Checks.**
-- `value:net` reproduces the stored pass@k MCTS move in **500 of 500** positions.
-- Its approval at 25/50/100cp (0.696 / 0.766 / 0.856) matches B1's 400-simulation snapshot
-  exactly.
-- Top-1 (0.672) matches B3 and B1.
+- `value:net` reproduces the stored pass@k MCTS move in **2,000 of 2,000** positions.
+- Its approval at 25/50/100cp (0.668 / 0.755 / 0.842) matches B1's 400-simulation snapshot
+  on the same 2,000 positions exactly, and top-1 (0.683) matches B1.
+- All three arms' approval at 50cp was recounted from the raw `engine_scores`, apart from the
+  analysis script: all match. The first 500 positions' 4,000 records (including the noise
+  arms) are unchanged, and there are no duplicate (position, arm) records.
 - **Internal check:** with a zero value and no terminal node in the tree, PUCT should
-  spread visits in proportion to the prior and return top-1. It does in **403 of 404** such
-  positions.
+  spread visits in proportion to the prior and return top-1. It does in **1,605 of 1,609**
+  such positions.
 
 | arm | approved@50 | @25 | @100 | vs net top-1 (only-arm / only-top-1, p) | move is top-1 | rank >10 |
 |---|---|---|---|---|---|---|
-| network top-1 | 0.672 | 0.600 | 0.774 | - | 1.000 | - |
-| search, real value | **0.766** | 0.696 | 0.856 | 73/26, p=2.5e-6 | 0.590 | 0.046 |
-| search, value = 0 | **0.662** | 0.592 | 0.762 | 1/6, p=0.12 | **0.966** | 0.006 |
-| search, value = noise | **0.610** | 0.516 | 0.708 | 13/44, **worse**, p=4.7e-5 | 0.648 | 0.070 |
+| network top-1 | 0.683 | 0.603 | 0.772 | - | 1.000 | - |
+| search, real value | **0.755** | 0.668 | 0.842 | 259/115, p=7e-14 | 0.572 | 0.049 |
+| search, value = 0 | **0.684** | 0.606 | 0.772 | 17/14, p=0.72 | **0.965** | 0.002 |
+| search, value = noise | **0.631** | 0.541 | 0.724 | 92/195, **worse**, p=1.2e-9 | 0.643 | 0.069 |
+
+On the first 500 alone (2026-12-11) the same rows read 0.672 / 0.766 / 0.662 / 0.610; every
+conclusion below held there too.
 
 - **Without an informative value, search is the prior's argmax.** `value:zero` plays the
-  top-1 in 96.6% of positions and is approved at 0.662 against 0.672. The whole +9.4-point
+  top-1 in 96.5% of positions and is approved at 0.684 against 0.683. The whole +7.2-point
   gain is the value head's.
-- **A wrong value is worse than none.** Noise moves search off the top-1 about as often as the
-  real value does (35% against 41%), but to worse moves: 6.2 points below top-1. Leaving the
-  prior's top choice pays only when the value is informative.
-- **Put together with B3.** Real value with a uniform prior gives 0.498 (B3). Real prior
-  with no value gives 0.662. Both together give 0.766. The gain exists only in combination,
-  and B3 located it in the prior's top five.
-- **Terminal nodes do not help.** In the 96 positions where the zero-value tree reached a
-  checkmate or stalemate, search left the top-1 in 16, and approval there is 0.479 against
-  the top-1's 0.521. Those 96 positions are harder for everyone (top-1 0.521 against 0.708
-  elsewhere), so the split is descriptive, not a comparison.
+- **A wrong value is worse than none.** Noise moves search off the top-1 nearly as often as
+  the real value does (36% against 43%), but to worse moves: 5.2 points below top-1. Leaving
+  the prior's top choice pays only when the value is informative.
+- **Put together with B3.** Real value with a uniform prior gives 0.498 (B3, on the 500;
+  its 2,000-position extension is queued). Real prior with no value gives 0.684. Both
+  together give 0.755. The gain exists only in combination, and B3 located it in the
+  prior's top five.
+- **Terminal nodes alone do little.** In the 391 positions where the zero-value tree reached
+  a node with no legal moves, search left the top-1 in 67, and approval there is 0.555
+  against the top-1's 0.540 (on the 500 it was 0.479 against 0.521, the other way). Those
+  positions are harder for everyone (top-1 0.540 against 0.718 elsewhere), so the split is
+  descriptive, not a comparison.
 
 **Not checked.**
 - **Only one constant.** A constant other than 0 is not equivalent: the sign flips at every
   ply, so it biases selection. Not run. The real value plus noise at several levels was run
-  on 2026-12-12; see the next section.
+  on 2026-12-12, on the first 500 only; see the next section.
 - **`terminal_seen` counts simulations that ended at a node with no legal moves**, without
   telling checkmate from stalemate. Not separated.
-- One network, 400 simulations, 500 positions; the other 1,500 were not run.
-
+- One network, 400 simulations. B1 now shows approval still rising past 400, so the size of
+  the value head's share at 800 simulations is not measured, though value = 0 would still
+  return top-1.
+- The run log's "records left" counter was wrong during the extension (it counted the noise
+  arms' records as done work, so it showed 4500/2000). Display only; the records are checked
+  above.
 
 ### Experiment C, graded value noise: run 2026-12-12
 
@@ -681,7 +694,7 @@ median s.d. of 0.136, and the best of them leads the second by a median 0.094 (n
   does not remove it. This arm does not measure that. A second, weaker checkpoint would.
 - One seed per position for the noise; the run-to-run spread of each arm is not measured.
 - The value-scale numbers come from an uncommitted scratch script, measured once.
-- 500 positions; the other 1,500 are queued for the three main C arms only.
+- 500 positions; the other 1,500 were run on 2026-12-12 for the three main C arms only.
 
 ## Not started
 

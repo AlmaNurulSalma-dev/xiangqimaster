@@ -1,22 +1,22 @@
-positions complete in all 3 configs: 500
-value:net reproduces the stored MCTS move: 500 of 500
+positions complete in all 3 configs: 2000
+value:net reproduces the stored MCTS move: 2000 of 2000
 
 === approval (50cp unless stated) ===
 arm            approved@50     @25    @100  vs value:net (b/c, p)    vs net top-1 (b/c, p)    move == top-1
-net top-1    0.672+/-0.041  0.600  0.774   26/ 73 p=2.5e-06       0/  0 p=1           1.000
-value:net    0.766+/-0.037  0.696  0.856    0/  0 p=1            73/ 26 p=2.5e-06     0.590
-value:zero   0.662+/-0.041  0.592  0.762   26/ 78 p=3.3e-07       1/  6 p=0.12        0.966
-value:noise  0.610+/-0.043  0.516  0.708   22/100 p=4.5e-13      13/ 44 p=4.7e-05     0.648
+net top-1    0.683+/-0.020  0.603  0.772  115/259 p=7e-14         0/  0 p=1           1.000
+value:net    0.755+/-0.019  0.668  0.842    0/  0 p=1           259/115 p=7e-14       0.572
+value:zero   0.684+/-0.020  0.606  0.772  118/259 p=3e-13        17/ 14 p=0.72        0.965
+value:noise  0.631+/-0.021  0.541  0.724  100/347 p=5.4e-33      92/195 p=1.2e-09     0.643
 
 === where the chosen move sits in the prior ===
 arm            rank1     2-3    4-10     >10
-value:net      0.590   0.234   0.130   0.046
-value:zero     0.966   0.018   0.010   0.006
-value:noise    0.648   0.186   0.096   0.070
+value:net      0.572   0.238   0.141   0.049
+value:zero     0.965   0.028   0.006   0.002
+value:noise    0.643   0.200   0.088   0.069
 
 === value:zero, split by whether the tree reached a terminal node ===
-  terminal seen  n= 96  zero 0.479  top-1 0.521  net 0.615  (zero's move != top-1 in 16)
-  none           n=404  zero 0.705  top-1 0.708  net 0.802  (zero's move != top-1 in 1)
+  terminal seen  n=391  zero 0.555  top-1 0.540  net 0.637  (zero's move != top-1 in 67)
+  none           n=1609  zero 0.716  top-1 0.718  net 0.784  (zero's move != top-1 in 4)
 
 === value = real value + N(0, s), clipped to [-1, 1]; 500 positions ===
   reference on these positions: net top-1 0.672, unmodified search 0.766
