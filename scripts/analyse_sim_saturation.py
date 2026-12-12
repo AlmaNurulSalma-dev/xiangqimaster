@@ -25,6 +25,14 @@ saturation, not proof of it: at n = 500 a step of about 3 points would not be
 detected, so the interval's upper end is reported as the largest step not ruled
 out.
 
+Long run, `results/sim_saturation_long/` (counts 400, 800, 1600, 3200, all 2,000
+positions). Decision rule fixed 2026-12-13, before that run started, after the
+400 -> 800 step on 2,000 positions came out at +1.2 [+0.2, +2.2]: approval has
+stopped rising by 3200 if the 1600 -> 3200 step at 50cp has a 95% interval that
+includes zero and an upper end below +1.2 points. If that step is positive with
+an interval excluding zero, approval is still rising at 3200. Anything else is
+reported as undecided.
+
 Checks reported, not assumed: the 400 snapshot against the stored MCTS move, and
 the `run_mcts` reruns against the snapshots.
 """
@@ -144,9 +152,10 @@ def main() -> int:
         summary["levels"][str(c)] = row
         prev = (c, app[50])
 
-    # 800 vs 400 and 800 vs 100, the saturation contrasts, at all margins
+    # each lower count against the highest, the saturation contrasts, at all margins
     say("\n=== saturation contrasts (paired, bootstrap 95%) ===")
-    for a, b in ((100, 800), (200, 800), (400, 800)):
+    top = counts[-1]
+    for a, b in [(c, top) for c in counts if c >= 100 and c < top]:
         if a not in counts or b not in counts:
             continue
         for m in MARGINS:
