@@ -499,61 +499,73 @@ is approved, averaged over those positions.
   variance. 500 of the 2,000 positions; the other 1,500 were not run.
 - T=1 (unmodified) and `trunc:all` are the same run; the brief's T = 1 arm is that row.
 
-### Experiment B1, more simulations: run 2026-12-11
+### Experiment B1, more simulations: run 2026-12-11, extended to 2,000 positions 2026-12-12
 
-**Verdict: approval saturates, as predicted; the chosen move's rank does not, against the
-prediction.** From 400 to 800 simulations approval does not move. But search keeps drifting
-further from the network's top-1 as it searches longer, and that drift buys nothing.
+**Verdict, revised on 2026-12-12: approval does not saturate at 400. By the rule fixed in
+advance, the saturation prediction is contradicted.** On 500 positions the 400 -> 800 step
+was -0.4 points and the prediction held; on all 2,000 it is **+1.2 [+0.2, +2.2]**, p=0.02.
+The gain per doubling does shrink (+2.5 points from 50 to 100, +0.6 to +1.2 per doubling
+after), so the curve flattens without stopping. The chosen move's rank keeps drifting, as
+before.
 
 `scripts/measure_sim_saturation.py` -> `results/sim_saturation/` (`positions.jsonl`,
-`manifest.json`, `run.log`); `scripts/analyse_sim_saturation.py` -> `analysis.txt`,
-`summary.json`. Same frozen `il_dedup_phase1.pt`, c_puct 1.5, the same 500 positions as B3
-(`random.Random(0).sample`). The search is deterministic, so the tree after n simulations of
-an 800-simulation search is the tree an n-simulation search ends with. The script runs the
-steps of `run_mcts` once to 800 and reads the root at 25, 50, 100, 200, 400 and 800; nothing in
-`src/` is edited. 43 minutes, 0 lines lost.
+`manifest.json`, `manifest-20261212-101804.json` for the extension, `run.log`);
+`scripts/analyse_sim_saturation.py` -> `analysis.txt`, `summary.json`. Same frozen
+`il_dedup_phase1.pt`, c_puct 1.5. The search is deterministic, so the tree after n
+simulations of an 800-simulation search is the tree an n-simulation search ends with. The
+script runs the steps of `run_mcts` once to 800 and reads the root at 25, 50, 100, 200, 400
+and 800; nothing in `src/` is edited. First 500 positions (the B3 subset) in 43 minutes on
+2026-12-11; the other 1,500 of the 2,000 pass@k positions in 124 minutes on 2026-12-12, by
+`--positions 2000 --resume`. 0 lines lost.
 
-**Decision rule, written into the analysis script before the full run was analysed:** the
+**Decision rule, written into the analysis script before the first run was analysed:** the
 mechanism is contradicted if the 400 -> 800 step at 50cp is positive with a 95% interval
-excluding zero.
+excluding zero. On 500 positions it did not fire; on 2,000 it does.
 
 **Checks.**
-- The 400 snapshot reproduces the stored pass@k MCTS move in **500 of 500** positions, from a
-  separate run.
+- The 400 snapshot reproduces the stored pass@k MCTS move in **2,000 of 2,000** positions.
 - `run_mcts` itself, rerun at every count on every 25th position, agrees with the snapshot in
-  **120 of 120** searches.
-- Top-1 (0.672) and 400 (0.766) match B3's figures on the same positions.
+  **474 of 474** searches (79 positions).
+- The first 500 positions' records are byte-for-byte what was committed on 2026-12-11
+  (500 of 500 snapshot sets identical).
+- The 400 -> 800 contrast was recounted from the raw `engine_scores`, apart from the analysis
+  script: 66 positions approved only at 800, 41 only at 400, exact McNemar p=0.020.
 
 | simulations | approved@50 | step from previous [95% CI] | only-new / only-old, p | move is net top-1 | rank 2-3 | 4-10 | >10 | changed since previous |
 |---|---|---|---|---|---|---|---|---|
-| 0 (top-1) | 0.672 | - | - | 1.000 | - | - | - | - |
-| 25 | 0.694 | +2.2 [-0.4, +5.2] | 28/17, p=0.14 | 0.792 | 0.154 | 0.034 | 0.020 | 0.208 |
-| 50 | 0.714 | +2.0 [-0.4, +4.4] | 24/14, p=0.14 | 0.782 | 0.168 | 0.040 | 0.010 | 0.150 |
-| 100 | 0.740 | +2.6 [+0.4, +4.8] | 22/9, p=0.029 | 0.702 | 0.218 | 0.066 | 0.014 | 0.146 |
-| 200 | 0.748 | +0.8 [-1.4, +3.2] | 20/16, p=0.62 | 0.642 | 0.228 | 0.102 | 0.028 | 0.148 |
-| 400 | **0.766** | +1.8 [-0.6, +4.0] | 21/12, p=0.16 | 0.590 | 0.234 | 0.130 | 0.046 | 0.166 |
-| 800 | **0.762** | **-0.4 [-2.6, +1.8]** | 15/17, p=0.86 | 0.534 | 0.268 | 0.144 | 0.054 | 0.156 |
+| 0 (top-1) | 0.683 | - | - | 1.000 | - | - | - | - |
+| 25 | 0.700 | +1.7 [+0.4, +3.0] | 105/71, p=0.013 | 0.782 | 0.159 | 0.036 | 0.023 | 0.218 |
+| 50 | 0.718 | +1.8 [+0.8, +2.8] | 74/39, p=0.0013 | 0.749 | 0.196 | 0.043 | 0.011 | 0.144 |
+| 100 | 0.743 | +2.5 [+1.5, +3.5] | 84/34, p=4.7e-6 | 0.681 | 0.220 | 0.081 | 0.018 | 0.143 |
+| 200 | 0.749 | +0.7 [-0.4, +1.7] | 72/59, p=0.29 | 0.618 | 0.237 | 0.114 | 0.031 | 0.169 |
+| 400 | 0.755 | +0.6 [-0.4, +1.7] | 70/58, p=0.33 | 0.572 | 0.238 | 0.141 | 0.049 | 0.154 |
+| 800 | **0.767** | **+1.2 [+0.2, +2.2]** | 66/41, p=0.020 | 0.532 | 0.249 | 0.162 | 0.057 | 0.147 |
 
-- **Approval flattens.** 400 -> 800 is -0.4 points [-2.6, +1.8] at 50cp, +0.4 at 25cp and at
-  100cp. By the rule fixed in advance the mechanism is not contradicted. The largest step the
-  interval does not rule out is +1.8 points. The rise is gradual, not a knee: each step to 400
-  is small and mostly not significant on its own, and 100 -> 800 is +2.2 [-1.0, +5.6].
-- **The rank distribution keeps moving, against the brief's second prediction.** The share of
-  positions where search plays the network's top-1 falls steadily, from 0.79 at 25 to 0.53 at
-  800, and moves beyond rank 10 rise from 2% to 5%. From 400 to 800 the move changes in 78
-  positions (15.6%), and those changes split 15 gained against 17 lost. Longer search keeps
-  reordering, but past 400 the reordering is churn, not improvement.
-- Read together: the *useful* reweighting is done by about 400, and the moves it finds are
-  mostly the network's rank 2-3 (F, B3). Extra search does not stop changing the answer; it
-  stops improving it.
+- **The 500-position result was a sampling accident in the direction of the prediction.**
+  Split by subset, 400 -> 800 is -0.4 points on the first 500 (15/17, p=0.86) and +1.8 on
+  the other 1,500 (51/24, p=0.002). The 500 are a seeded random sample of the 2,000, so the
+  pooled figure is the estimate; the 2026-12-11 entry's "Not checked" had named exactly this
+  power gap.
+- **The curve flattens but does not stop.** Most of the gain comes by 100 simulations
+  (+6.0 of +8.4 points); 100 -> 800 adds +2.5 [+1.0, +4.0]. Saying "saturates at 400" was
+  wrong; "diminishing returns after about 100" is what the data support. The same holds at
+  25cp (400 -> 800 +1.4 [+0.4, +2.5]) and 100cp (+0.9 [+0.1, +1.8]).
+- **The rank distribution keeps moving.** Search plays the network's top-1 in 0.78 of
+  positions at 25 and 0.53 at 800; moves beyond rank 10 rise from 2% to 6%. From 400 to 800
+  the move changes in 14.7% of positions, and on balance those changes now help (66 gained,
+  41 lost) rather than cancel out.
+- What this does to the mechanism: B3 and C are untouched (search's gain needs the value head
+  and lives in the prior's top five). What fails is the claim that the reweighting is
+  finished by 400. Longer search keeps finding approved moves further down the prior, slowly.
 
 **Not checked.**
-- **Power.** n = 500, so a 400 -> 800 gain of up to about 2 points is not excluded. The other
-  1,500 pass@k positions were not run. `--positions 2000 --resume` would extend the run
-  without redoing these 500, since the seeded sample of all 2,000 contains them.
-- **Beyond 800.** Whether approval falls or the drift grows at 1,600 and above is unknown.
-- **Why the rank keeps drifting.** Not chased. A candidate is value-head noise: with more
-  visits, small differences in backed-up Q decide between near-equal moves. Untested.
+- **Beyond 800.** Whether approval keeps rising at 1,600 and above is unknown; given this
+  result it is now the natural next measurement.
+- **Why longer search keeps helping.** Not chased. The C noise arms suggest the backed-up Q
+  is averaging leaf error away, so more visits would separate near-equal moves better.
+  Untested.
+- **Agreement with B3 and C at n=2,000.** Their extensions are queued; top-1 is 0.683 here
+  against 0.672 on the 500, so every figure quoted on the 500 will shift.
 - One network, c_puct 1.5, no root noise. The earlier game-level ablation (100 -> 800, 20
   games each) is a different measurement and is not compared with this one.
 
