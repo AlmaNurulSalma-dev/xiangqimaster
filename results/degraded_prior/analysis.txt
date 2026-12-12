@@ -1,35 +1,35 @@
-positions complete in all 13 configs: 500
-unmodified search reproduces the stored MCTS move: 500 of 500
+positions complete in all 13 configs: 2000
+unmodified search reproduces the stored MCTS move: 2000 of 2000
 
-reference, same positions: network top-1 approval@50 0.672; uniform random move 0.213
+reference, same positions: network top-1 approval@50 0.683; uniform random move 0.210
 
 === approval of search's move, by config (50cp unless stated) ===
 config                   approved@50     @25    @100  vs unmodified (only-this/only-base, p) | vs net top-1 (p)
-temp:inf,scope:all     0.498+/-0.044  0.414  0.620    24/158 p=2.2e-25  | -0.174 p=1.5e-10
-temp:4,scope:all       0.698+/-0.040  0.620  0.818    30/ 64 p=0.00059  | +0.026 p=0.32
-temp:2,scope:all       0.748+/-0.038  0.672  0.846    27/ 36 p=0.31     | +0.076 p=0.00074
-trunc:all,scope:all    0.766+/-0.037  0.696  0.856     0/  0 p=1        | +0.094 p=2.5e-06
-trunc:20,scope:all     0.766+/-0.037  0.694  0.860     1/  1 p=1        | +0.094 p=1.9e-06
-trunc:10,scope:all     0.766+/-0.037  0.692  0.858     6/  6 p=1        | +0.094 p=1.9e-06
-trunc:5,scope:all      0.762+/-0.037  0.688  0.842    14/ 16 p=0.86     | +0.090 p=2.5e-06
-trunc:3,scope:all      0.746+/-0.038  0.672  0.844    22/ 32 p=0.22     | +0.074 p=0.00013
-trunc:1,scope:all      0.680+/-0.041  0.608  0.780    27/ 70 p=1.5e-05  | +0.008 p=0.64
-trunc:10,scope:root    0.772+/-0.037  0.702  0.858     4/  1 p=0.38     | +0.100 p=3.1e-07
-trunc:5,scope:root     0.770+/-0.037  0.704  0.862     9/  7 p=0.8      | +0.098 p=4.8e-07
-trunc:3,scope:root     0.766+/-0.037  0.696  0.864    16/ 16 p=1        | +0.094 p=4.3e-07
-trunc:1,scope:root     0.740+/-0.038  0.668  0.832    26/ 39 p=0.14     | +0.068 p=5.7e-08
+temp:inf,scope:all     0.519+/-0.022  0.426  0.637    89/561 p=1.2e-84  | -0.164 p=7.1e-38
+temp:4,scope:all       0.697+/-0.020  0.597  0.802   111/227 p=2.7e-10  | +0.014 p=0.25
+temp:2,scope:all       0.739+/-0.019  0.648  0.828    86/118 p=0.03     | +0.056 p=1.9e-07
+trunc:all,scope:all    0.755+/-0.019  0.668  0.842     0/  0 p=1        | +0.072 p=7e-14
+trunc:20,scope:all     0.757+/-0.019  0.669  0.844     9/  5 p=0.42     | +0.074 p=9.4e-15
+trunc:10,scope:all     0.757+/-0.019  0.669  0.841    33/ 28 p=0.61     | +0.074 p=4.7e-15
+trunc:5,scope:all      0.756+/-0.019  0.666  0.840    69/ 66 p=0.86     | +0.073 p=9.4e-16
+trunc:3,scope:all      0.747+/-0.019  0.664  0.831   102/118 p=0.31     | +0.064 p=6.2e-13
+trunc:1,scope:all      0.691+/-0.020  0.604  0.783   124/253 p=2.8e-11  | +0.007 p=0.27
+trunc:10,scope:root    0.759+/-0.019  0.671  0.842    19/ 10 p=0.14     | +0.076 p=5.5e-16
+trunc:5,scope:root     0.756+/-0.019  0.671  0.839    40/ 38 p=0.91     | +0.073 p=2e-15
+trunc:3,scope:root     0.755+/-0.019  0.673  0.842    61/ 61 p=1        | +0.072 p=1.6e-16
+trunc:1,scope:root     0.734+/-0.019  0.650  0.826   107/150 p=0.0087   | +0.051 p=2e-17
 
 === truncation: coverage, rescues, and choices outside the support ===
 config                  cover@m approved  no-cover    rescued rand-outside    outside  out-appr
-trunc:20,scope:all        0.986    0.766         7     0 (0.00)        0.058          3      0.00
-trunc:10,scope:all        0.958    0.766        21     2 (0.10)        0.055         14      0.29
-trunc:5,scope:all         0.916    0.762        42     5 (0.12)        0.057         22      0.64
-trunc:3,scope:all         0.872    0.746        64     8 (0.12)        0.077         26      0.58
-trunc:1,scope:all         0.672    0.680       164    22 (0.13)        0.103         85      0.42
-trunc:10,scope:root       0.958    0.772        21     2 (0.10)        0.055         14      0.43
-trunc:5,scope:root        0.916    0.770        42     6 (0.14)        0.057         24      0.58
-trunc:3,scope:root        0.872    0.766        64    10 (0.16)        0.077         31      0.55
-trunc:1,scope:root        0.672    0.740       164    38 (0.23)        0.103         71      0.68
+trunc:20,scope:all        0.988    0.757        24     0 (0.00)        0.060         18      0.33
+trunc:10,scope:all        0.961    0.757        79     7 (0.09)        0.050         59      0.41
+trunc:5,scope:all         0.908    0.756       183    17 (0.09)        0.059         93      0.49
+trunc:3,scope:all         0.858    0.747       284    32 (0.11)        0.071        134      0.48
+trunc:1,scope:all         0.683    0.691       634    87 (0.14)        0.109        357      0.44
+trunc:10,scope:root       0.961    0.759        79     7 (0.09)        0.050         60      0.43
+trunc:5,scope:root        0.908    0.756       183    21 (0.11)        0.059        101      0.51
+trunc:3,scope:root        0.858    0.755       284    38 (0.13)        0.071        142      0.51
+trunc:1,scope:root        0.683    0.734       634   126 (0.20)        0.109        288      0.60
 consistency: 'inside support' flag disagrees with 'rank <= m' in 0 records
 
 === root visits spent outside the degraded support (median share) ===
@@ -37,12 +37,12 @@ consistency: 'inside support' flag disagrees with 'rank <= m' in 0 records
   temp:4,scope:all       median 0.000, 90th pct 0.000, positions with any 0
   temp:2,scope:all       median 0.000, 90th pct 0.000, positions with any 0
   trunc:all,scope:all    median 0.000, 90th pct 0.000, positions with any 0
-  trunc:20,scope:all     median 0.003, 90th pct 0.062, positions with any 289
-  trunc:10,scope:all     median 0.003, 90th pct 0.102, positions with any 386
-  trunc:5,scope:all      median 0.003, 90th pct 0.172, positions with any 425
-  trunc:3,scope:all      median 0.003, 90th pct 0.220, positions with any 441
-  trunc:1,scope:all      median 0.058, 90th pct 0.787, positions with any 481
-  trunc:10,scope:root    median 0.003, 90th pct 0.107, positions with any 386
-  trunc:5,scope:root     median 0.003, 90th pct 0.220, positions with any 427
-  trunc:3,scope:root     median 0.003, 90th pct 0.343, positions with any 447
-  trunc:1,scope:root     median 0.050, 90th pct 0.743, positions with any 482
+  trunc:20,scope:all     median 0.003, 90th pct 0.068, positions with any 1194
+  trunc:10,scope:all     median 0.003, 90th pct 0.117, positions with any 1538
+  trunc:5,scope:all      median 0.003, 90th pct 0.200, positions with any 1711
+  trunc:3,scope:all      median 0.003, 90th pct 0.345, positions with any 1792
+  trunc:1,scope:all      median 0.055, 90th pct 0.775, positions with any 1939
+  trunc:10,scope:root    median 0.003, 90th pct 0.120, positions with any 1541
+  trunc:5,scope:root     median 0.003, 90th pct 0.228, positions with any 1717
+  trunc:3,scope:root     median 0.005, 90th pct 0.372, positions with any 1806
+  trunc:1,scope:root     median 0.037, 90th pct 0.745, positions with any 1941
