@@ -17,3 +17,12 @@ value:noise    0.648   0.186   0.096   0.070
 === value:zero, split by whether the tree reached a terminal node ===
   terminal seen  n= 96  zero 0.479  top-1 0.521  net 0.615  (zero's move != top-1 in 16)
   none           n=404  zero 0.705  top-1 0.708  net 0.802  (zero's move != top-1 in 1)
+
+=== value = real value + N(0, s), clipped to [-1, 1]; 500 positions ===
+  reference on these positions: net top-1 0.672, unmodified search 0.766
+arm                 approved@50     @25    @100  vs value:net (b/c, p)    vs net top-1 (b/c, p)    move == top-1
+value:gauss:0.05  0.776+/-0.036  0.700  0.864    7/  2 p=0.18         74/ 22 p=9.4e-08     0.590
+value:gauss:0.1   0.778+/-0.036  0.710  0.866   11/  5 p=0.21         71/ 18 p=1.3e-08     0.598
+value:gauss:0.2   0.776+/-0.036  0.692  0.860   18/ 13 p=0.47         74/ 22 p=9.4e-08     0.592
+value:gauss:0.4   0.752+/-0.038  0.678  0.832   16/ 23 p=0.34         67/ 27 p=4.5e-05     0.592
+value:gauss:0.8   0.706+/-0.040  0.616  0.824   24/ 54 p=0.0009       53/ 36 p=0.089       0.564

@@ -149,9 +149,11 @@ def fig_value_noise():
     top1 = c["gauss_ref"]["net top-1"]
     full = c["gauss_ref"]["value:net"]
     ax.axhline(top1, color=GREY, lw=1, ls="--")
-    ax.text(sig[-1], top1 - 0.01, "top-1, no search", ha="right", va="top", fontsize=7.5, color=INK2)
     ax.axhline(full, color=BLUE, lw=1, ls=":")
-    ax.text(sig[0], full + 0.008, "unmodified search", ha="left", va="bottom", fontsize=7.5, color=INK2)
+    # reference labels sit outside the plot, at the right end of their lines, clear of the data
+    tr = ax.get_yaxis_transform()
+    ax.text(1.02, top1, "top-1,\nno search", transform=tr, ha="left", va="center", fontsize=7.5, color=INK2)
+    ax.text(1.02, full, "unmodified\nsearch", transform=tr, ha="left", va="center", fontsize=7.5, color=INK2)
     ax.errorbar(sig, p, yerr=[[x - l for x, (l, _) in zip(p, ci)], [h - x for x, (_, h) in zip(p, ci)]],
                 color=BLUE, lw=2, marker="o", ms=4.5, capsize=2.5, elinewidth=0.9)
     ax.set_xscale("log", base=2)

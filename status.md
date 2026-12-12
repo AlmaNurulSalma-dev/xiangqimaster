@@ -612,13 +612,64 @@ top-1 while `value:net` is better.
   elsewhere), so the split is descriptive, not a comparison.
 
 **Not checked.**
-- **Only one constant and one noise distribution.** A constant other than 0 is not
-  equivalent: the sign flips at every ply, so it biases selection. Noise matched to the value
-  head's real distribution, or the real value plus noise at several levels, would say how
-  much value accuracy the gain needs. Not run.
+- **Only one constant.** A constant other than 0 is not equivalent: the sign flips at every
+  ply, so it biases selection. Not run. The real value plus noise at several levels was run
+  on 2026-12-12; see the next section.
 - **`terminal_seen` counts simulations that ended at a node with no legal moves**, without
   telling checkmate from stalemate. Not separated.
 - One network, 400 simulations, 500 positions; the other 1,500 were not run.
+
+
+### Experiment C, graded value noise: run 2026-12-12
+
+**Verdict: the gain survives a lot of random error in the value, and fades only when the
+error is comparable to the value's own spread across positions.** Up to s.d. 0.2 nothing
+changes; at 0.4 the gain is smaller but still clear of top-1; at 0.8 it is no longer
+distinguishable from top-1.
+
+Same script, network, 400 simulations, c_puct 1.5 and 500 positions as C. Arm
+`value:gauss:s` replaces each leaf value v with clip(v + N(0, s), -1, 1), drawn fresh at
+every evaluation from a generator seeded per position. 96 minutes, 2,500 searches, 0 lines
+lost; written to the same `results/value_ablation/positions.jsonl` (new manifest
+`manifest-20261212-084202.json`).
+
+**Checks.**
+- In the same run, `value:net` still reproduces the stored MCTS move in 500 of 500.
+- The reference values on these positions are top-1 0.672 and search 0.766, as in C.
+- Approval at 50cp for every gauss arm was recomputed from the raw `engine_scores` in
+  `results/pass_at_k/positions.jsonl`, independently of the analysis script: all five match.
+
+| noise s.d. | approved@50 | @25 | @100 | vs real value (only-arm / only-real, p) | vs net top-1 (p) | move is top-1 |
+|---|---|---|---|---|---|---|
+| 0 (real value) | 0.766 | 0.696 | 0.856 | - | 73/26, p=2.5e-6 | 0.590 |
+| 0.05 | 0.776 | 0.700 | 0.864 | 7/2, p=0.18 | 74/22, p=9.4e-8 | 0.590 |
+| 0.1 | 0.778 | 0.710 | 0.866 | 11/5, p=0.21 | 71/18, p=1.3e-8 | 0.598 |
+| 0.2 | 0.776 | 0.692 | 0.860 | 18/13, p=0.47 | 74/22, p=9.4e-8 | 0.592 |
+| 0.4 | 0.752 | 0.678 | 0.832 | 16/23, p=0.34 | 67/27, p=4.5e-5 | 0.592 |
+| 0.8 | 0.706 | 0.616 | 0.824 | 24/54, **worse**, p=0.0009 | 53/36, p=0.089 | 0.564 |
+
+**The scale of s.** Measured the same day on the same 500 positions with the frozen network
+(inference only; scratch script, not committed): the root value has s.d. 0.481 across
+positions. Within a position, the mover's value over the prior's top five replies has a
+median s.d. of 0.136, and the best of them leads the second by a median 0.094 (n=493).
+
+- **Noise of s.d. 0.2 is larger than the typical gap between the top candidates, and costs
+  nothing.** Search averages it away: each leaf gets an independent draw, and a move's Q is
+  the mean over its subtree's visits. The arms at 0.05 to 0.2 sit one point above the real
+  value; that is not a difference (p 0.18 to 0.47) and should not be read as noise helping.
+- **At 0.8 the gain is gone, not reversed.** It is 3.4 points above top-1 (p=0.089) and
+  6.0 below the real value (p=0.0009). Uniform noise (C) went further, below top-1, because
+  it carries no information at all.
+- **The share of top-1 moves hardly moves** (0.590 to 0.564). Noise does not make search
+  leave the top-1 more often; it makes the moves it leaves for worse.
+
+**Not checked.**
+- **Only independent, unbiased error.** A value head that is wrong in the same direction on
+  every visit to a position (a systematic error) is what a weaker network has, and averaging
+  does not remove it. This arm does not measure that. A second, weaker checkpoint would.
+- One seed per position for the noise; the run-to-run spread of each arm is not measured.
+- The value-scale numbers come from an uncommitted scratch script, measured once.
+- 500 positions; the other 1,500 are queued for the three main C arms only.
 
 ## Not started
 
