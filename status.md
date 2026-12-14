@@ -572,13 +572,72 @@ excluding zero. On 500 positions it did not fire; on 2,000 it does.
   finished by 400. Longer search keeps finding approved moves further down the prior, slowly.
 
 **Not checked.**
-- **Beyond 800.** Whether approval keeps rising at 1,600 and above is unknown; given this
-  result it is now the natural next measurement.
+- **Beyond 800.** Measured 2026-12-14 to 3,200 simulations; see the next section.
 - **Why longer search keeps helping.** Not chased. The C noise arms suggest the backed-up Q
   is averaging leaf error away, so more visits would separate near-equal moves better.
   Untested.
 - One network, c_puct 1.5, no root noise. The earlier game-level ablation (100 -> 800, 20
   games each) is a different measurement and is not compared with this one.
+
+### Experiment B1, long run to 3,200 simulations: run 2026-12-13 to 14
+
+**Verdict: approval is still rising at 3,200 simulations, by the rule fixed before the run,
+though only just.** Each doubling past 400 adds about one point (+1.2, +1.1, +0.9), so the
+curve looks closer to linear in log(simulations) than to a plateau. The 1,600 -> 3,200 step
+is +0.9 [+0.1, +1.8]: its interval excludes zero by 0.1 points, and the exact McNemar p is
+0.0505. Read it as "has not stopped", not as a firm rise of that size.
+
+`scripts/measure_sim_saturation.py --counts 400,800,1600,3200 --verify-every 100` ->
+`results/sim_saturation_long/` (`positions.jsonl`, `manifest.json` and two timestamped
+manifests for the resumes, `run.log`, `analysis.txt`, `summary.json`), analysed by the same
+`scripts/analyse_sim_saturation.py`. Same network, c_puct 1.5, the same 2,000 positions. One
+3,200-simulation search per position, read at 400, 800, 1,600 and 3,200. Started 2026-12-13
+07:52, paused twice for shutdowns at the user's request (591 and 1,827 positions done) and
+resumed with `--resume`; about 12.3 hours of search (12,594 + about 27,600 + 3,937 s), 0 lines lost.
+
+**Decision rule, committed in `28aee27` before the run started:** approval has stopped rising
+by 3,200 if the 1,600 -> 3,200 step at 50cp has a 95% interval including zero and an upper end
+below +1.2 points; if the step is positive with an interval excluding zero, it is still
+rising; anything else is undecided.
+
+**Checks.**
+- The 400 snapshot reproduces the stored pass@k MCTS move in **2,000 of 2,000** positions.
+- The 400 and 800 snapshots equal B1's 400 and 800 moves in **2,000 of 2,000** positions each:
+  a separate run, so the two files agree move for move.
+- `run_mcts`, rerun at every count on every 100th position, agrees with the snapshot in
+  **80 of 80** searches.
+- Approval at every count and the 1,600 -> 3,200 contrast were recounted from the raw
+  `engine_scores` apart from the analysis script: 0.755 / 0.7675 / 0.7785 / 0.7875, and 47
+  against 29, exact McNemar p = 0.0505. All match.
+
+| simulations | approved@50 | @25 | @100 | step from previous [95% CI] | only-new / only-old, p | move is net top-1 | rank >10 | changed since previous |
+|---|---|---|---|---|---|---|---|---|
+| 0 (top-1) | 0.683 | 0.603 | 0.772 | - | - | 1.000 | - | - |
+| 400 | 0.755 | 0.668 | 0.842 | +7.2 [+5.3, +9.0] | 259/115, p=7e-14 | 0.572 | 0.049 | - |
+| 800 | 0.767 | 0.683 | 0.851 | +1.2 [+0.2, +2.2] | 66/41, p=0.02 | 0.532 | 0.057 | 0.147 |
+| 1,600 | 0.778 | 0.695 | 0.860 | +1.1 [+0.1, +2.1] | 64/42, p=0.041 | 0.497 | 0.069 | 0.142 |
+| 3,200 | **0.787** | 0.702 | 0.869 | **+0.9 [+0.1, +1.8]** | 47/29, p=0.05 | 0.489 | 0.071 | 0.118 |
+
+- **The gain keeps coming, at about a point per doubling.** 400 -> 3,200 is +3.2 [+1.8, +4.7] at
+  50cp, +3.4 at 25cp and +2.8 at 100cp. Most of search's total gain (+10.4 points over top-1
+  at 3,200) still arrives by 400 (+7.2), but not all of it.
+- **The rank drift slows.** The share of top-1 moves falls 0.572 -> 0.532 -> 0.497 -> 0.489:
+  it nearly stops between 1,600 and 3,200 while approval still rises. The share of moves that
+  change per doubling falls from 14.7% to 11.8%, and the median visit share of the chosen move
+  rises from 0.62 to 0.79, so search is settling.
+- **What it does to the mechanism.** Nothing to the core: even at 3,200, moves beyond the
+  network's rank 10 are 7.1%, so search is still choosing within the prior's list. What it
+  changes is the framing of B1: there is no simulation count at which "search has finished
+  reweighting" in this range. The defensible statement is diminishing absolute returns per
+  simulation (roughly constant per doubling), not saturation.
+
+**Not checked.**
+- **Beyond 3,200.** Each doubling doubles the cost; 6,400 would take about 25 hours.
+- **Whether "a point per doubling" is a law or three points on a curve.** Three steps, each
+  barely significant; no model was fitted.
+- **Why it keeps helping.** Untested, as in B1. The value-noise arms suggest averaging; not
+  shown.
+- One network, c_puct 1.5, no root noise.
 
 ### Experiment C, which head does the work: run 2026-12-11, extended to 2,000 positions 2026-12-12
 

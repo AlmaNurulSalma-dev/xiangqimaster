@@ -1,0 +1,30 @@
+positions: 2000 (records 2000, duplicates 0); counts [400, 800, 1600, 3200]
+400-sim snapshot reproduces the stored MCTS move: 2000 of 2000
+run_mcts rerun agrees with the snapshot: 80 of 80 (on 20 positions)
+
+=== approval by simulation count (0 = network top-1) ===
+  sims     approved@50     @25    @100   step gain@50 [95% CI]        only-new/only-old, p
+     0 0.683+/-0.020  0.603  0.772   
+   400 0.755+/-0.019  0.668  0.842   +7.2 [+5.3, +9.0]  (vs 0)    259/115 p=7e-14
+   800 0.767+/-0.019  0.683  0.851   +1.2 [+0.2, +2.2]  (vs 400)   66/ 41 p=0.02
+  1600 0.778+/-0.018  0.695  0.860   +1.1 [+0.1, +2.1]  (vs 800)   64/ 42 p=0.041
+  3200 0.787+/-0.018  0.702  0.869   +0.9 [+0.1, +1.8]  (vs 1600)  47/ 29 p=0.05
+
+=== saturation contrasts (paired, bootstrap 95%) ===
+   400 -> 3200  @ 25cp  +3.4 [+1.7, +5.0] points
+   400 -> 3200  @ 50cp  +3.2 [+1.8, +4.7] points
+   400 -> 3200  @100cp  +2.8 [+1.6, +4.0] points
+   800 -> 3200  @ 25cp  +1.9 [+0.5, +3.3] points
+   800 -> 3200  @ 50cp  +2.0 [+0.8, +3.2] points
+   800 -> 3200  @100cp  +1.8 [+0.8, +2.9] points
+  1600 -> 3200  @ 25cp  +0.8 [-0.2, +1.7] points
+  1600 -> 3200  @ 50cp  +0.9 [+0.1, +1.8] points
+  1600 -> 3200  @100cp  +0.9 [+0.1, +1.8] points
+
+=== where the chosen move sits in the prior, and how much it moves ===
+  sims   rank1     2-3    4-10     >10  changed  median top-visit share
+     0   1.000   0.000   0.000   0.000           
+   400   0.572   0.238   0.141   0.049    0.428  0.62
+   800   0.532   0.249   0.162   0.057    0.147  0.67
+  1600   0.497   0.259   0.176   0.069    0.142  0.73
+  3200   0.489   0.252   0.188   0.071    0.118  0.79
