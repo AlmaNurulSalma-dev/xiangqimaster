@@ -58,9 +58,23 @@ def grid(ax, axis="y"):
     ax.set_axisbelow(True)
 
 
+def simlabel(c):
+    return "%gk" % (c / 1000) if c >= 1000 else str(c)
+
+
 def fig_saturation():
     s = load("results/sim_saturation/summary.json")
     n = s["n"]
+    # the long run (to 3200) searched the same positions; its 400 and 800 moves equal B1's
+    # move for move (checked 2026-12-14), so its higher counts extend the same curve
+    long_path = os.path.join(ROOT, "results/sim_saturation_long/summary.json")
+    if os.path.exists(long_path):
+        lg = load("results/sim_saturation_long/summary.json")
+        if lg["n"] == n:
+            for c in ("400", "800"):
+                assert abs(lg["levels"][c]["approved"]["50"] - s["levels"][c]["approved"]["50"]) < 1e-9
+            for c, v in lg["levels"].items():
+                s["levels"].setdefault(c, v)
     levels = sorted(int(k) for k in s["levels"])
     sims = [c for c in levels if c > 0]
     p = [s["levels"][str(c)]["approved"]["50"] for c in sims]
@@ -77,10 +91,11 @@ def fig_saturation():
                color=BLUE, lw=2, marker="o", ms=4.5, capsize=2.5, elinewidth=0.9)
     a.set_xscale("log", base=2)
     a.set_xticks(sims)
-    a.set_xticklabels([str(c) for c in sims])
+    a.set_xticklabels([simlabel(c) for c in sims])
     a.set_xlabel("simulations per move")
     a.set_ylabel("share of moves approved (50cp)")
     a.set_ylim(0.6, 0.82)
+    a.set_xlim(sims[0] / 1.3, sims[-1] * 1.3)
     grid(a)
 
     r1 = [s["levels"][str(c)]["rank1"] for c in sims]
@@ -91,7 +106,7 @@ def fig_saturation():
     b.text(sims[-1] * 1.08, deep[-1], "rank 4+", va="center", fontsize=7.5, color=INK)
     b.set_xscale("log", base=2)
     b.set_xticks(sims)
-    b.set_xticklabels([str(c) for c in sims])
+    b.set_xticklabels([simlabel(c) for c in sims])
     b.set_xlim(sims[0] / 1.3, sims[-1] * 1.9)
     b.set_ylim(0, 1)
     b.set_xlabel("simulations per move")
