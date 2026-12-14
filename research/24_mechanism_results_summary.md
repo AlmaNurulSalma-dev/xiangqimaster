@@ -1,11 +1,11 @@
 # Why Search Helps: Results of the Search-as-Reweighting Experiments
 
-@META Alma Nurul Salma · Results note for Prof. Wu · 13 December 2026
+@META Alma Nurul Salma · Results note for Prof. Wu · 14 December 2026
 @META Status: all six planned experiments run on all 2,000 positions, plus a graded value-noise test on 500
 
 ## Summary
 
-We asked why Monte Carlo tree search (MCTS) improves on the imitation network it is built on. The answer, measured move by move against the Pikafish engine, is that search does not discover moves the network has not considered; it chooses better among the few moves the network already ranks highly. The network's policy proposes a short list and the value head picks from it. Neither part helps on its own: with an uninformative value head search simply returns the network's first choice, and without the policy it plays worse than the network does without any search. The gain is largest in positions where a typical move is expensive. Most of it arrives by 100 simulations, but it does not stop there: on all 2,000 positions approval is still rising between 400 and 800 simulations, which contradicts the saturation we had predicted and which a first run on 500 positions had appeared to confirm.
+We asked why Monte Carlo tree search (MCTS) improves on the imitation network it is built on. The answer, measured move by move against the Pikafish engine, is that search does not discover moves the network has not considered; it chooses better among the few moves the network already ranks highly. The network's policy proposes a short list and the value head picks from it. Neither part helps on its own: with an uninformative value head search simply returns the network's first choice, and without the policy it plays worse than the network does without any search. The gain is largest in positions where a typical move is expensive. Most of it arrives by 100 simulations, but it does not stop there: on all 2,000 positions approval keeps rising by about one point per doubling of the simulation count, up to 3,200, which contradicts the saturation we had predicted and which a first run on 500 positions had appeared to confirm.
 
 ## 1. Question and measurement
 
@@ -24,7 +24,7 @@ The hypothesis under test is *search as reweighting*: search re-ranks the networ
 | F, negative control (2,000) | top-10 coverage exceeds non-search agents | 95.2% vs 71.6% to 85.8%, each p < 1e-25 | held, effect smaller than it first looked |
 | D, where it helps (2,000) | gain grows with the cost of a typical move | +1.8 to +13.2 points across quintiles; +5.9 [+2.1, +9.6] with density held fixed | held |
 | B3, degrade the prior | cutting the prior removes the gain | top-5 only: 0.756; top-1 only: 0.691; uniform: 0.519 | held; strict form failed (rare rescues) |
-| B1, more simulations | approval saturates by 400 | 400 to 800: +1.2 points [+0.2, +2.2], p = 0.02 | **failed**; returns diminish after 100 |
+| B1, more simulations | approval saturates by 400 | 400 to 800: +1.2 [+0.2, +2.2]; 1,600 to 3,200: +0.9 [+0.1, +1.8] | **failed**; about a point per doubling |
 | C, remove the value | without value, no gain | value = 0: 0.684; value = noise: 0.631; full: 0.755 | held |
 
 **The two heads only work together.** {{f:ablation}} sets the ablations side by side. Cutting the policy to its five best moves at every node costs nothing measurable, and cutting it to one removes the whole gain, so search does its work inside a list of about five moves. Replacing the value head with a constant turns search into a copy of the network's first choice (the same move in 96.5% of positions, approved at 0.684 against 0.683); replacing it with noise makes search leave that choice nearly as often as the real value does (36% of positions against 43%), but for worse moves, and approval falls below the network without search (p < 1e-8). A uniform policy with the real value head reaches only 0.519.
@@ -35,7 +35,7 @@ The hypothesis under test is *search as reweighting*: search re-ranks the networ
 
 @FIG col | noise | research/figures/mechanism/m3_value_noise.png | Approval when the value at each leaf is the real value plus Gaussian noise of the given standard deviation, 500 positions, Wilson 95% intervals. The gain survives noise up to 0.2 and is gone by 0.8.
 
-**More search keeps helping, slowly, and keeps changing its mind.** {{f:saturation}} shows approval rising steeply to 100 simulations and slowly after. We had predicted that it would be flat from 400 to 800, and wrote down beforehand that a gain there with a 95% interval excluding zero would contradict the prediction. On the first 500 positions it was flat (-0.4 points); on all 2,000 it is +1.2 points [+0.2, +2.2] (66 positions gained against 41 lost, p = 0.02), so the prediction fails. The rank of the chosen move does not settle either: the share of positions in which search plays the network's first choice falls from 78% at 25 simulations to 53% at 800.
+**More search keeps helping, slowly, and keeps changing its mind.** {{f:saturation}} shows approval rising steeply to 100 simulations and slowly after. We had predicted that it would be flat from 400 to 800, and wrote down beforehand that a gain there with a 95% interval excluding zero would contradict the prediction. On the first 500 positions it was flat (-0.4 points); on all 2,000 it is +1.2 points [+0.2, +2.2] (66 positions gained against 41 lost, p = 0.02), so the prediction fails. A further run to 3,200 simulations, with its own rule fixed in advance, gives 0.767, 0.778 and 0.787 at 800, 1,600 and 3,200: about one point per doubling, and the last step's interval excludes zero only narrowly (+0.9 [+0.1, +1.8], exact p = 0.05). Even at 3,200 simulations only 7% of search's moves lie beyond the network's tenth choice, so the extra gain is still found inside the list. The share of positions in which search plays the network's first choice falls from 78% at 25 simulations to 53% at 800 and 49% at 3,200, where it nearly stops moving.
 
 @FIG col | saturation | research/figures/mechanism/m1_saturation.png | Left: approval against simulations per move, 2,000 positions; the band is the network without search. The intervals are for each count alone and look wider than the evidence, because every comparison is paired on the same positions (400 against top-1: p = 7e-14). Right: search keeps moving away from the network's first choice as it searches longer.
 
@@ -45,7 +45,7 @@ Three parts of the plan failed in their strict form, and we report them as such.
 
 ## 4. Limits
 
-All of this is one network, one search configuration (c_puct 1.5) and one domain, run on a single laptop GPU. Every experiment now covers all 2,000 positions except the graded noise test, which used the first 500. Because approval is still rising at 800 simulations, the results at 400 may not describe longer searches, and counts above 800 were not run. Each experiment's full record of what was not checked is kept in the project's status file.
+All of this is one network, one search configuration (c_puct 1.5) and one domain, run on a single laptop GPU. Every experiment now covers all 2,000 positions except the graded noise test, which used the first 500. Because approval is still rising at 3,200 simulations, the ablations at 400 may not describe longer searches, and counts above 3,200 were not run. Each experiment's full record of what was not checked is kept in the project's status file.
 
 ## 5. Questions for you
 
