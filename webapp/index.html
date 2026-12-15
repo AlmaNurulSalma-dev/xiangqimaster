@@ -2508,7 +2508,7 @@ function fighterHtml(agentName,isRedSide,isYou){
     // not for whoever is playing: it stays in Compare and in the write-up,
     // and the card says who this is instead
     + (isYou?'<div class="model">human player</div>':'')
-    + (isYou?'':strengthHtml(c.elo))
+    + (isYou?'':strengthHtml(c.elo,c.level))
     + '</div>';
 }
 /* ───────── strength, as something you can see ─────────
@@ -2520,16 +2520,21 @@ function fighterHtml(agentName,isRedSide,isYou){
    from a few hundred games, not from a rating pool. */
 const TIERS=[[1400,1,'LEARNING'],[1550,2,'STEADY'],[1650,3,'SHARP'],
              [1800,4,'STRONG'],[Infinity,5,'MASTER']];
-function strengthHtml(elo){
-  if(!elo) return '';
-  const n=parseInt(String(elo).replace(/[^0-9]/g,'').slice(0,4),10);
-  if(!n) return '';
-  const [,lit,label]=TIERS.find(t=>n<t[0]);
+/* An agent with no rated Elo (Minimax d1 and d3) still has a level, and its
+   card used to lose the whole strength block for want of a number. The pips
+   then come from the level and the line under them says the Elo is not rated,
+   rather than borrowing a figure nobody measured. */
+function strengthHtml(elo,level){
+  const n=elo?parseInt(String(elo).replace(/[^0-9]/g,'').slice(0,4),10):0;
+  let lit,label;
+  if(n) [,lit,label]=TIERS.find(t=>n<t[0]);
+  else if(+level>=1&&+level<=5) [,lit,label]=TIERS[+level-1];
+  else return '';
   let pips='';
   for(let i=0;i<5;i++) pips+=`<i class="pip${i<lit?' on':''}"></i>`;
-  return `<div class="str" title="Elo ${elo}">`
+  return `<div class="str" title="${n?'Elo '+elo:'Elo not rated'}">`
     + `<div class="pips" role="img" aria-label="strength ${lit} of 5">${pips}</div>`
-    + `<div class="strtx"><b>${label}</b><span>ELO ${elo}</span></div></div>`;
+    + `<div class="strtx"><b>${label}</b><span>${n?'ELO '+elo:'ELO NOT RATED'}</span></div></div>`;
 }
 /* ───────── the opponent roster, always on screen ─────────
    Built from the same <select> every handler already reads, so nothing else
@@ -2672,7 +2677,7 @@ function openRoster(selectId,title,sub){
       +'<span class="tx">'
       +`<span class="nm">${c.name||name}</span>`
       +(c.blurb?`<span class="wy">${c.blurb}</span>`:'')
-      +strengthHtml(c.elo)
+      +strengthHtml(c.elo,c.level)
       +'</span>';
     b.addEventListener('click',()=>{
       sel.value=name;
