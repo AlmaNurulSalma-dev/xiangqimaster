@@ -66,6 +66,13 @@ S = dict(
                         alignment=TA_CENTER),
     meta=ParagraphStyle("meta", fontName="TM", fontSize=10, leading=13,
                         alignment=TA_CENTER),
+    # "@SUBTITLE" under the title, and "@META ^line" for the last line of a
+    # group in the author block, so that who wrote it and what the document is
+    # read as two blocks rather than one run of text.
+    subtitle=ParagraphStyle("subtitle", fontName="TM-I", fontSize=12,
+                            leading=15, alignment=TA_CENTER, spaceAfter=10),
+    metagap=ParagraphStyle("metagap", fontName="TM", fontSize=10, leading=13,
+                           alignment=TA_CENTER, spaceAfter=7),
     abs=ParagraphStyle("abs", fontName="TM-B", fontSize=9, leading=10.4,
                        alignment=TA_JUSTIFY, spaceAfter=5),
     h1=ParagraphStyle("h1", fontName="TM", fontSize=10, leading=12,
@@ -299,6 +306,19 @@ def deco(canv, doc):
     canv.restoreState()
 
 
+def meta_para(k, m):
+    """One line of the author block. The first is the author; a line written
+    with a leading ^ closes a group and leaves a gap after it."""
+    gap = m.startswith("^")
+    m = m[1:].lstrip() if gap else m
+    if k == 0:
+        st = S["auth"]
+        if gap:
+            st = ParagraphStyle("authgap", parent=st, spaceAfter=7)
+        return Paragraph(inline(m), st)
+    return Paragraph(inline(m), S["metagap"] if gap else S["meta"])
+
+
 def prescan(lines):
     f = t = e = 0
     for ln in lines:
@@ -373,6 +393,8 @@ def build():
         if s2.startswith("# ") and not s2.startswith("##"):
             doc_title = re.sub(r"[*`]", "", s2[2:])
             titleblk.append(Paragraph(inline(s2[2:]), S["title"])); i += 1
+        elif s2.startswith("@SUBTITLE "):
+            titleblk.append(Paragraph(inline(s2[10:]), S["subtitle"])); i += 1
         elif s2.startswith("@META "):
             line = s2[6:]
             if ANONYMOUS:
@@ -384,7 +406,7 @@ def build():
             mode = "abs"; i += 1
         elif s2.startswith("@KEYWORDS "):
             for k, m in enumerate(meta):
-                titleblk.append(Paragraph(inline(m), S["auth"] if k == 0 else S["meta"]))
+                titleblk.append(meta_para(k, m))
             meta = []
             title_flow.extend(titleblk)
             story.extend(titleblk); titleblk = []
@@ -490,8 +512,7 @@ def build():
             flush()
             if SINGLE and in_title:
                 for k, m in enumerate(meta):
-                    titleblk.append(Paragraph(inline(m),
-                                              S["auth"] if k == 0 else S["meta"]))
+                    titleblk.append(meta_para(k, m))
                 meta = []
                 titleblk.append(Spacer(1, 10))
                 story.extend(titleblk); titleblk = []
