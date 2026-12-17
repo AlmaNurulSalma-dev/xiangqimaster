@@ -52,7 +52,7 @@ study of large language models. So the project now has two papers:
 
 - **The CoG paper** (`research/21_cog_paper.md`, 8 pages, IEEE Conference on Games format,
   double-anonymous): the paradigm comparison and the joint league.
-- **The mechanism paper** (not yet drafted; results in `status.md` and
+- **The mechanism paper** (not yet drafted, and waiting by decision; results in `status.md` and
   `research/24_mechanism_results_summary.pdf`): *why* search helps. The answer so far: **search
   re-ranks the network's own top candidate moves rather than finding new ones, and it needs both
   the policy (to propose) and the value head (to choose).**
@@ -402,10 +402,38 @@ crosses the sky as the bar fills (about 4.6 seconds).
 
 ![Loading screen](figures/ui/02_loading.jpg)
 
-**Choosing an opponent.** Eight opponents, each an agent behind a portrait, a name and a short
-story. **Caution:** the "ELO" labels on these cards (for example "~1300", "~1600", "2000+") were
-set from the early separately centred tables, not from the joint league, and should not be quoted.
-The imitation card says 141,356 human games, which is true of the older checkpoint the demo uses.
+**Choosing an opponent.** Eight league agents, each behind a portrait, a name and a short
+story, ordered from weakest to strongest. Since 15 December every card carries its joint-league
+Elo (random fixed at 1500), so the cards agree with the league table. Two carry a mark because
+the demo runs them differently from the league: the Seer (MCTS) at 48 simulations rather than
+100, shown as "~1829", and the Old Man (Pikafish) at depth 12 rather than 8, shown as "2485+".
+The imitation card says 141,356 human games, which is true of the older checkpoint the demo
+uses (`il_agent2_phase1.pt`). The screenshot below predates the five experiment bots, which sit
+below the fold.
+
+**The search experiments.** Since 16 December, five more bots sit below the eight, one per arm
+of the mechanism experiments, so the demo shows why search helps as well as who is strongest.
+Each is MCTS over the frozen network the experiments used, `il_dedup_phase1.pt`, with one part
+of the search changed exactly as the experiment changed it
+(`dashboard/components/experiment_agents.py`; `mcts.py` is not edited). At the experiments'
+400 simulations they reproduced the stored experiment moves in 15 of 16 positions tried; the
+one miss is a position with an exact visit tie. In the demo they run at 48 simulations, and
+none was played in the league, so their cards carry no Elo.
+
+| Bot | What is changed | Approved in the experiment |
+|---|---|---|
+| The Scholar | nothing: the network plus search | 0.755 |
+| The Stubborn One | search may follow only the network's top move | 0.691 |
+| The Dreamer | the value head returns 0 | 0.684 |
+| The Gambler | the value head returns random numbers | 0.631 |
+| The Wanderer | the prior is replaced by equal weights | 0.519 |
+
+Approval is the share of 2,000 positions where Pikafish (depth 12) rated the move within 50cp
+of its best; the network alone scores 0.683. Played in order, the five show that search helps
+only with both the network's list of moves and its judgement, and is worse than no search
+without the list. One gap remains: the Copyist runs `il_agent2_phase1.pt`, not the network
+these five search, so the Copyist and the Scholar are not yet exactly "the same network with
+and without search" (see `status.md`).
 
 ![Choose your opponent](figures/ui/03_choose_opponent.jpg)
 
@@ -682,8 +710,10 @@ per doubling. The note and its saturation figure updated to 3,200. This handbook
 - **Why minimax depth 3 outrates every learned agent** while its moves are approved less often.
 - **Why the distilled network's moves are approved less often** than imitation's.
 - **The league's reproducibility fix** (a new protocol, a replay of all 55 pairs): a decision.
-- **The demo's Elo labels** come from the old tables and should be updated or removed.
-- **The mechanism paper** has not been drafted.
+- **Which imitation network the Copyist should run** in the demo: the league's checkpoint, or
+  the one the experiment bots search. Planned in `status.md`, not yet checked.
+- **The mechanism paper** waits: the supervisor decided on 16 December to align the demo with
+  the experiments first.
 
 ---
 
