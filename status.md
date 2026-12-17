@@ -1,6 +1,6 @@
 # Where this project stands
 
-**Last updated:** 10 December 2026 · **Defence:** end of May 2027
+**Last updated:** 16 December 2026 · **Defence:** end of May 2027
 
 > What the project *is*: [`project.md`](project.md). How to work in it: [`agents.md`](agents.md).
 
@@ -764,6 +764,66 @@ median s.d. of 0.136, and the best of them leads the second by a median 0.094 (n
 - One seed per position for the noise; the run-to-run spread of each arm is not measured.
 - The value-scale numbers come from an uncommitted scratch script, measured once.
 - 500 positions; the other 1,500 were run on 2026-12-12 for the three main C arms only.
+
+## Supervisor meeting: 16 December 2026
+
+Met Prof. Wu in person with the agenda in `research/27_supervisor_meeting_script.md`: the
+paradigm comparison, the flow to "search is what helps", the mechanism results and the demo.
+**His verdict, as the user reported it: the work is fine.** Two decisions came out of it:
+
+- **The mechanism paper waits.** Drafting it is deferred.
+- **Next: make the experiments and the demo match.** The demo shows the league agents, but
+  none of the mechanism results: its search bot runs over the trained MCTS network rather than
+  the frozen imitation network the experiments use, and Compare mode does not show the
+  network's own ranking. Closing that gap is the current work.
+
+Not recorded: his exact words, and any further suggestions. Only the user's summary above.
+
+### The demo gets the search experiments: 16 December 2026
+
+Five new bots in the web demo, one per experiment arm, listed after the league players under
+"The search experiments". Each is MCTS over the frozen network the experiments used,
+`il_dedup_phase1.pt`, built by `dashboard/components/experiment_agents.py`, which changes the
+network's output exactly as the measurement scripts did (the same swap of `mcts._evaluate`,
+undone after each search). `mcts.py` itself is not edited. Nothing was trained and nothing
+was added to `results/league/`.
+
+| Bot | Arm | Approved in the experiment (2,000 positions, 400 sims) |
+|---|---|---|
+| The Scholar | full search | 0.755 |
+| The Stubborn One | top-1 prior, all nodes (B3) | 0.691 |
+| The Dreamer | value head set to 0 (C) | 0.6845 |
+| The Gambler | value head uniform(-1, 1) (C) | 0.6315 |
+| The Wanderer | uniform prior, all nodes (B3) | 0.519 |
+
+The card figures were checked against `results/degraded_prior/summary.json` and
+`results/value_ablation/summary.json`. The bots have no Elo and the cards say so; the
+difficulty pips are a reading aid from the approval rate, not a rating.
+
+**Checked.** At 400 simulations the demo bots reproduce the stored experiment moves in 15 of
+16 cases (4 positions, 4 arms). The one difference, game 3 full search, is a position where
+the stored run had an exact visit tie, 158 to 158; the stored run was on the GPU and the
+demo runs on the CPU. Eight new tests (`tests/test_dashboard/test_experiment_agents.py`)
+check that the swap is always undone, also when a search fails. The demo tests pass with the
+demo's Python (`C:\Python314`); the venv lacks `plotly`, which `webapp/server.py` imports.
+
+**Not checked.**
+- That the tie explains game 3: the CPU run's visit counts were not read.
+- Every demo search now holds one lock, so two people using the demo at once wait for each
+  other. Fine for a defence; not tested under load.
+- The demo uses 48 simulations, not the experiments' 400, so a bot's move can differ from
+  the experiment's. The cards quote the 400-simulation figures.
+- No portraits yet for the five; the cards show a sigil.
+
+**Deferred, to plan: which imitation network the Copyist should use.** The Copyist still
+runs `il_agent2_phase1.pt`, whose league Elo (1835) is on its card. The experiment bots run
+`il_dedup_phase1.pt`, the network all the mechanism results were measured on. So the
+Copyist and the Scholar are not exactly "the same network, with and without search", and the
+Copyist's top move can differ from the Scholar's network's (from the start position, both
+networks pick H2-E2 first, at p 0.569 and 0.484). To decide: compare the two checkpoints
+and their move agreement on the test positions, then either move the Copyist to
+`il_dedup_phase1.pt` (and lose its league Elo, or rate it in a separate run) or add a plain
+"no search" bot on `il_dedup_phase1.pt` beside it.
 
 ## Not started
 

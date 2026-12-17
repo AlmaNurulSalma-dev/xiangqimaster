@@ -131,6 +131,23 @@ All learned agents share one network, an AlphaZero-style policy-value network (`
 
 @FIG col | elo | research/figures/handbook_elo_timeline.png | Each agent's Elo in the joint league, listed in the order the agents were built, with its 95% interval. Bars start at the random agent, fixed at 1500. Pikafish is far ahead; below it, minimax at depth 3, imitation and MCTS lead, and both PPO agents are barely above random.
 
+{{t:agents}} says in one line what each of the eleven agents in the league is.
+
+@TABLE agents | The eleven agents in the league, in plain words
+| Agent | What it is |
+|---|---|
+| random | Picks any legal move at random. Learns nothing |
+| minimax d1 | A calculator that looks one move ahead and counts pieces |
+| minimax d2 | The same calculator, looking at its move and the reply |
+| minimax d3 | The same calculator, three moves deep |
+| il human | The network trained to copy human masters' moves |
+| ppo scratch | The network trained only by winning and losing (PPO), starting from nothing |
+| il then ppo | Copies masters first, then trains by winning and losing |
+| mcts v2 | The network plus look-ahead (MCTS), trained by playing itself |
+| pikafish d8 | The Pikafish engine, searching 8 moves deep |
+| distill small | The network trained to copy Pikafish's moves |
+| distill big | The same, with a network four times larger |
+
 ### A. Random: the floor (20 September)
 
 The random agent (`src/agents/random_agent.py`) picks one legal move uniformly at random; in effect it is one line, `rng.choice(legal_moves)`. Anything that has learned something should beat it.
@@ -173,6 +190,8 @@ Pikafish [9] is a free, open-source Xiangqi engine: a program that plays the gam
 
 It has three jobs. It is an opponent in the league (search depth 8); it is the teacher for distillation, generating D2 at depth 8; and it is the judge that scores every legal move in the pass@k experiments, at depth 12.
 
+**Why depth 8.** The repository records no explicit reasoning for the number; 8 is the default I gave the data generator when I wrote it on 24 October, and the league then used the same depth. Three reasons support it after the fact. It is cheap: 5,000 games at depth 8 took about 2.2 hours, which made a dataset of that size practical on the laptop. It is already far stronger than every agent of mine, scoring 0.985 against the whole league, so a deeper Pikafish would mainly raise its own rating rather than change the order below it. And it keeps the league opponent identical to the teacher of D2, so the distilled students are measured against exactly the engine they copied. It is not Pikafish at full strength: a depth ladder places depth 8 at least 300 Elo below depth 16. For judging moves I use depth 12, deeper than the opponent, because a judge should be stronger than what it judges.
+
 ### H. Distillation from Pikafish (24 to 26 October)
 
 Knowledge distillation trains a student network to imitate a stronger teacher; the term is from Hinton, Vinyals and Dean [28]. Here the teacher is Pikafish and the student copies its moves from D2, exactly as imitation learning copies humans' from D1. I trained two students, the standard network (`distill_pikafish.pt`) and a larger one with 128 channels and 15 blocks, about 4.85 million parameters (`distill_big.pt`).
@@ -209,15 +228,48 @@ Comparisons are paired, because both methods are scored on the same positions: M
 
 I built the demonstration for the defence, which I plan to open with a demo that visibly works. It is one hand-written HTML file and a small Python server, with no framework, no build step and nothing fetched from the internet at run time, so that it runs in an exam room; it is started with `webapp/server.py` and opened at `localhost:8502`. The screenshots were taken on 14 and 15 December 2026.
 
-The landing screen ({{f:landing}}) shows the title over a replaying game, and the loading screen ({{f:loading}}) a pixel-art street with walkers and a dragon that crosses the sky as the bar fills. Choosing an opponent ({{f:choose}}) presents eight agents, each behind a portrait, a name, a short story and a five-block strength bar. The Elo labels on these cards come from the early, separately centred tables, not from the joint league, and should not be quoted. The Courier (minimax depth 1) and the Retiree (minimax depth 3) never had a rated run in those tables, so they had no label, and until 15 December their cards also lost the strength bar, because the bar was drawn from the Elo. It is now drawn from each agent's difficulty level when no Elo exists, and the card says "Elo not rated". The play screen ({{f:setup}}) places the matchup on the left, the board with a "who is ahead" bar in the centre and the roster on the right. In AI-against-AI mode ({{f:live}}) every move receives a verdict, from brilliant to blunder, and a panel plots Pikafish's reading of the lead after every move. At the end ({{f:over}}) the result, the biggest swing and an engine review at depth 10 are shown; the "Compare failed" message at the foot of that screenshot appeared because I pressed Compare after the game had ended. The compare screen ({{f:compare}}) puts one position to several agents at once, each with its move and Pikafish's score for it.
+The landing screen ({{f:landing}}) shows the title over a replaying game, and the loading screen ({{f:loading}}) a pixel-art street with walkers and a dragon that crosses the sky as the bar fills. Choosing an opponent ({{f:choose}}) presents eight league agents, and below them, since 16 December, five bots from the search experiments, each behind a portrait, a name, a short story and a five-block strength bar. Since 15 December each card carries the agent's joint-league Elo, so the cards agree with {{f:elo}}. Two carry a mark because the demo runs them differently from the league: the Seer (MCTS) uses 48 simulations here against 100 in the league, shown as "~1829", and the Old Man runs Pikafish at depth 12 against depth 8, so it is at least as strong as its league rating, shown as "2485+". Before that date the cards showed figures from the early, separately centred tables, and the Courier (minimax depth 1) and the Retiree (minimax depth 3), which had never been rated in them, had lost their strength bar altogether. The play screen ({{f:setup}}) places the matchup on the left, the board with a "who is ahead" bar in the centre and the roster on the right. In AI-against-AI mode ({{f:live}}) every move receives a verdict, from brilliant to blunder, and a panel plots Pikafish's reading of the lead after every move. At the end ({{f:over}}) the result, the biggest swing and an engine review at depth 10 are shown; the "Compare failed" message at the foot of that screenshot appeared because I pressed Compare after the game had ended. The compare screen ({{f:compare}}) puts one position to several agents at once, each with its move and Pikafish's score for it.
 
 @FIG col | landing | research/figures/ui/01_landing.jpg | Landing screen of the demonstration.
 @FIG col | loading | research/figures/ui/02_loading.jpg | Loading screen, about 4.6 seconds.
-@FIG col | choose | research/figures/ui/03_choose_opponent.jpg | Choosing an opponent: eight agents, each with a portrait, a story and a strength bar. The Elo labels are from early tables, not the league.
+@FIG col | choose | research/figures/ui/03_choose_opponent.jpg | Choosing an opponent: eight agents, each with a portrait, a story, a strength bar and its league Elo, ordered from weakest to strongest.
 @FIG col | setup | research/figures/ui/04_play_setup.jpg | Playing against an agent: matchup, board with the advantage bar, and roster.
 @FIG col | live | research/figures/ui/05_ai_vs_ai_live.jpg | Two agents playing, with a verdict on every move and the engine's reading of the lead.
 @FIG col | over | research/figures/ui/06_game_over.jpg | Game over, with the result, the biggest swing and an engine review.
 @FIG col | compare | research/figures/ui/07_compare.jpg | The compare screen: one position, several agents, their moves and Pikafish's scores.
+
+### How each bot is implemented in the demo
+
+The first eight bots in the demo are league agents, built by the same code the league uses (`make_agent` in `dashboard/components/agents_ui.py`) and served by `webapp/server.py`. Nothing is retrained or simplified for the website; the networks run on the CPU so that the demo needs no GPU. {{t:demo}} gives each of them.
+
+@TABLE demo | How each demo bot is built
+| Bot | League agent | How the demo runs it |
+|---|---|---|
+| The Nephew | random | picks a legal move at random |
+| The Courier | minimax d1 | my minimax program at depth 1 |
+| The Shopkeeper | minimax d2 | the same program at depth 2 |
+| The Retiree | minimax d3 | the same program at depth 3 |
+| The Copyist | il human | the imitation network `il_agent2_phase1.pt`; plays its top move, no search |
+| The Understudy | distill small | the distilled network `distill_pikafish.pt`; plays its top move, no search |
+| The Seer | mcts v2 | the MCTS network `mcts_agent3_v2.best.pt` with search, 48 simulations a move |
+| The Old Man | pikafish d8 | the Pikafish engine at depth 12, all CPU cores but one |
+
+Three settings differ from the league, each for speed or show. The Seer uses 48 simulations rather than 100, so that it answers quickly; the early simulation experiment, with 20 games a point, showed no clear gain in game results from more simulations. The Old Man searches at depth 12 rather than 8, because in the demo it is meant to be unbeatable. And the "Vary play" switch, off by default, makes the network bots pick a move in proportion to their own probabilities rather than always the top one, and makes minimax break exact ties at random, so that the same pairing does not replay the same game; the move is still the model's own. Three league agents are not in the demo: the two PPO agents, which barely beat random, and the larger distilled network, which plays almost like the smaller one.
+
+After meeting my supervisor on 16 December I added five more bots, so that the demo shows the mechanism experiments as well as the league ({{t:expbots}}). Each is search over the frozen imitation network the experiments used, `il_dedup_phase1.pt`, with one part of the search changed exactly as the experiment changed it; the code is in `dashboard/components/experiment_agents.py`, and the search code itself is not edited. At the experiments' 400 simulations these bots reproduced the stored experiment moves in 15 of 16 positions I tried; the one difference was a position where the two top moves had exactly the same number of visits. In the demo they use 48 simulations, like the Seer, so a move can differ from the experiment's, and none of them was played in the league, so their cards carry no Elo.
+
+@TABLE expbots | The five search-experiment bots, from the full search to each part taken away
+| Bot | What is changed | Approved |
+|---|---|---|
+| The Scholar | nothing: the network plus search | 0.755 |
+| The Stubborn One | search may follow only the network's top move | 0.691 |
+| The Dreamer | the network's judgement of a position is switched off | 0.684 |
+| The Gambler | that judgement is replaced by random numbers | 0.631 |
+| The Wanderer | the network's list of good moves is replaced by equal weights | 0.519 |
+
+The last column is the share of moves Pikafish approved in the experiment, over 2,000 positions at 400 simulations; the network alone, with no search, scores 0.683. Played one after another, the five show the finding in the order a reader would ask for it: search helps, but only with both the network's list of moves and its judgement, and without the list it is worse than no search at all.
+
+Pikafish also works behind the scenes. It reads the position after every move to drive the "who is ahead" bar and the verdicts, and reviews the finished game at depth 10.
 
 An older Streamlit dashboard (`dashboard/app.py`) has five pages: a live game, an Elo comparison, learning curves, opening analysis and a game explorer.
 
@@ -325,6 +377,7 @@ Search reorders rather than discovers (pass@k), which led me to design F, D, B3,
 | 10 Dec | pass@50 meaningless; estimator misapplied | k at least the legal-move count in 95% | instrument redesigned |
 | 12 Dec | "saturation at 400" | extending 500 to 2,000 positions | claim reversed by the rule |
 | 15 Dec | two demo cards lost their strength bar | comparing the cards | bar drawn from the level when no Elo exists |
+| 15 Dec | demo cards showed Elo from the old tables | comparing them with the league | league Elo on every card |
 
 ## XIII. OPEN QUESTIONS
 
@@ -334,7 +387,6 @@ Search reorders rather than discovers (pass@k), which led me to design F, D, B3,
 - **Why the distilled network's moves are approved less often** than imitation's.
 - **PPO against stronger opponents**: imitation, MCTS and the distilled agents.
 - **The league's reproducibility fix**, a new protocol and a replay of all 55 pairs, is a decision rather than a cleanup.
-- **The demonstration's Elo labels** come from the old tables and should be replaced with league ratings.
 
 ## REFERENCES
 
