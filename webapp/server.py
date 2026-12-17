@@ -79,20 +79,14 @@ _SESSIONS_LOCK = threading.Lock()
 # and every card still prints it. Only agents actually available on this
 # machine are exposed to the frontend (filtered against AGENT_NAMES below).
 #
-# About the Elo values, and why every one of them wears a "~":
-# they are read off the per-experiment tables in results/*/exp1_elo.csv, and
-# those tables are each centred on their own pool — they are NOT one scale.
-# Measured across the six of them, Random, which is the same policy every
-# time and cannot get stronger or weaker, scores anywhere from 1173 to 1382,
-# a spread of 210 points; Minimax_d2 spans 124. So a figure here is good to
-# roughly a hundred points, and printing an exact one would claim a precision
-# the data does not carry. An agent with no rated run gets no number at all
-# rather than a borrowed one.
-#
-# The run that will replace all of this with one absolute, Pikafish-anchored
-# scale is scripts/run_joint_round_robin.py, whose output lives in
-# results/league/. It stands at 6 of 55 pairs, and no agent has met the
-# anchor yet, so it cannot be quoted either.
+# About the Elo values (updated 2026-12-15). Every card now carries its
+# rating from the joint league, results/league/elo_random1500.csv: 55 pairs,
+# 100 games each, one pool, anchored on Random = 1500. They replace the old
+# per-experiment figures, which came from separately centred tables and could
+# not be compared. Two cards differ from the league setting and say so with a
+# mark: the Seer runs at 48 simulations here against 100 in the league ("~"),
+# and the Old Man runs Pikafish at depth 12 here against depth 8 in the league,
+# so it is at least as strong as its league rating ("+").
 # "level" is those same Elo values said in a way a stranger can act on: 1 is
 # the floor, 5 is the engine. It is a reading aid on the cards, printed BESIDE
 # the Elo and never instead of it — the numbers are the thesis result, and the
@@ -101,57 +95,86 @@ _CHARACTERS = {
     "Random": {
         "name": "The Nephew", "nick": "Flip-Flops",
         "blurb": "A teenager in flip-flops, playing one-handed while he scrolls his phone. He has not looked at the board once.",
-        "persona": "Random play", "elo": "~1300", "level": 1,
+        "persona": "Random play", "elo": "1500", "level": 1,
         "why": "Learns nothing at all. The floor every other agent is measured against.",
     },
     "Minimax d1": {
         "name": "The Courier", "nick": "Quick Hand",
         "blurb": "A delivery rider, helmet still on, engine still running. He slaps the piece down and he is gone — one glance is all the time his day allows.",
-        # No Elo: d1 has never been in a rated run. It carried d2's "~1460",
-        # which cannot be right — same evaluation, a third of the search — and
-        # was a number nobody measured. The joint league (results/league) is
-        # the run that will give it one; it stands at 6 of 55 pairs.
-        "persona": "Classical search", "elo": None, "level": 2,
+        "persona": "Classical search", "elo": "1666", "level": 2,
         "why": "Classical alpha-beta search, one ply deep. No learning of any kind.",
     },
     "Minimax d2": {
         "name": "The Shopkeeper", "nick": "Second Thoughts",
         "blurb": "A shop owner in his apron, stool carried out onto the pavement. He lifts the piece, puts it back, lifts it again, one eye on his shop the whole time.",
-        "persona": "Classical search", "elo": "~1460", "level": 2,
+        "persona": "Classical search", "elo": "1782", "level": 3,
         "why": "Classical alpha-beta search with a hand-written evaluation, two plies deep.",
     },
     "Minimax d3": {
         "name": "The Retiree", "nick": "Cold Tea",
         "blurb": "A retiree with a big thermos and nowhere else to be. He has not moved in five minutes; his tea went cold and he does not care.",
-        # No Elo, for the same reason as d1 — and here the borrowed number was
-        # the more misleading of the two, since d3 searches deeper than the d2
-        # it was copied from.
-        "persona": "Classical search", "elo": None, "level": 3,
+        "persona": "Classical search", "elo": "1938", "level": 4,
         "why": "The same classical search, three plies deep — slower, and harder to beat.",
     },
     "IL (human)": {
         "name": "The Copyist", "nick": "The Notebook",
         "blurb": "A man with a worn notebook full of other people's games. Every move he plays is a move he once watched somebody else make.",
-        "persona": "Imitation learning", "elo": "~1600", "level": 3,
+        "persona": "Imitation learning", "elo": "1835", "level": 4,
         "why": "Trained on 141,356 human games to predict the move a person would play.",
     },
     "MCTS v2": {
         "name": "The Seer", "nick": "Crouching Dragon",
         "blurb": "Every park has one, and everybody knows his nickname. Fan folded, eyes closed — he is already six moves further down the road than you.",
-        "persona": "Self-play + search", "elo": "~1690", "level": 4,
-        "why": "AlphaZero-style: searches ahead, guided by the network. The strongest agent here.",
+        "persona": "Self-play + search", "elo": "~1829", "level": 4,
+        "why": "AlphaZero-style: searches ahead, guided by the network.",
     },
     "Distill (Pikafish)": {
         "name": "The Understudy", "nick": "The Shadow",
         "blurb": "The boy who sits behind the legend every single day and copies his hands. He plays like the old man, and not yet like himself.",
-        "persona": "Engine distillation", "elo": "~1500-1570", "level": 3,
+        "persona": "Engine distillation", "elo": "1738", "level": 3,
         "why": "Taught by the engine instead of by humans, to test whether a machine teacher wins.",
     },
     "Pikafish MAX": {
         "name": "The Old Man", "nick": "The Statue",
         "blurb": "The old man who never speaks, never moves and never loses. People have forgotten his name; they just point at him.",
-        "persona": "Outside engine", "elo": "2000+", "level": 5,
+        "persona": "Outside engine", "elo": "2485+", "level": 5,
         "why": "Not one of the four paradigms — an outside engine, included as the ceiling.",
+    },
+    # The mechanism experiments, one bot per arm (dashboard/components/
+    # experiment_agents.py). Each is MCTS over the frozen network the
+    # experiments used, il_dedup_phase1.pt, at the demo's 48 simulations
+    # (400 in the experiments). None was in the league, so none has an Elo;
+    # "level" is a reading aid taken from how often Pikafish approved the arm's
+    # moves in the experiment, not a rating.
+    "IL + search": {
+        "name": "The Scholar", "nick": "Second Look",
+        "blurb": "He keeps the Copyist's notebook, but before every move he stops and reads each idea a few moves further before he plays.",
+        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 4,
+        "why": "The imitation network plus search. In the experiment Pikafish approved 75.5% of its moves, against 68.3% for the network alone.",
+    },
+    "IL + search, top move only": {
+        "name": "The Stubborn One", "nick": "One Idea",
+        "blurb": "He has one move in mind and will not hear of another. He thinks hard, but only ever about that one.",
+        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 3,
+        "why": "Search that may only follow the network's first choice. The gain from search disappears: 69.1% approved.",
+    },
+    "IL + search, no move list": {
+        "name": "The Wanderer", "nick": "Every Door",
+        "blurb": "He gives every move the same attention, the foolish ones as much as the good ones, and runs out of time for both.",
+        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 1,
+        "why": "Search without the network's list of good moves. Worse than no search at all: 51.9% approved.",
+    },
+    "IL + search, no judgement": {
+        "name": "The Dreamer", "nick": "Can't Tell",
+        "blurb": "He reads the lines far ahead, but cannot tell who is winning at the end of them, so he plays his first instinct.",
+        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 3,
+        "why": "Search with the value head switched off. It just repeats the network's first choice: 68.4% approved.",
+    },
+    "IL + search, random judgement": {
+        "name": "The Gambler", "nick": "Coin Toss",
+        "blurb": "He reads ahead like the Scholar, then decides who is winning by tossing a coin.",
+        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 2,
+        "why": "Search with a value head that returns random numbers. Worse than no search: 63.1% approved.",
     },
 }
 

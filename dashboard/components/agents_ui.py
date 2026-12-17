@@ -51,12 +51,26 @@ def _pikafish_engine():
     return _engine_singleton
 
 
+#: The mechanism experiments' search arms (see experiment_agents.py), each over
+#: the frozen network the experiments used. Display name -> arm.
+_EXPERIMENT_CKPT = os.path.join(_ROOT, "results", "checkpoints", "il_dedup_phase1.pt")
+EXPERIMENT_ARMS: dict[str, str] = {
+    "IL + search": "full",
+    "IL + search, top move only": "top1",
+    "IL + search, no move list": "uniform",
+    "IL + search, no judgement": "value_zero",
+    "IL + search, random judgement": "value_noise",
+}
+
+
 def available_agents() -> list[str]:
     """Display names of every agent that can be instantiated right now."""
     names = ["Random", "Minimax d1", "Minimax d2", "Minimax d3"]
     names += [n for n, path in _CKPTS.items() if os.path.exists(path)]
     if os.path.exists(_PIKA_EXE):
         names.append("Pikafish MAX")
+    if os.path.exists(_EXPERIMENT_CKPT):
+        names += list(EXPERIMENT_ARMS)
     return names
 
 
@@ -89,12 +103,24 @@ def make_agent(name: str, *, mcts_sims: int = 100, varied: bool = False) -> Base
         from src.agents.engine_agent import EngineAgent
 
         return EngineAgent(_pikafish_engine(), name="Pikafish MAX")
+    if name in EXPERIMENT_ARMS:
+        from dashboard.components.experiment_agents import ExperimentSearchAgent
+        from src.training.imitation import load_network
+
+        return ExperimentSearchAgent(
+            load_network(_EXPERIMENT_CKPT, device="cpu"),
+            arm=EXPERIMENT_ARMS[name], n_simulations=mcts_sims, name=name,
+            deterministic=not varied,
+        )
     if name in _CKPTS:
         from src.training.imitation import load_network
 
         net = load_network(_CKPTS[name], device="cpu")
         if name == "MCTS v2":
-            from src.agents.mcts_agent import MCTSAgent
+            # every demo search holds one lock; see experiment_agents.py
+            from dashboard.components.experiment_agents import (
+                LockedMCTSAgent as MCTSAgent,
+            )
 
             return MCTSAgent(
                 net, n_simulations=mcts_sims, name="MCTS v2",

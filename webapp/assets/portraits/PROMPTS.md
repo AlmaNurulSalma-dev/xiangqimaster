@@ -382,3 +382,124 @@ cause — the model wants to draw a parade, not a portrait:
 2. *The person's face hidden inside the mouth.* Add "the lion's mouth is open
    and empty, positioned above and behind the human face, not covering it;
    the human face is unobstructed and is the focus".
+
+---
+
+## The search experiments: five more (added 16 December 2026)
+
+Five bots, one per arm of the mechanism experiments, listed under "The search experiments"
+below the eight. All five run the same imitation network with search on top; each arm takes
+one part of the search away. Until a PNG is dropped in, each card shows the magnifying-glass
+sigil.
+
+| Agent | Name | Nick | File | What the arm does |
+|---|---|---|---|---|
+| `IL + search` | The Scholar | Second Look | `scholar.png` | full search |
+| `IL + search, top move only` | The Stubborn One | One Idea | `stubbornone.png` | prior cut to the top move |
+| `IL + search, no move list` | The Wanderer | Every Door | `wanderer.png` | prior flattened to uniform |
+| `IL + search, no judgement` | The Dreamer | Can't Tell | `dreamer.png` | value head set to 0 |
+| `IL + search, random judgement` | The Gambler | Coin Toss | `gambler.png` | value head random |
+
+**One shared prop ties the five together: the Copyist's notebook.** They all play the same
+network the Copyist learned, so each of them carries the same battered spiral notebook with
+the furred corners. What each does with it is the experiment: the Scholar reads down its
+short list, the Stubborn One has torn out every page but one, the Wanderer has let all its
+pages blow loose, the Dreamer has it open in his lap and is not looking, and the Gambler
+has a coin resting on it. Seen as a row of five, the notebook is the constant and the
+person is the variable, which is the design of the experiment.
+
+Same rules as the eight, learned from the first three: **completely flat single-colour
+background, no scenery; eyes on the line about 40% down from the top; head about one third
+of the frame width; shoulders cut by the bottom edge; the storytelling prop large, in the
+hand or beside the head, because the roster tile is 63px; a thin plain brass #c08a3e border,
+one colour, no ornament.** Paste the style block first, then one block below. One image per
+request.
+
+## 10. The Scholar "Second Look" (`IL + search`)
+
+> A retired secondary-school mathematics teacher of about sixty, neat and unhurried, in a
+> grey knitted cardigan over a white collared shirt, thin wire glasses pushed up on his
+> forehead, grey hair combed flat. He holds the battered spiral notebook open in his left
+> hand, close to his chest, its cream page showing a short column of exactly five ruled
+> lines of abstract tally marks, no readable characters and no digits. His right forefinger
+> is pressed on the SECOND line, not the first, and a small jade green #2f9e6b pencil tick
+> sits beside that line. His eyes are lifted slightly away from the page, looking a few
+> moves ahead into the middle distance, brows gently raised: he is checking an idea before
+> he plays it. One round wooden xiangqi piece waits between the fingers of his left hand.
+> Completely flat single-colour background in pale rice-paper cream #f4ecd8, no scenery, no
+> objects, no furniture. Eyes on a horizontal line about 40% down from the top; head about
+> one third of the frame width; shoulders cut off by the bottom edge. Thin plain
+> rectangular border in brass #c08a3e, one colour, no ornament. Mood: careful, quietly
+> confident, the one who thinks before he moves and is usually right.
+
+## 11. The Stubborn One "One Idea" (`IL + search, top move only`)
+
+> A stocky man of about sixty-five with a buzz cut of grey stubble, a short-sleeved blue
+> #3b5bdb work shirt buttoned to the top, jaw set hard, lower lip pushed out. His arms are
+> folded tightly across his chest. Pinned flat under one thick forefinger on the board edge
+> is a SINGLE page torn out of the spiral notebook, the torn ragged edge clearly visible;
+> the notebook itself lies beside it, empty, its spiral holding only shreds. He is staring
+> fixedly at that one page with his head lowered like a bull, eyes narrowed, ignoring
+> everything else. One round xiangqi piece is pressed down hard under his other thumb.
+> Completely flat single-colour background in warm asphalt grey, no scenery, no objects, no
+> furniture. Eyes on a horizontal line about 40% down from the top; head about one third of
+> the frame width; shoulders cut off by the bottom edge. Thin plain rectangular border in
+> brass #c08a3e, one colour, no ornament. Mood: immovable, thinks hard but only ever about
+> the move he had in mind from the start.
+
+## 12. The Wanderer "Every Door" (`IL + search, no move list`)
+
+> A flustered young man of about twenty-two with untidy hair standing up, a backpack strap
+> over one shoulder, an oversized jade green #2f9e6b hoodie. His head is turned to the
+> side mid-glance and his eyes are wide and darting, a single drop of sweat on his temple.
+> The storytelling detail, and it must read at a glance: the spiral notebook in his hands
+> has come apart, and about ten loose cream pages are floating evenly all around his head
+> and shoulders, every one the same size, none bigger or brighter than another, each with
+> the same faint abstract scribble, no readable characters. He is reaching for two of them
+> at once with both hands and catching neither. Completely flat single-colour background in
+> pale concrete grey-cream, no scenery, no furniture; the floating pages are the only
+> objects. Eyes on a horizontal line about 40% down from the top; head about one third of
+> the frame width; shoulders cut off by the bottom edge. Thin plain rectangular border in
+> brass #c08a3e, one colour, no ornament. Mood: earnest, overwhelmed, gives every option
+> the same attention and so runs out of time for the good ones.
+
+## 13. The Dreamer "Can't Tell" (`IL + search, no judgement`)
+
+> A gentle, sleepy man of about thirty-five who works night shifts as a security guard, his
+> peaked uniform cap tipped back, a black sleep mask pushed up on his forehead, eyes
+> half-closed and gazing upward into empty space, chin propped on one hand. The spiral
+> notebook lies open in his lap, its top line underlined once, and he is not looking at it.
+> The storytelling prop, large and beside his head: an old brass #c08a3e balance scale with
+> two empty pans hanging perfectly level, neither side heavier, nothing on either pan. A
+> round xiangqi piece rests in his loose fingers, about to be played without a second
+> thought. Completely flat single-colour background in dusky deep blue #3b5bdb, no scenery,
+> no furniture; the scale is the only object. Eyes on a horizontal line about 40% down from
+> the top; head about one third of the frame width; shoulders cut off by the bottom edge.
+> Thin plain rectangular border in brass #c08a3e, one colour, no ornament. Mood: dreamy,
+> pleasant, sees the lines far ahead but cannot tell who is winning at the end of them, so
+> he plays his first instinct.
+
+## 14. The Gambler "Coin Toss" (`IL + search, random judgement`)
+
+> A cheerful, slightly shady man of about fifty with one gold #e8c25a tooth in a wide grin,
+> a flat cap pushed back on his head, a loud cinnabar red #e23b2e short-sleeved shirt open
+> at the collar, a toothpick in the corner of his mouth. He has just flicked a large gold
+> coin off his thumb and it is spinning in the air beside his head, drawn big and bright,
+> with three small motion dashes around it; it is the hero prop. Under his other elbow,
+> pinned against his side, is the same battered spiral notebook, closed. His eyes follow
+> the coin, not the board. Completely flat single-colour background in ink black #1b1b2b so
+> the gold coin glows, no scenery, no furniture. Eyes on a horizontal line about 40% down
+> from the top; head about one third of the frame width; shoulders cut off by the bottom
+> edge. Thin plain rectangular border in brass #c08a3e, one colour, no ornament. Mood:
+> charming, reckless, reads ahead like the Scholar and then lets a coin decide.
+
+Then, as for the eight:
+
+```python
+from PIL import Image
+im = Image.open("generated.webp").convert("RGB")
+im.resize((128, 128), Image.BOX).quantize(colors=96).save("webapp/assets/portraits/scholar.png", optimize=True)
+```
+
+The file names are fixed by the front end (name without "The", lowercase, letters only):
+`scholar.png`, `stubbornone.png`, `wanderer.png`, `dreamer.png`, `gambler.png`.

@@ -357,7 +357,13 @@ def test_agents_endpoint_describes_the_roster(live_server):
     assert "Random" in payload["agents"]
     assert payload["start"]["pieces"]           # the opening position, for the board
     for character in payload["characters"].values():
-        assert character["persona"] and character["elo"]
+        assert character["persona"]
+        # League players carry their league Elo. The search-experiment bots were
+        # never in the league, so they must carry none rather than a made-up one.
+        if character.get("group") == "experiment":
+            assert character["elo"] is None
+        else:
+            assert character["elo"]
         # the difficulty pips on the roster cards: every opponent has to carry
         # one, or a card renders with an empty ladder under its name
         assert character["level"] in (1, 2, 3, 4, 5)

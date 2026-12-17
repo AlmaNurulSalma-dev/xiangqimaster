@@ -736,6 +736,11 @@
   .rostergrid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;min-height:0}
   /* four across, two down. The portrait leads: it is the thing people
      recognise and point at, and it is why the cast was drawn at all. */
+  /* the divider above the search experiments, the whole width of the grid */
+  .rgroup{grid-column:1/-1;display:flex;flex-direction:column;gap:2px;
+    margin-top:8px;padding-top:10px;border-top:var(--bd-sm) solid var(--line)}
+  .rgroup b{font-family:var(--pix);font-size:12px;line-height:1.5}
+  .rgroup span{font-size:12px;opacity:.8}
   .rcard{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:left;
     background:var(--panel2);border:var(--bd-sm) solid var(--line);padding:9px;
     cursor:pointer;font:inherit;color:var(--ink);min-width:0}
@@ -1168,7 +1173,7 @@
   <h1 class="pix-title">XIANGQI<br><span class="gpt">MASTER</span></h1>
   <p class="pix-body">I hooked a <mark>neural net</mark> up to a <mark>Xiangqi board</mark>. With a bit of self-play and search, it learned to beat almost any human. Including you.</p>
   <button id="startBtn" class="pix-cta">Oh yeah? Game on</button>
-  <div class="land-foot">象棋 · a thesis demo — four AI paradigms, head to head</div>
+  <div class="land-foot">象棋 · a thesis demo: five ways to learn the game, and what search adds</div>
 </section>
 
 <!-- ───────── LOADING ───────── -->
@@ -2437,6 +2442,8 @@ const SIGILS={
   'The Gambler':     {blocks:'3,0 4,0 2,1 5,1 1,2 6,2 0,3 7,3 0,4 7,4 1,5 6,5 2,6 5,6 3,7 4,7 3,3 4,4'},
   'Self-play + search':  {blocks:'3,0 4,0 3,1 4,1 0,3 1,3 6,3 7,3 0,4 1,4 6,4 7,4 3,7 4,7 3,6 4,6 2,2 5,2 2,5 5,5 3,3 4,3 3,4 4,4'},
   'Engine distillation': {blocks:'3,0 4,0 2,1 3,1 4,1 5,1 0,2 1,2 6,2 7,2 0,3 7,3 0,4 7,4 0,5 1,5 6,5 7,5 2,6 3,6 4,6 5,6 3,7 4,7 3,3 4,3 3,4 4,4'},
+  // a magnifying glass: the experiments look inside the search
+  'Search experiment':   {blocks:'2,0 3,0 4,0 1,1 5,1 0,2 6,2 0,3 6,3 0,4 6,4 1,5 5,5 2,6 3,6 4,6 5,6 6,7 7,7'},
   'Outside engine':      {blocks:'0,2 1,3 2,4 3,2 4,2 5,4 6,3 7,2 0,5 1,5 2,5 3,5 4,5 5,5 6,5 7,5 0,6 1,6 2,6 3,6 4,6 5,6 6,6 7,6'},
 };
 /* Portrait file for a character, or '' when it has not been drawn yet:
@@ -2518,8 +2525,10 @@ function fighterHtml(agentName,isRedSide,isYou){
    figure stays underneath for the examiner who wants it. The tier is a
    label, because that is the honest resolution of these numbers: they come
    from a few hundred games, not from a rating pool. */
-const TIERS=[[1400,1,'LEARNING'],[1550,2,'STEADY'],[1650,3,'SHARP'],
-             [1800,4,'STRONG'],[Infinity,5,'MASTER']];
+// Cut on the joint-league scale (Random = 1500), so each tier matches the
+// "level" the server gives the same agent.
+const TIERS=[[1550,1,'LEARNING'],[1700,2,'STEADY'],[1800,3,'SHARP'],
+             [2000,4,'STRONG'],[Infinity,5,'MASTER']];
 /* An agent with no rated Elo (Minimax d1 and d3) still has a level, and its
    card used to lose the whole strength block for want of a number. The pips
    then come from the level and the line under them says the Elo is not rated,
@@ -2585,15 +2594,24 @@ const LEVEL_WORD={1:'Easiest',2:'Easy',3:'Tough',4:'Hard',5:'Hardest'};
    is this one", and a ladder answers that by its shape alone. So the ORDER ON
    SCREEN is sorted and the data underneath is left as it is.
 
-   Agents on the same Elo (the three Minimax depths all measured ~1460) keep
-   their original order, which is increasing depth — the sort is stable. */
+   Agents on the same Elo keep their original order; the sort is stable. */
 const eloOf=c=>{ const n=parseInt(String(c&&c.elo||'').replace(/[^0-9]/g,'').slice(0,4),10);
   return isFinite(n)?n:0; };
+/* League players first, weakest to strongest by league Elo; then the search
+   experiments, which were never in the league and so have no Elo to sort by.
+   They keep the server's order: the full search first, then each arm that
+   takes one part of it away. */
+const isExperiment=c=>!!(c&&c.group==='experiment');
 function rosterOrder(sel){
   return [...sel.options].map((o,i)=>({name:o.value,i}))
-    .sort((a,b)=>(eloOf(agentChars[a.name])-eloOf(agentChars[b.name]))||(a.i-b.i))
+    .sort((a,b)=>{
+      const ca=agentChars[a.name], cb=agentChars[b.name];
+      return (isExperiment(ca)-isExperiment(cb))
+        || (isExperiment(ca)?0:eloOf(ca)-eloOf(cb)) || (a.i-b.i); })
     .map(o=>o.name);
 }
+const ROSTER_SUB='Eight players, from a distracted teenager to a master nobody beats, '
+  +'then five bots from the search experiments. Pick one to start the game.';
 function levelHtml(c){
   const n=+c.level||0; if(!n) return '';
   let pips=''; for(let i=1;i<=5;i++) pips+=`<i class="${i<=n?'on':''}"></i>`;
@@ -2608,7 +2626,8 @@ function showOppWhy(name){
   if(humanMode && !oppChosen && !name){
     $('oppWhy').innerHTML='<b>Choose your opponent.</b><span class="story">'
       +'Eight of them, from a teenager who is not looking at the board to the '
-      +'engine nobody beats. Point at one to read who they are.</span>';
+      +'engine nobody beats, and five bots from the search experiments. '
+      +'Point at one to read who they are.</span>';
     return;
   }
   const c=agentChars[name]||{};
@@ -2669,8 +2688,18 @@ function openRoster(selectId,title,sub){
   subEl.textContent=sub||'';
   subEl.hidden=!sub;
   grid.innerHTML='';
+  let headed=false;
   rosterOrder(sel).forEach(name=>{
     const c=agentChars[name]||{};
+    if(isExperiment(c) && !headed){
+      headed=true;
+      const h=document.createElement('div');
+      h.className='rgroup';
+      h.innerHTML='<b>The search experiments</b><span>The same imitation network as '
+        +'the experiments, with search on top. The first plays the full search; each '
+        +'of the others has one part of it taken away. Not rated in the league.</span>';
+      grid.appendChild(h);
+    }
     const b=document.createElement('button');
     b.className='rcard'+(name===sel.value?' on':'');
     b.innerHTML=faceHtml(c,'#1b1b2b')
@@ -2705,7 +2734,7 @@ $('roster').addEventListener('click',e=>{ if(e.target===$('roster')) closeRoster
 function pickFor(side){
   if(humanMode){
     if(humanSide===side) return;                 // that tile is you
-    openRoster('oppSel','Choose your opponent','Eight players, from a distracted teenager to a master nobody beats. Pick one to start the game.');
+    openRoster('oppSel','Choose your opponent',ROSTER_SUB);
   } else {
     openRoster(side==='red'?'redSel':'blackSel',
       side==='red'?'Choose Red':'Choose Black',
@@ -2844,7 +2873,7 @@ function setMode(human){
     oppChosen=false; $('oppSel').selectedIndex=-1;
     renderOppGrid(); renderVersus(); renderStartBtn();
     say('Choose who you are playing against.');
-    openRoster('oppSel','Choose your opponent','Eight players, from a distracted teenager to a master nobody beats. Pick one to start the game.');
+    openRoster('oppSel','Choose your opponent',ROSTER_SUB);
   } else {
     say('Pick two models and press Play.');
   }
@@ -2897,7 +2926,7 @@ $('humanStartBtn').addEventListener('click',()=>{
   // while a game is running this button is the way back to the setup, which is
   // the only honest way to change side or opponent mid-game
   if($('humanControls').classList.contains('locked')){ soundUI(); setMode(true); return; }
-  if(!oppChosen){ soundUI(); openRoster('oppSel','Choose your opponent','Eight players, from a distracted teenager to a master nobody beats. Pick one to start the game.'); return; }
+  if(!oppChosen){ soundUI(); openRoster('oppSel','Choose your opponent',ROSTER_SUB); return; }
   beginHumanGame(null);
 });
 
@@ -2967,7 +2996,7 @@ grid.addEventListener('click', async(e)=>{
      was preselected. Now the reach is what opens the roster. */
   if(humanMode && !oppChosen && !humanSessionId){
     soundUI(); say('Choose who you are playing against.');
-    openRoster('oppSel','Choose your opponent','Eight players, from a distracted teenager to a master nobody beats. Pick one to start the game.');
+    openRoster('oppSel','Choose your opponent',ROSTER_SUB);
     return;
   }
   if(humanMode && !humanSessionId && !awaitingMove){
