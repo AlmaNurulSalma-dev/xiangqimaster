@@ -1043,8 +1043,28 @@ missed-mate failure is present. Against the Courier (`minimax_d1`) it won 7, dre
 every draw by repetition, but a mate in one was available in only 2 of those 11 draws; in the
 rest its root value averaged between -0.62 and +0.88, so those are positions it had not yet won,
 not won positions it failed to finish. Most of the Seer's draws against stronger agents are
-therefore **not** explained by this mechanism. Not checked: the Seer at the demo's 48
-simulations, and its draws against the other league agents. Nothing was changed: fixing it (a bonus for
+therefore **not** explained by this mechanism. **Follow-up the same day: the two open checks.** Scratch replays again, seeded, not the
+league's games; material is a rough count (advisor and elephant 2, horse 4, cannon 4.5, chariot
+9, soldier 1) and "ahead" or "behind" means a difference of at least 8 at the end.
+
+| Seer setting, opponent | Games | Seer W/D/L | Draws: Seer ahead / level / behind | Mate in one taken |
+|---|---|---|---|---|
+| 48 sims, Random | 20 | 16 / 4 / 0 | 4 / 0 / 0 | 16 of 198 |
+| 48 sims, minimax_d1 | 20 | 7 / 11 / 2 | 1 / 5 / 5 | 9 of 16 |
+| 100 sims, minimax_d2 | 12 | 0 / 12 / 0 | 0 / 4 / 8 | none available |
+| 100 sims, il_human | 12 | 2 / 9 / 1 | 1 / 4 / 4 | 2 of 5 |
+| 100 sims, distill_big | 12 | 3 / 8 / 1 | 2 / 5 / 1 | 2 of 5 |
+
+Every draw was by threefold repetition. **At the demo's 48 simulations the missed-mate failure is
+worse than at 100**: against Random the Seer took 8% of its mates in one (16 of 198), against 20%
+(18 of 91) at 100, and drew 4 won games rather than 2. **Against the league agents it explains
+almost none of the draws**: of 40 draws, the Seer was clearly ahead in 4, and a mate in one was
+on the board in only 1 of those. The rest end level or with the Seer behind, so in many it is the
+opponent that failed to convert (against minimax_d2 the Seer was behind in 8 of 12). Two further
+observations, not followed up: the Seer's network often reads clearly winning while behind on this
+material count (for example +0.77 at 32.5 against 48), so its value head may be optimistic; and
+minimax and the imitation agents also repeat rather than convert, so the high draw rates are
+largely a property of this pool, in which no non-engine agent reliably finishes a game. Nothing was changed: fixing it (a bonus for
 shorter wins, or repetition in the tree) would change agents the league has already rated.
 
 **Applied.** The thirteen demo cards (`webapp/server.py`) now carry these ratings, rounded,
