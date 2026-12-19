@@ -1,0 +1,17 @@
+agent,paradigm,elo,elo_ci95,score,games
+pikafish_d8,engine_anchor,2498.2,74.9,0.983,1250
+search_value_zero,search_experiment,1954.8,27.0,0.693,750
+minimax_d3,classical_search,1945.4,20.9,0.695,1250
+search_value_noise,search_experiment,1889.5,25.6,0.62,750
+search_full,search_experiment,1886.6,25.6,0.617,750
+search_top1,search_experiment,1862.2,25.3,0.587,750
+il_human,imitation,1830.7,19.4,0.564,1250
+mcts_v2,selfplay_rl_search,1826.2,19.4,0.558,1250
+minimax_d2,classical_search,1797.0,19.3,0.522,1250
+distill_big,engine_distillation,1743.0,19.3,0.453,1250
+distill_small,engine_distillation,1726.3,19.4,0.432,1250
+minimax_d1,classical_search,1660.8,20.2,0.351,1250
+search_uniform,search_experiment,1640.8,26.8,0.314,750
+il_then_ppo,imitation_then_rl,1602.9,21.4,0.283,1250
+ppo_scratch,selfplay_rl,1601.1,21.4,0.281,1250
+random,floor,1500.0,25.1,0.179,1250

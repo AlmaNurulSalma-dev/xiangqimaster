@@ -1,0 +1,113 @@
+{
+  "agents": [
+    "random",
+    "minimax_d1",
+    "minimax_d2",
+    "minimax_d3",
+    "il_human",
+    "ppo_scratch",
+    "il_then_ppo",
+    "mcts_v2",
+    "distill_small",
+    "distill_big",
+    "pikafish_d8",
+    "search_full",
+    "search_top1",
+    "search_uniform",
+    "search_value_zero",
+    "search_value_noise"
+  ],
+  "paradigms": {
+    "random": "floor",
+    "minimax_d1": "classical_search",
+    "minimax_d2": "classical_search",
+    "minimax_d3": "classical_search",
+    "il_human": "imitation",
+    "ppo_scratch": "selfplay_rl",
+    "il_then_ppo": "imitation_then_rl",
+    "mcts_v2": "selfplay_rl_search",
+    "distill_small": "engine_distillation",
+    "distill_big": "engine_distillation",
+    "pikafish_d8": "engine_anchor",
+    "search_full": "search_experiment",
+    "search_top1": "search_experiment",
+    "search_uniform": "search_experiment",
+    "search_value_zero": "search_experiment",
+    "search_value_noise": "search_experiment"
+  },
+  "meta": {
+    "random": {},
+    "minimax_d1": {
+      "depth": 1
+    },
+    "minimax_d2": {
+      "depth": 2
+    },
+    "minimax_d3": {
+      "depth": 3
+    },
+    "il_human": {
+      "checkpoint": "results/checkpoints\\il_agent2_phase1.pt"
+    },
+    "ppo_scratch": {
+      "checkpoint": "results/checkpoints\\ppo_agent1_selfplay.zip"
+    },
+    "il_then_ppo": {
+      "checkpoint": "results/checkpoints\\ppo_agent2_selfplay.zip"
+    },
+    "mcts_v2": {
+      "checkpoint": "results/checkpoints\\mcts_agent3_v2.best.pt",
+      "n_simulations": 100
+    },
+    "distill_small": {
+      "checkpoint": "results/checkpoints\\distill_pikafish.pt",
+      "channels": 64,
+      "num_blocks": 10
+    },
+    "distill_big": {
+      "checkpoint": "results/checkpoints\\distill_big.pt",
+      "channels": 128,
+      "num_blocks": 15
+    },
+    "pikafish_d8": {
+      "depth": 8,
+      "exe": "engines/pikafish/extracted/Pikafish-Windows-x86-64-universal.exe"
+    },
+    "search_full": {
+      "arm": "full",
+      "character": "The Scholar",
+      "checkpoint": "results/checkpoints/il_dedup_phase1.pt",
+      "n_simulations": 48
+    },
+    "search_top1": {
+      "arm": "top1",
+      "character": "The Stubborn One",
+      "checkpoint": "results/checkpoints/il_dedup_phase1.pt",
+      "n_simulations": 48
+    },
+    "search_uniform": {
+      "arm": "uniform",
+      "character": "The Wanderer",
+      "checkpoint": "results/checkpoints/il_dedup_phase1.pt",
+      "n_simulations": 48
+    },
+    "search_value_zero": {
+      "arm": "value_zero",
+      "character": "The Dreamer",
+      "checkpoint": "results/checkpoints/il_dedup_phase1.pt",
+      "n_simulations": 48
+    },
+    "search_value_noise": {
+      "arm": "value_noise",
+      "character": "The Gambler",
+      "checkpoint": "results/checkpoints/il_dedup_phase1.pt",
+      "n_simulations": 48
+    }
+  },
+  "games_per_new_pair": 50,
+  "league_pairs": "reused from results/league/pairs.jsonl",
+  "opening_random_plies": 6,
+  "anchor": "random",
+  "anchor_rating": 1500.0,
+  "written_at": "2026-12-18T20:17:58"
+}
