@@ -1,0 +1,300 @@
+{
+  "opset": 17,
+  "input": {
+    "name": "board",
+    "shape": [
+      "N",
+      14,
+      10,
+      9
+    ],
+    "dtype": "float32"
+  },
+  "outputs": {
+    "logits": [
+      "N",
+      2086
+    ],
+    "value": [
+      "N",
+      1
+    ]
+  },
+  "frames": "input is player-relative (rotated 180 deg when Black to move); logit i scores action_space.json[i] in ABSOLUTE board coordinates",
+  "models": [
+    {
+      "id": "il_human",
+      "character": "The Copyist",
+      "version": "v1",
+      "checkpoint": "il_agent2_phase1.pt",
+      "checkpoint_sha256": "4f0ed1bea73f91e2e74fabb28ae91f86ec1201ce0e85cb70565aef92ad21b3ef",
+      "league_name": "il_human",
+      "family": "PolicyValueNetwork",
+      "channels": 64,
+      "num_blocks": 10,
+      "parameters": 1149349,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/il_human.onnx",
+          "bytes": 4705946,
+          "sha256": "f4a4b2d2ea2809cde1752e4008320f0c19b615185b0eedafaad494a70572cef7"
+        },
+        "int8": {
+          "path": "models/il_human.int8.onnx",
+          "bytes": 3508962,
+          "sha256": "bced8a8d08e8b18f0ee777225c63535effcf947722a095fce3767ee0606aff9f"
+        }
+      }
+    },
+    {
+      "id": "il_dedup",
+      "character": "The Copyist",
+      "version": "dedup",
+      "checkpoint": "il_dedup_phase1.pt",
+      "checkpoint_sha256": "0a8d41d2888a46de0eff78042a0bb5f917648cdb682a25dbf0728b4422f9ddce",
+      "league_name": null,
+      "family": "PolicyValueNetwork",
+      "channels": 64,
+      "num_blocks": 10,
+      "parameters": 1149349,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/il_dedup.onnx",
+          "bytes": 4705946,
+          "sha256": "cb6f8c0aa03c2a58b24ae4797d893c91e24375bcc2bb385225316188fd0a1fce"
+        },
+        "int8": {
+          "path": "models/il_dedup.int8.onnx",
+          "bytes": 3508962,
+          "sha256": "e5fbce028f531415a93548023887078f3517520ccad309e204022832fd127816"
+        }
+      }
+    },
+    {
+      "id": "mcts_v1",
+      "character": "The Seer",
+      "version": "v1",
+      "checkpoint": "mcts_agent3.pt",
+      "checkpoint_sha256": "348aca84d28387e9f3455a1b75e6ec7ca6e4f2eef3e4d9bde1e88625f92d7f67",
+      "league_name": null,
+      "family": "PolicyValueNetwork",
+      "channels": 64,
+      "num_blocks": 10,
+      "parameters": 1149349,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/mcts_v1.onnx",
+          "bytes": 4705946,
+          "sha256": "76f0c8047a81a4c2a18240594fbc1d16f3434fccc03019056c1c4fc83bb853a9"
+        },
+        "int8": {
+          "path": "models/mcts_v1.int8.onnx",
+          "bytes": 3508962,
+          "sha256": "c6ee6ea355fa06eb8ed7296c664841c0c61c541b37063fd000d1f4fd6f6dce31"
+        }
+      }
+    },
+    {
+      "id": "mcts_v2",
+      "character": "The Seer",
+      "version": "v2",
+      "checkpoint": "mcts_agent3_v2.best.pt",
+      "checkpoint_sha256": "f53075758b3006c877328d13a2b3526a9a0bfb34060fed75d06836f77452249c",
+      "league_name": "mcts_v2",
+      "family": "PolicyValueNetwork",
+      "channels": 64,
+      "num_blocks": 10,
+      "parameters": 1149349,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/mcts_v2.onnx",
+          "bytes": 4705946,
+          "sha256": "96df7a741ca973a83025e11a1b47bac6e26170960f5c770f256d031fd2655776"
+        },
+        "int8": {
+          "path": "models/mcts_v2.int8.onnx",
+          "bytes": 3508962,
+          "sha256": "dfb19ef16e40eb0562a26eb352b49af023af8208c978b0047bdb69673cef39dd"
+        }
+      }
+    },
+    {
+      "id": "distill_small",
+      "character": "The Understudy",
+      "version": "small",
+      "checkpoint": "distill_pikafish.pt",
+      "checkpoint_sha256": "6c4b668fde0f33b0796fe19fb267a259c574e9e6706f2c4297bbad2f779c2512",
+      "league_name": "distill_small",
+      "family": "PolicyValueNetwork",
+      "channels": 64,
+      "num_blocks": 10,
+      "parameters": 1149349,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/distill_small.onnx",
+          "bytes": 4705946,
+          "sha256": "6f6c755d47626c64d30082db22c9eadc820272ed0439d43ee25460dbf1d0591f"
+        },
+        "int8": {
+          "path": "models/distill_small.int8.onnx",
+          "bytes": 3508962,
+          "sha256": "c3177c95fd32d4502e6396bd6b95ec5a68bab1ac5754ce24e8333adb81f84620"
+        }
+      }
+    },
+    {
+      "id": "distill_big",
+      "character": "The Understudy",
+      "version": "big",
+      "checkpoint": "distill_big.pt",
+      "checkpoint_sha256": "9db32cea7942bad1e7fa30d5f9f603f532b662745b87c073ed40a099539ea1bf",
+      "league_name": "distill_big",
+      "family": "PolicyValueNetwork",
+      "channels": 128,
+      "num_blocks": 15,
+      "parameters": 4849253,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/distill_big.onnx",
+          "bytes": 19542876,
+          "sha256": "1707b1e9f591036ea5b17d21a43b0f490b3436f0d62b470f52c0e51d02247399"
+        },
+        "int8": {
+          "path": "models/distill_big.int8.onnx",
+          "bytes": 18345914,
+          "sha256": "d9424ea9efa92d9f469438c1f879182d981c746b43b8d2899526908dd12b38ce"
+        }
+      }
+    },
+    {
+      "id": "ppo1",
+      "character": "PPO agent 1",
+      "version": "v1",
+      "checkpoint": "ppo_agent1.zip",
+      "checkpoint_sha256": "8463bb9a9257fb646bdaf3e94dd8c135678ce093e0c421d15b56f67c14bd0567",
+      "league_name": null,
+      "family": "MaskablePPO",
+      "channels": 64,
+      "num_blocks": 10,
+      "features_dim": 256,
+      "parameters": 2399719,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/ppo1.onnx",
+          "bytes": 9733354,
+          "sha256": "128a4ec64a1a483c6af1893468ca2255be8fd34892179ee131ac8d20e54e7926"
+        },
+        "int8": {
+          "path": "models/ppo1.int8.onnx",
+          "bytes": 4783230,
+          "sha256": "939f1d13c38ed517af1d9f886194149215aaf6cc3a365c40eface92345473b88"
+        }
+      }
+    },
+    {
+      "id": "ppo1_selfplay",
+      "character": "PPO agent 1",
+      "version": "self-play",
+      "checkpoint": "ppo_agent1_selfplay.zip",
+      "checkpoint_sha256": "7be66e5ba9c57fe609dc82425b856b1fe29811e0116ec58e245bf7d1065c3651",
+      "league_name": "ppo_scratch",
+      "family": "MaskablePPO",
+      "channels": 64,
+      "num_blocks": 10,
+      "features_dim": 256,
+      "parameters": 2399719,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/ppo1_selfplay.onnx",
+          "bytes": 9733354,
+          "sha256": "d8ffed0d68dea504788e03eb24e8410dadc8a2a35208a730bfa7e0eb8716ce7e"
+        },
+        "int8": {
+          "path": "models/ppo1_selfplay.int8.onnx",
+          "bytes": 4783230,
+          "sha256": "ed6a9b96762f865b6ea5a692cf78117a1da4230031abd5f3bc2cbe15b2c5fb73"
+        }
+      }
+    },
+    {
+      "id": "ppo2",
+      "character": "PPO agent 2",
+      "version": "v1",
+      "checkpoint": "ppo_agent2.zip",
+      "checkpoint_sha256": "abac2d755acf8e27c81536cf61a0541272b09882c671c295f9b1115174a45a06",
+      "league_name": null,
+      "family": "MaskablePPO",
+      "channels": 64,
+      "num_blocks": 10,
+      "features_dim": 256,
+      "parameters": 2399719,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/ppo2.onnx",
+          "bytes": 9733354,
+          "sha256": "22fcee02b2b40477a83ab5f74db36fad5747b174cd77e8dcd88ed37d6a08002b"
+        },
+        "int8": {
+          "path": "models/ppo2.int8.onnx",
+          "bytes": 4783230,
+          "sha256": "2e4e8d95736ef6e2386d3078b6fd531641f54c4360986ffa79cdf647bd7ba19e"
+        }
+      }
+    },
+    {
+      "id": "ppo2_selfplay",
+      "character": "PPO agent 2",
+      "version": "self-play",
+      "checkpoint": "ppo_agent2_selfplay.zip",
+      "checkpoint_sha256": "830d50e8ca28b0bce80e30c0353890f10031fee14bb3024ad168555de144dba0",
+      "league_name": "il_then_ppo",
+      "family": "MaskablePPO",
+      "channels": 64,
+      "num_blocks": 10,
+      "features_dim": 256,
+      "parameters": 2399719,
+      "opset": {
+        "ai.onnx": 17
+      },
+      "files": {
+        "fp32": {
+          "path": "models/ppo2_selfplay.onnx",
+          "bytes": 9733354,
+          "sha256": "cf5724b33e371c95263d140ed55c6e38bc81941c11e527b424a56042c8f602ec"
+        },
+        "int8": {
+          "path": "models/ppo2_selfplay.int8.onnx",
+          "bytes": 4783230,
+          "sha256": "2436baf45cca827bc0c44d2036a8acad4025ddc8d730938ab11e70025c07abd2"
+        }
+      }
+    }
+  ]
+}

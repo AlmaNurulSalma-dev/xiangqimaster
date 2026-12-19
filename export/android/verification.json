@@ -1,0 +1,133 @@
+{
+  "tolerance": 0.0001,
+  "models": [
+    {
+      "id": "il_human",
+      "positions": 20,
+      "fp32_max_abs_logits": 4.1961669921875e-05,
+      "fp32_max_abs_value": 1.6689300537109375e-06,
+      "agent_move_agreement": 20,
+      "int8_max_abs_logits": 1.0848522186279297,
+      "int8_max_abs_value": 0.015980318188667297,
+      "int8_move_agreement": 20,
+      "fp32_pass": true,
+      "int8_pass": true
+    },
+    {
+      "id": "il_dedup",
+      "positions": 20,
+      "fp32_max_abs_logits": 5.340576171875e-05,
+      "fp32_max_abs_value": 1.6614794731140137e-06,
+      "agent_move_agreement": 20,
+      "int8_max_abs_logits": 0.8454170227050781,
+      "int8_max_abs_value": 0.015289723873138428,
+      "int8_move_agreement": 18,
+      "fp32_pass": true,
+      "int8_pass": false
+    },
+    {
+      "id": "mcts_v1",
+      "positions": 20,
+      "fp32_max_abs_logits": 4.9591064453125e-05,
+      "fp32_max_abs_value": 2.9802322387695312e-06,
+      "agent_move_agreement": 20,
+      "int8_max_abs_logits": 0.9142379760742188,
+      "int8_max_abs_value": 0.022782757878303528,
+      "int8_move_agreement": 14,
+      "fp32_pass": true,
+      "int8_pass": false
+    },
+    {
+      "id": "mcts_v2",
+      "positions": 20,
+      "fp32_max_abs_logits": 6.4849853515625e-05,
+      "fp32_max_abs_value": 2.7120113372802734e-06,
+      "agent_move_agreement": 20,
+      "int8_max_abs_logits": 1.1973724365234375,
+      "int8_max_abs_value": 0.01874181628227234,
+      "int8_move_agreement": 16,
+      "fp32_pass": true,
+      "int8_pass": false
+    },
+    {
+      "id": "distill_small",
+      "positions": 20,
+      "fp32_max_abs_logits": 5.340576171875e-05,
+      "fp32_max_abs_value": 1.817941665649414e-06,
+      "agent_move_agreement": 20,
+      "int8_max_abs_logits": 1.3482208251953125,
+      "int8_max_abs_value": 0.008583307266235352,
+      "int8_move_agreement": 18,
+      "fp32_pass": true,
+      "int8_pass": false
+    },
+    {
+      "id": "distill_big",
+      "positions": 20,
+      "fp32_max_abs_logits": 3.0517578125e-05,
+      "fp32_max_abs_value": 7.152557373046875e-07,
+      "agent_move_agreement": 20,
+      "int8_max_abs_logits": 1.3100471496582031,
+      "int8_max_abs_value": 0.005870819091796875,
+      "int8_move_agreement": 16,
+      "fp32_pass": true,
+      "int8_pass": false
+    },
+    {
+      "id": "ppo1",
+      "positions": 20,
+      "fp32_max_abs_logits": 1.9073486328125e-06,
+      "fp32_max_abs_value": 5.960464477539063e-08,
+      "agent_move_agreement": 20,
+      "sb3_max_abs_logsoftmax": 2.384185791015625e-06,
+      "sb3_max_abs_value": 5.960464477539063e-08,
+      "int8_max_abs_logits": 0.012493610382080078,
+      "int8_max_abs_value": 0.004718661308288574,
+      "int8_move_agreement": 20,
+      "fp32_pass": true,
+      "int8_pass": true
+    },
+    {
+      "id": "ppo1_selfplay",
+      "positions": 20,
+      "fp32_max_abs_logits": 1.9073486328125e-06,
+      "fp32_max_abs_value": 1.043081283569336e-07,
+      "agent_move_agreement": 20,
+      "sb3_max_abs_logsoftmax": 1.9073486328125e-06,
+      "sb3_max_abs_value": 1.043081283569336e-07,
+      "int8_max_abs_logits": 0.011848241090774536,
+      "int8_max_abs_value": 0.006369590759277344,
+      "int8_move_agreement": 20,
+      "fp32_pass": true,
+      "int8_pass": true
+    },
+    {
+      "id": "ppo2",
+      "positions": 20,
+      "fp32_max_abs_logits": 1.9073486328125e-06,
+      "fp32_max_abs_value": 8.940696716308594e-08,
+      "agent_move_agreement": 20,
+      "sb3_max_abs_logsoftmax": 1.9073486328125e-06,
+      "sb3_max_abs_value": 8.940696716308594e-08,
+      "int8_max_abs_logits": 0.01204061508178711,
+      "int8_max_abs_value": 0.006723940372467041,
+      "int8_move_agreement": 20,
+      "fp32_pass": true,
+      "int8_pass": true
+    },
+    {
+      "id": "ppo2_selfplay",
+      "positions": 20,
+      "fp32_max_abs_logits": 3.0994415283203125e-06,
+      "fp32_max_abs_value": 1.6391277313232422e-07,
+      "agent_move_agreement": 20,
+      "sb3_max_abs_logsoftmax": 2.86102294921875e-06,
+      "sb3_max_abs_value": 1.6391277313232422e-07,
+      "int8_max_abs_logits": 0.137681245803833,
+      "int8_max_abs_value": 0.011341944336891174,
+      "int8_move_agreement": 20,
+      "fp32_pass": true,
+      "int8_pass": true
+    }
+  ]
+}

@@ -78,6 +78,48 @@ def available_agents() -> list[str]:
 AGENT_NAMES: list[str] = available_agents()
 
 
+# ─── Extra agents: the other checkpoints, for the Android client ───────────
+# The web demo's roster is AGENT_NAMES and stays exactly as it is. These are
+# the remaining trained checkpoints, offered over the API so the Android app's
+# "Online AI" mode can play every model it ships (docs/XiangqiMaster_Android_
+# Requirements.md §4b). Each is a second version of a character already on the
+# roster, or one of the two PPO agents.
+def _ck(name: str) -> str:
+    return os.path.join(_ROOT, "results", "checkpoints", name)
+
+
+_EXTRA_NEURAL = {                      # display name -> PolicyValueNetwork checkpoint
+    "MCTS v1": _ck("mcts_agent3.pt"),
+    "Distill (big)": _ck("distill_big.pt"),
+    "IL (dedup)": _ck("il_dedup_phase1.pt"),
+}
+_EXTRA_PPO = {                         # display name -> MaskablePPO checkpoint
+    "PPO 1 (vs random)": _ck("ppo_agent1.zip"),
+    "PPO 1 (self-play)": _ck("ppo_agent1_selfplay.zip"),
+    "PPO 2 (vs random)": _ck("ppo_agent2.zip"),
+    "PPO 2 (self-play)": _ck("ppo_agent2_selfplay.zip"),
+}
+
+#: Extra agents available on this machine (not shown in the web roster).
+EXTRA_AGENT_NAMES: list[str] = [
+    n for n, p in {**_EXTRA_NEURAL, **_EXTRA_PPO}.items() if os.path.exists(p)
+]
+#: Every agent the API accepts.
+ALL_AGENT_NAMES: list[str] = AGENT_NAMES + EXTRA_AGENT_NAMES
+
+
+def _load_any_pv(path: str):
+    """A PolicyValueNetwork at whatever size the checkpoint was trained at."""
+    from src.export.android import pv_architecture, pv_state_dict
+    from src.models.network import PolicyValueNetwork
+
+    sd = pv_state_dict(path)
+    channels, blocks = pv_architecture(sd)
+    net = PolicyValueNetwork(channels=channels, num_blocks=blocks)
+    net.load_state_dict(sd)
+    return net.eval()
+
+
 def make_agent(name: str, *, mcts_sims: int = 100, varied: bool = False) -> BaseAgent:
     """Instantiate an agent by its display name.
 
@@ -112,6 +154,23 @@ def make_agent(name: str, *, mcts_sims: int = 100, varied: bool = False) -> Base
             arm=EXPERIMENT_ARMS[name], n_simulations=mcts_sims, name=name,
             deterministic=not varied,
         )
+    if name in _EXTRA_PPO:
+        from src.training.ppo_train import load_ppo_agent
+
+        return load_ppo_agent(_EXTRA_PPO[name], name=name, deterministic=not varied)
+    if name in _EXTRA_NEURAL:
+        net = _load_any_pv(_EXTRA_NEURAL[name])
+        if name == "MCTS v1":
+            from dashboard.components.experiment_agents import (
+                LockedMCTSAgent as MCTSAgent,
+            )
+
+            return MCTSAgent(
+                net, n_simulations=mcts_sims, name=name, deterministic=not varied,
+            )
+        from src.agents.neural_agent import NeuralAgent
+
+        return NeuralAgent(net, name=name, device="cpu", deterministic=not varied)
     if name in _CKPTS:
         from src.training.imitation import load_network
 

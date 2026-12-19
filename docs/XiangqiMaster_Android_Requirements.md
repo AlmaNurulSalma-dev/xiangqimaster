@@ -115,7 +115,9 @@ submittable app exists early:
 - Export: `scripts/export_onnx.py` in the xiangqimaster repo — loads each `.pt` into `PolicyValueNetwork` (and the SB3 `.zip` via `PPO.load(...).policy`, wrap feature extractor + action head into one `nn.Module` with output logits 2086), exports opset 17, optional int8 dynamic quantization. Output to `app/src/main/assets/models/`.
 - Runtime: **ONNX Runtime Android** (`com.microsoft.onnxruntime:onnxruntime-android`), one shared `OrtEnvironment`, one session per model, loaded lazily on a background thread.
 - Expected speed (mid phone): single-inference agents ~5–20 ms; MCTS / IL+search ~1–3 s at 200 sims (sims = difficulty, plus a hard time cap).
-- APK size: ~40–55 MB fp32 with all models; use int8 (~4× smaller) if too big, or ship big variants (`distill_big`, `il_dedup`) as downloadable models fetched over HTTP on first use (another network feature).
+- APK size (measured, `export/android/manifest.json`): fp32 models total **~82 MB** — five 1.15M-param nets at 4.7 MB, `distill_big` 19.5 MB, four PPO policies at 9.7 MB. Ship fp32 for Tier 1 (The Copyist, 4.7 MB) and fetch the rest over HTTP on first use (another network feature).
+- **int8 is not a safe default.** Quantizing only the linear layers (the conv layers broke it) keeps 20/20 chosen moves for the four PPO nets and `il_human`, but only 14–18/20 for the other five, and saves little on them (4.7 → 3.5 MB). Results per model in `export/android/verification.json`. Use fp32 unless size forces otherwise.
+- Extra bots over HTTP: `/api/agents` returns `extraAgents` + `extraCharacters` (Seer v1, Understudy big, Copyist dedup, The Loner and The Dropout in vs-random / self-play versions). The web roster (`agents`) is unchanged.
 - **Pikafish on-device (stretch):** cross-compile Pikafish for `arm64-v8a` with the NDK, run it as a child process talking UCI over stdin/stdout from a worker Thread; the NNUE file is downloaded on first use. If this fails, The Old Man stays network-only — the app must not depend on it.
 
 **Shared rules:**

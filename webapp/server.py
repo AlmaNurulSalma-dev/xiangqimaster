@@ -37,7 +37,9 @@ _ROOT = os.path.abspath(os.path.join(_HERE, ".."))
 sys.path.insert(0, _ROOT)
 
 from dashboard.components.advantage import evaluate_snapshots  # noqa: E402
-from dashboard.components.agents_ui import AGENT_NAMES, make_agent  # noqa: E402
+from dashboard.components.agents_ui import (  # noqa: E402
+    AGENT_NAMES, ALL_AGENT_NAMES, EXTRA_AGENT_NAMES, make_agent,
+)
 from dashboard.components.game_playback import iter_game, record_game  # noqa: E402
 from src.environment import action_space, rules  # noqa: E402
 from src.environment.board import Board  # noqa: E402
@@ -175,6 +177,58 @@ _CHARACTERS = {
         "blurb": "He reads ahead like the Scholar, then decides who is winning by tossing a coin.",
         "persona": "Search experiment", "group": "experiment", "elo": None, "level": 2,
         "why": "Search with a value head that returns random numbers. Worse than no search: 63.1% approved.",
+    },
+}
+
+# Cards for the extra agents (agents_ui.EXTRA_AGENT_NAMES): the remaining
+# checkpoints, served for the Android client only. They are kept out of
+# _CHARACTERS on purpose, so the web roster — and the Chinese page, which
+# translates every _CHARACTERS card — stays exactly as it was. "version" names
+# the variant of a character already on the roster. An Elo is given only where
+# that exact checkpoint played in the joint league (elo_random1500.csv); "level"
+# then follows the same bands as the cards above. Never-rated agents get None.
+_EXTRA_CHARACTERS = {
+    "MCTS v1": {
+        "name": "The Seer", "nick": "Crouching Dragon", "version": "v1",
+        "blurb": "The Seer as he was the first summer in the park, before he learned to sit still.",
+        "persona": "Self-play + search", "elo": None, "level": None,
+        "why": "The first MCTS self-play run (20 iterations, fragmented training); v2 replaced it.",
+    },
+    "Distill (big)": {
+        "name": "The Understudy", "nick": "The Shadow", "version": "big",
+        "blurb": "The same boy, a few years on: he has watched the old man for longer and remembers more of it.",
+        "persona": "Engine distillation", "elo": "1754", "level": 3,
+        "why": "Taught by the engine like the Understudy, with a network four times larger (4.85M parameters).",
+    },
+    "IL (dedup)": {
+        "name": "The Copyist", "nick": "The Notebook", "version": "dedup",
+        "blurb": "The Copyist after he crossed out every game he had written down twice.",
+        "persona": "Imitation learning", "elo": None, "level": None,
+        "why": "Imitation learning on the de-duplicated games. The search experiments are built on this network.",
+    },
+    "PPO 1 (vs random)": {
+        "name": "The Loner", "nick": "Own Table", "version": "vs random",
+        "blurb": "He learned the game alone, at a folding table against a cousin who moved at random. Nobody ever showed him an opening.",
+        "persona": "Reinforcement learning", "elo": None, "level": None,
+        "why": "PPO from scratch, trained against a random opponent. No human games, no search.",
+    },
+    "PPO 1 (self-play)": {
+        "name": "The Loner", "nick": "Own Table", "version": "self-play",
+        "blurb": "Later he stopped waiting for the cousin and played both sides himself, evening after evening.",
+        "persona": "Reinforcement learning", "elo": "1603", "level": 2,
+        "why": "PPO from scratch, then self-play. No human games, no search.",
+    },
+    "PPO 2 (vs random)": {
+        "name": "The Dropout", "nick": "Torn Notebook", "version": "vs random",
+        "blurb": "He copied the Copyist's notebook for a while, then tore out the pages and went off to find his own moves.",
+        "persona": "Imitation, then RL", "elo": None, "level": None,
+        "why": "Starts from the imitation network, then PPO against a random opponent.",
+    },
+    "PPO 2 (self-play)": {
+        "name": "The Dropout", "nick": "Torn Notebook", "version": "self-play",
+        "blurb": "Now he practises only against himself, and the notebook's moves are fading from his hand.",
+        "persona": "Imitation, then RL", "elo": "1603", "level": 2,
+        "why": "Starts from the imitation network, then PPO self-play.",
     },
 }
 
@@ -368,7 +422,7 @@ def compare_position(moves: list, names: list[str]) -> dict:
     # distinct move once removes that distraction (and the duplicate work).
     scored: dict = {}
     for name in names:
-        if name not in AGENT_NAMES:
+        if name not in ALL_AGENT_NAMES:
             continue
         agent = _compare_agent(name)
         mask = action_space.legal_mask(board)
@@ -608,7 +662,7 @@ def start_human_game(human_side: str, ai_agent_name: str, varied: bool = False) 
     since Red always moves first in Xiangqi."""
     if human_side not in ("red", "black"):
         raise HumanMoveError("humanSide must be 'red' or 'black'")
-    if ai_agent_name not in AGENT_NAMES:
+    if ai_agent_name not in ALL_AGENT_NAMES:
         raise HumanMoveError(f"unknown agent: {ai_agent_name!r}")
 
     human_color = RED if human_side == "red" else -RED
@@ -874,7 +928,11 @@ class Handler(BaseHTTPRequestHandler):
                 "label": "Starting position", "is_mate": False,
             })
             characters = {name: _CHARACTERS[name] for name in AGENT_NAMES if name in _CHARACTERS}
-            self._json({"agents": AGENT_NAMES, "characters": characters, "start": start})
+            # extraAgents / extraCharacters: for the Android client; the web
+            # page reads only "agents" and "characters", so its roster is unchanged
+            extra = {n: _EXTRA_CHARACTERS[n] for n in EXTRA_AGENT_NAMES if n in _EXTRA_CHARACTERS}
+            self._json({"agents": AGENT_NAMES, "characters": characters, "start": start,
+                        "extraAgents": EXTRA_AGENT_NAMES, "extraCharacters": extra})
         elif route.startswith("/assets/"):
             self._send_asset(route)
         elif route == "/favicon.ico":
