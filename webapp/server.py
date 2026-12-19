@@ -339,6 +339,7 @@ def _network_opinion(agent, board, top_k: int = 3) -> dict | None:
     return {
         "top": [
             {"notation": _notate(action_space.index_to_move(int(i))),
+             "move": list(action_space.index_to_move(int(i))),
              "p": round(float(probs[i]), 4)}
             for i in order if probs[i] > 0
         ],
@@ -380,6 +381,17 @@ def compare_position(moves: list, names: list[str]) -> dict:
         ev = scored[move]
 
         opinion = _network_opinion(agent, board)
+        # Pikafish's score for each of the network's own top moves, so the
+        # page can show where search's choice sits in the network's ranking:
+        # the move-level pass@k result, on one position
+        if opinion:
+            for t in opinion["top"]:
+                tm = tuple(t["move"])
+                if tm not in scored:
+                    after = board.clone()
+                    after.apply_move(*tm)
+                    scored[tm] = evaluate_snapshots([after])[0]
+                t["redCp"] = scored[tm]["red_cp"]
         chosen = _notate(move)
         results.append({
             "agent": name,
@@ -636,10 +648,17 @@ def start_human_game(human_side: str, ai_agent_name: str, varied: bool = False) 
     }
 
 
-def human_move(session_id: str, fr: int, fc: int, tr: int, tc: int) -> dict:
+def human_move(session_id: str, fr: int, fc: int, tr: int, tc: int,
+               reply: bool = True) -> dict:
     """Apply one human move, validating legality, then let the session's AI
     reply if the game isn't over. Raises ``HumanMoveError`` on anything that
-    should be reported to the UI as a 400 rather than crash the server."""
+    should be reported to the UI as a 400 rather than crash the server.
+
+    With ``reply=False`` the AI does not move yet: the human's move comes back
+    scored on its own, so the page can show its verdict while the AI thinks,
+    and the page then asks for the reply with ``ai_reply``. Before this, the
+    verdict on your move arrived in the same response as the AI's reply and
+    was on screen for a quarter of a second."""
     with _SESSIONS_LOCK:
         sess = _SESSIONS.get(session_id)
     if sess is None:
@@ -663,6 +682,10 @@ def human_move(session_id: str, fr: int, fc: int, tr: int, tc: int) -> dict:
     game_over = frame["over"]
     frames = [frame]
 
+    if not reply and not game_over:
+        return {"sessionId": session_id, "frames": frames, "gameOver": False,
+                "legal": [], "awaitingReply": True}
+
     if not game_over:
         ai_frame, game_over = _play_ai_ply(session_id)
         if ai_frame is not None:
@@ -673,6 +696,24 @@ def human_move(session_id: str, fr: int, fc: int, tr: int, tc: int) -> dict:
         with _SESSIONS_LOCK:
             _SESSIONS.pop(session_id, None)
 
+    return {"sessionId": session_id, "frames": frames, "gameOver": game_over,
+            "legal": legal}
+
+
+def ai_reply(session_id: str) -> dict:
+    """The AI's move after ``human_move(..., reply=False)``."""
+    with _SESSIONS_LOCK:
+        sess = _SESSIONS.get(session_id)
+    if sess is None:
+        raise HumanMoveError("unknown or expired session")
+    if sess["board"].to_move != sess["ai_color"]:
+        raise HumanMoveError("it is not the AI's turn")
+    ai_frame, game_over = _play_ai_ply(session_id)
+    frames = [ai_frame] if ai_frame is not None else []
+    legal = [] if game_over else _legal_for_human(session_id)
+    if game_over:
+        with _SESSIONS_LOCK:
+            _SESSIONS.pop(session_id, None)
     return {"sessionId": session_id, "frames": frames, "gameOver": game_over,
             "legal": legal}
 
@@ -922,14 +963,17 @@ class Handler(BaseHTTPRequestHandler):
                     result = human_move(
                         req["sessionId"], int(req["fr"]), int(req["fc"]),
                         int(req["tr"]), int(req["tc"]),
+                        reply=req.get("reply", True) is not False,
                     )
+                elif action == "reply":
+                    result = ai_reply(req["sessionId"])
                 elif action == "undo":
                     result = undo_move(req["sessionId"])
                 elif action == "resign":
                     result = resign_game(req["sessionId"])
                 else:
                     raise HumanMoveError(
-                        "action must be 'start', 'move', 'undo' or 'resign'"
+                        "action must be 'start', 'move', 'reply', 'undo' or 'resign'"
                     )
             self._json(result)
         except HumanMoveError as exc:

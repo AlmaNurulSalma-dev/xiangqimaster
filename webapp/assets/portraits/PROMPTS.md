@@ -503,3 +503,216 @@ im.resize((128, 128), Image.BOX).quantize(colors=96).save("webapp/assets/portrai
 
 The file names are fixed by the front end (name without "The", lowercase, letters only):
 `scholar.png`, `stubbornone.png`, `wanderer.png`, `dreamer.png`, `gambler.png`.
+
+---
+
+## Your own picture: six more (added 19 December 2026)
+
+The player can now pick from seven drawn pictures, four plain figures, or upload their own.
+The lion dance (`you.png`) stays the default. The six below are the playful ones: each is a
+person (or a cat) who has wandered up to a park board, and each is funnier than the
+opponents on purpose, because the player is the one who came to have fun.
+
+They belong to the player's family, not the opponents', so they follow `you.png` rather than
+the fourteen: **a thin plain gold #e8c25a border**, one bright colour carrying the picture,
+and the same crop rules as everyone else: **completely flat single-colour background, no
+scenery; eyes on a line about 40% down from the top; head about one third of the frame
+width (the cat's head a little larger); shoulders cut by the bottom edge.** They are seen at
+52px in the picker and 136px on the matchup card, so the joke has to read at 52px: big
+shapes, one prop, high contrast.
+
+Paste the style block first, then one block below. One image per request.
+
+| Picture | File | The joke |
+|---|---|---|
+| Cat | `you-cat.png` | a cat that has climbed onto the board and claims a piece |
+| Farmer | `you-farmer.png` | came straight from the field, still holding a cabbage |
+| Winter coat | `you-winter.png` | so wrapped up for a northern winter only the eyes show |
+| Artist | `you-artist.png` | a painter with a wildly curling moustache |
+| Dancing auntie | `you-auntie.png` | the square-dance auntie, fan open, between songs |
+| Panda hoodie | `you-panda.png` | a student in a panda hoodie, ears up, very serious |
+
+### 15. Cat (`you-cat.png`)
+
+> A plump orange tabby cat sitting upright behind a street xiangqi board, seen as a
+> head-and-shoulders bust like the other portraits, with big round green eyes, chunky
+> square-cut stripes in copper #b06a3b and straw #d9b96a, a white chest and white
+> whiskers drawn as single bold pixel lines. One front paw is raised and resting firmly on
+> top of a single round wooden xiangqi piece, the piece plain wood with a solid red blob
+> on it, no readable character; the cat looks straight at the viewer with a smug,
+> unbothered expression, as if the piece is now its piece. One ear is slightly bent. A
+> tiny cinnabar red #e23b2e collar with a round gold bell. Completely flat single-colour
+> background in deep jade green #2f9e6b, no scenery, no objects, no furniture. The cat's
+> eyes sit on a horizontal line about 40% down from the top; the head fills a little more
+> than one third of the frame width; the body is cut off by the bottom edge. Thin plain
+> rectangular border in gold #e8c25a, one colour, no ornament. Hard square pixels, no
+> anti-aliasing, no gradient. No lettering anywhere. Mood: proud, funny, the board belongs
+> to the cat now.
+
+### 16. Farmer (`you-farmer.png`)
+
+> A sun-browned farmer of about fifty with a wide toothy grin and deep smile lines, wearing
+> a big round conical straw hat in straw #d9b96a tipped back on the head, a faded blue
+> #3b5bdb work jacket with rolled sleeves and a white towel around the neck. Under one arm
+> he carries a huge green cabbage, drawn big and bold so it reads at a glance, a few clods
+> of earth still on its roots; in the other hand, raised by his cheek, a single round
+> wooden xiangqi piece with a solid red blob on it, no readable character. A smear of mud
+> on one cheek. He looks delighted, as if he has run over from the field to play one quick
+> game. Completely flat single-colour background in pale rice-paper cream #f4ecd8, no
+> scenery, no field, no objects other than the cabbage. Eyes on a horizontal line about 40%
+> down from the top; head about one third of the frame width; shoulders cut off by the
+> bottom edge. Thin plain rectangular border in gold #e8c25a, one colour, no ornament. Hard
+> square pixels, no anti-aliasing, no gradient. No lettering anywhere. Mood: warm,
+> cheerful, a little muddy.
+
+### 17. Winter coat (`you-winter.png`)
+
+> A person so bundled up for a northern Chinese winter that almost nothing of them shows:
+> an enormous puffy cinnabar red #e23b2e down coat zipped to the nose, a thick knitted
+> scarf in gold #e8c25a and white wound three times around the neck, a fur-lined hat with
+> big ear flaps tied under the chin, and fogged-up round glasses. Only the eyes are
+> visible between the scarf and the hat, squinting happily. Their breath shows as two
+> small white pixel puffs in the air. Both hands are in fat mittens, and between the two
+> mittens they are clumsily holding a single round wooden xiangqi piece with a solid red
+> blob on it, no readable character. A few white snowflakes drawn as single square pixels
+> rest on the hat. Completely flat single-colour background in deep blue #3b5bdb, no
+> scenery, no snowfall pattern, no objects. Eyes on a horizontal line about 40% down from
+> the top; the whole bundled head about one third of the frame width, the coat filling the
+> lower half; shoulders cut off by the bottom edge. Thin plain rectangular border in gold
+> #e8c25a, one colour, no ornament. Hard square pixels, no anti-aliasing, no gradient. No
+> lettering anywhere. Mood: cosy, determined, will not miss the game for any weather.
+
+### 18. Artist (`you-artist.png`)
+
+> A theatrical painter of about forty-five with a magnificent black moustache that curls up
+> at both ends into two tight spirals, drawn big and bold so the curls are the first thing
+> you see, waxed to a shine with a single white highlight pixel on each curl. A floppy black
+> beret tilted to one side, a paint-spattered white smock with dots of cinnabar red, deep
+> blue and gold on it, and a bright jade green #2f9e6b neckerchief. One eyebrow is raised
+> dramatically. In one hand he holds a paintbrush with a red tip like a conductor's baton;
+> balanced on the thumb of the other hand is a wooden painter's palette, and sitting on the
+> palette among the paint blobs is a single round wooden xiangqi piece with a solid red blob
+> on it, no readable character. Completely flat single-colour background in gold #e8c25a,
+> no scenery, no easel, no canvas. Eyes on a horizontal line about 40% down from the top;
+> head about one third of the frame width; shoulders cut off by the bottom edge. Thin plain
+> rectangular border in ink black #1b1b2b, one colour, no ornament, so it stands out from
+> the gold background. Hard square pixels, no anti-aliasing, no gradient. No lettering
+> anywhere. Mood: dramatic, vain, very pleased with himself, treats every move as a
+> brushstroke.
+
+### 19. Dancing auntie (`you-auntie.png`)
+
+> A lively woman of about sixty, one of the aunties who dance in the park square every
+> evening, with a short tight perm of black curls, bright red lipstick, and a sparkly
+> cinnabar red #e23b2e blouse with gold sequins drawn as single gold #e8c25a pixels. She
+> holds a large red silk dance fan wide open beside her face, its edge trimmed in gold, the
+> fan drawn big as the hero prop with simple flat folds and no pattern or writing on it. In
+> her other hand, held up proudly between two fingers, a single round wooden xiangqi piece
+> with a solid red blob on it, no readable character. She is mid-laugh, eyes squeezed into
+> happy crescents, as if she has stepped out of the dance for one game and will be back
+> before the next song. Completely flat single-colour background in deep jade green
+> #2f9e6b, no scenery, no speaker, no other dancers. Eyes on a horizontal line about 40%
+> down from the top; head about one third of the frame width; shoulders cut off by the
+> bottom edge. Thin plain rectangular border in gold #e8c25a, one colour, no ornament. Hard
+> square pixels, no anti-aliasing, no gradient. No lettering anywhere. Mood: loud, joyful,
+> the life of the park.
+
+### 20. Panda hoodie (`you-panda.png`)
+
+> A university student of about nineteen wearing an oversized white and ink black #1b1b2b
+> panda onesie hoodie with the hood up, the hood's two round black ears and black eye
+> patches clearly drawn above the student's own face, which is fully visible underneath.
+> The student's expression is extremely serious, brow furrowed, lips pressed together,
+> staring down at an unseen board as if this is the most important game of their life; the
+> joke is the gap between the costume and the face. A bubble tea with a fat straw sits
+> beside their shoulder, drawn big and simple, with black tapioca pearls as square pixels.
+> One hand under the chin holds a single round wooden xiangqi piece with a solid red blob on
+> it, no readable character. Completely flat single-colour background in cinnabar red
+> #e23b2e, no scenery, no objects other than the bubble tea. The student's eyes sit on a
+> horizontal line about 40% down from the top; the hooded head about one third of the frame
+> width; shoulders cut off by the bottom edge. Thin plain rectangular border in gold
+> #e8c25a, one colour, no ornament. Hard square pixels, no anti-aliasing, no gradient. No
+> lettering anywhere. Mood: deadly serious, completely ridiculous.
+
+Then, as for the others:
+
+```python
+from PIL import Image
+im = Image.open("generated.webp").convert("RGB")
+im.resize((128, 128), Image.BOX).quantize(colors=96).save("webapp/assets/portraits/you-cat.png", optimize=True)
+```
+
+The file names are fixed by `ME_DRAWN` in `webapp/index.html`: `you-cat.png`,
+`you-farmer.png`, `you-winter.png`, `you-artist.png`, `you-auntie.png`, `you-panda.png`.
+Until a file is in the folder its button does not appear in the picker, so each one shows up
+the moment its PNG is dropped in. The Chinese demo shares this folder.
+
+**If one comes back wrong**, the likely failure is a full scene (a field, a snowy street, an
+easel, a crowd of dancers). Add "bust only, one subject, completely flat background, no
+scenery" again at the end of the prompt.
+
+### Three more, and the plain figures go (added 19 December 2026)
+
+The four plain coloured figures are gone from the picker, so it is ten drawn pictures in two
+rows of five. Three more to make ten, same rules as 15 to 20 (gold #e8c25a border, flat
+background, eyes about 40% down, one big prop that reads at 52px).
+
+| Picture | File | The joke |
+|---|---|---|
+| Bird walker | `you-birdman.png` | the grandpa who walks his songbird to the park; the bird has opinions |
+| Pancake cook | `you-cook.png` | the jianbing seller, ladle in hand, playing between customers |
+| Dog | `you-dog.png` | a shiba in a tiny flat cap who has sat down at the board |
+
+### 21. Bird walker (`you-birdman.png`)
+
+> A cheerful grandpa of about seventy who brings his songbird to the park every morning, with
+> a round bald head, white bushy eyebrows, a wispy white goatee and a traditional white
+> short-sleeved button shirt over a plain vest. Raised beside his head in one hand is a round
+> bamboo birdcage in brass #c08a3e with a domed top and a hook, drawn big and bold, its
+> cloth cover folded back; but the little yellow songbird is NOT inside the cage: it is
+> perched on top of his bald head, chest puffed out, beak open mid-song, looking down at the
+> board as if telling him which move to play. The grandpa looks up at the bird out of the
+> corner of his eye, amused and a little annoyed. In his other hand, held by his chest, a
+> single round wooden xiangqi piece with a solid red blob on it, no readable character.
+> Completely flat single-colour background in pale rice-paper cream #f4ecd8, no scenery, no
+> trees, no objects other than the cage. Eyes on a horizontal line about 40% down from the
+> top; head about one third of the frame width; shoulders cut off by the bottom edge. Thin
+> plain rectangular border in gold #e8c25a, one colour, no ornament. Hard square pixels, no
+> anti-aliasing, no gradient. No lettering anywhere. Mood: gentle, funny, the bird is the
+> real player.
+
+### 22. Pancake cook (`you-cook.png`)
+
+> A sturdy street-food cook of about forty-five who sells jianbing pancakes from a cart, with
+> a round friendly face, rosy cheeks, a white cook's cap sitting crooked, a white apron
+> spattered with sauce over a jade green #2f9e6b T-shirt, and white oversleeves on both
+> forearms. In one hand, raised proudly like a sceptre, a big flat metal spatula, drawn bold
+> and bright; balanced on the spatula, instead of a pancake, is a single round wooden
+> xiangqi piece with a solid red blob on it, no readable character. A golden folded pancake
+> wrapped in paper is tucked under his other arm, steam rising from it as three small white
+> pixel puffs. He is grinning with his tongue slightly out in concentration, as if he has
+> just flipped the piece onto the board. Completely flat single-colour background in
+> cinnabar red #e23b2e, no scenery, no cart, no stove. Eyes on a horizontal line about 40%
+> down from the top; head about one third of the frame width; shoulders cut off by the bottom
+> edge. Thin plain rectangular border in gold #e8c25a, one colour, no ornament. Hard square
+> pixels, no anti-aliasing, no gradient. No lettering anywhere, including on the paper
+> wrapper. Mood: busy, warm, plays one move between every customer.
+
+### 23. Dog (`you-dog.png`)
+
+> A fluffy shiba inu dog sitting upright behind a street xiangqi board, seen as a
+> head-and-shoulders bust like the other portraits, with a cream and copper #b06a3b coat, a
+> white muzzle and chest, small triangular ears, and a tiny ink black #1b1b2b flat cap perched
+> between the ears at a jaunty angle. The dog has a single round wooden xiangqi piece with a
+> solid red blob on it, no readable character, held gently in its mouth like a fetched ball,
+> and is looking straight at the viewer with wide, proud, very pleased eyes and its eyebrows
+> raised, tail visible as a curled blur behind one shoulder. A small blue #3b5bdb bandana is
+> tied around its neck. Completely flat single-colour background in deep blue #3b5bdb a
+> shade darker than the bandana, no scenery, no objects. The dog's eyes sit on a horizontal
+> line about 40% down from the top; the head fills a little more than one third of the frame
+> width; the body is cut off by the bottom edge. Thin plain rectangular border in gold
+> #e8c25a, one colour, no ornament. Hard square pixels, no anti-aliasing, no gradient. No
+> lettering anywhere. Mood: proud, goofy, has brought you the piece and wants you to throw it.
+
+Convert as before, saving to `you-birdman.png`, `you-cook.png` and `you-dog.png`. Each button
+appears in the picker as soon as its file is in this folder.

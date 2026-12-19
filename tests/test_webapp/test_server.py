@@ -284,6 +284,21 @@ def test_undo_keeps_the_piece_ids_the_browser_already_has(stub_eval):
     assert {p["id"] for p in back["frames"][0]["pieces"]} == before
 
 
+def test_move_without_reply_then_reply(stub_eval):
+    # the page asks for the AI's reply separately, so your move's verdict is
+    # on screen while the AI thinks
+    started = _started_game()
+    sid = started["sessionId"]
+    mine = server.human_move(sid, *started["legal"][0], reply=False)
+    assert len(mine["frames"]) == 1 and mine["awaitingReply"]
+    with pytest.raises(server.HumanMoveError):
+        server.human_move(sid, *started["legal"][0], reply=False)   # not your turn
+    theirs = server.ai_reply(sid)
+    assert len(theirs["frames"]) == 1 and theirs["legal"]
+    with pytest.raises(server.HumanMoveError):
+        server.ai_reply(sid)                                         # already replied
+
+
 def test_undo_refuses_when_the_human_has_not_moved(stub_eval):
     started = _started_game()
     with pytest.raises(server.HumanMoveError):
