@@ -1064,7 +1064,31 @@ opponent that failed to convert (against minimax_d2 the Seer was behind in 8 of 
 observations, not followed up: the Seer's network often reads clearly winning while behind on this
 material count (for example +0.77 at 32.5 against 48), so its value head may be optimistic; and
 minimax and the imitation agents also repeat rather than convert, so the high draw rates are
-largely a property of this pool, in which no non-engine agent reliably finishes a game. Nothing was changed: fixing it (a bonus for
+largely a property of this pool, in which no non-engine agent reliably finishes a game.
+
+**The Seer's value head, checked 19 December 2026.** Network value v in [-1, 1] read as an
+expected score (v + 1) / 2, against Pikafish turned into one with a logistic, 1 / (1 + 10^(-cp/400)).
+
+*On the 2,000 human-game test positions* (`results/pass_at_k/positions.jsonl`, stored Pikafish
+scores): the Seer is **not** optimistic on average (bias -0.02) but is weakly informative and
+overconfident both ways. Correlation with Pikafish 0.22, against 0.78 for `il_dedup_phase1`
+(the Scholar's and Dreamer's network); sign agreement where |cp| >= 100 is 64% against 92%; in
+roughly level positions (|cp| < 100, n = 1,246) it reads |v| > 0.5 in 38% against 13%. Where
+Pikafish has the side to move more than 600 cp ahead (n = 35) the Seer averages only +0.36.
+
+*In its own games* (100 simulations, 18 scratch games: 6 each against minimax_d2, il_human and
+Random, Pikafish depth 10 on every third Seer move, n = 180): **here it is optimistic**, bias
++0.19. In the 51 positions Pikafish scores at -300 cp or worse for the Seer, its mean value is
++0.44 and 55% read above +0.5; these come from 10 different games, so it is not one game's
+artefact. Against minimax_d2 the 16 such positions average +0.71. In the games it drew, the
+median Pikafish score was -182 cp while its mean value was +0.58. So its optimism is specific
+to the positions its own play produces, which fits a value head trained on its own self-play
+outcomes, although that cause is **inferred, not tested**. Consequence, also inferred: in
+positions it is actually losing, its search believes it is winning and does not defend, and in
+won positions a near-saturated value hides mates as described above.
+
+**Small samples.** 180 positions from 18 games; the binned rows outside the two extremes hold
+4 to 17 positions each and should not be read on their own. Nothing was changed: fixing it (a bonus for
 shorter wins, or repetition in the tree) would change agents the league has already rated.
 
 **Applied.** The thirteen demo cards (`webapp/server.py`) now carry these ratings, rounded,
