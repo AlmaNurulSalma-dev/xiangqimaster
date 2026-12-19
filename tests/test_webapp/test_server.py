@@ -373,12 +373,9 @@ def test_agents_endpoint_describes_the_roster(live_server):
     assert payload["start"]["pieces"]           # the opening position, for the board
     for character in payload["characters"].values():
         assert character["persona"]
-        # League players carry their league Elo. The search-experiment bots were
-        # never in the league, so they must carry none rather than a made-up one.
-        if character.get("group") == "experiment":
-            assert character["elo"] is None
-        else:
-            assert character["elo"]
+        # Every card carries its rating from the league with bots (checked
+        # against the CSV in test_card_elo_matches_the_league_with_bots).
+        assert character["elo"]
         # the difficulty pips on the roster cards: every opponent has to carry
         # one, or a card renders with an empty ladder under its name
         assert character["level"] in (1, 2, 3, 4, 5)
@@ -421,3 +418,40 @@ def test_general_squares_counts_only_the_generals_own_moves():
 def test_mobility_matches_the_move_generator():
     board = Board()
     assert server._mobility(board, RED) == len(generate_legal_moves(board, RED))
+
+
+# Each card's agent, as the league with bots names it.
+_CARD_TO_LEAGUE = {
+    "Random": "random", "Minimax d1": "minimax_d1", "Minimax d2": "minimax_d2",
+    "Minimax d3": "minimax_d3", "IL (human)": "il_human", "MCTS v2": "mcts_v2",
+    "Distill (Pikafish)": "distill_small", "Pikafish MAX": "pikafish_d8",
+    "IL + search": "search_full", "IL + search, top move only": "search_top1",
+    "IL + search, no move list": "search_uniform",
+    "IL + search, no judgement": "search_value_zero",
+    "IL + search, random judgement": "search_value_noise",
+}
+
+
+def test_card_elo_matches_the_league_with_bots():
+    """The Elo on each card is the league-with-bots fit, rounded, and its level
+    follows the bands (below 1600, 1600s, 1700s, 1800 and up, the engine).
+
+    The ratings were typed into server.py by hand; this reads them back against
+    the file they came from, so a later refit cannot leave the cards behind.
+    """
+    import csv
+    import os
+
+    path = os.path.join(os.path.dirname(__file__), "..", "..", "results",
+                        "league_with_bots", "elo_random1500.csv")
+    if not os.path.exists(path):
+        pytest.skip("results/league_with_bots/elo_random1500.csv not present")
+    with open(path, newline="", encoding="utf-8") as fh:
+        fitted = {r["agent"]: float(r["elo"]) for r in csv.DictReader(fh)}
+    for card, league in _CARD_TO_LEAGUE.items():
+        c = server._CHARACTERS[card]
+        assert c["elo"].strip("~+") == str(round(fitted[league])), card
+        elo = fitted[league]
+        band = 5 if league == "pikafish_d8" else (
+            1 if elo < 1600 else 2 if elo < 1700 else 3 if elo < 1800 else 4)
+        assert c["level"] == band, card

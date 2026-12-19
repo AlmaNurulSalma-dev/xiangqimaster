@@ -81,11 +81,13 @@ _SESSIONS_LOCK = threading.Lock()
 # and every card still prints it. Only agents actually available on this
 # machine are exposed to the frontend (filtered against AGENT_NAMES below).
 #
-# About the Elo values (updated 2026-12-15). Every card now carries its
-# rating from the joint league, results/league/elo_random1500.csv: 55 pairs,
-# 100 games each, one pool, anchored on Random = 1500. They replace the old
-# per-experiment figures, which came from separately centred tables and could
-# not be compared. Two cards differ from the league setting and say so with a
+# About the Elo values (updated 2026-12-19). Every card carries its rating
+# from ONE fit, results/league_with_bots/elo_random1500.csv: the joint league's
+# 55 pairs (100 games each) plus 65 pairs with the five experiment bots (50
+# games each), sixteen agents in one pool, anchored on Random = 1500. Adding the
+# bots moved the eleven league ratings by at most 15 points, all inside their
+# intervals; results/league/elo_random1500.csv is the paper's table and is left
+# as it was. Do not mix the two files on the cards: they are separately fitted. Two cards differ from the league setting and say so with a
 # mark: the Seer runs at 48 simulations here against 100 in the league ("~"),
 # and the Old Man runs Pikafish at depth 12 here against depth 8 in the league,
 # so it is at least as strong as its league rating ("+").
@@ -103,79 +105,81 @@ _CHARACTERS = {
     "Minimax d1": {
         "name": "The Courier", "nick": "Quick Hand",
         "blurb": "A delivery rider, helmet still on, engine still running. He slaps the piece down and he is gone — one glance is all the time his day allows.",
-        "persona": "Classical search", "elo": "1666", "level": 2,
+        "persona": "Classical search", "elo": "1661", "level": 2,
         "why": "Classical alpha-beta search, one ply deep. No learning of any kind.",
     },
     "Minimax d2": {
         "name": "The Shopkeeper", "nick": "Second Thoughts",
         "blurb": "A shop owner in his apron, stool carried out onto the pavement. He lifts the piece, puts it back, lifts it again, one eye on his shop the whole time.",
-        "persona": "Classical search", "elo": "1782", "level": 3,
+        "persona": "Classical search", "elo": "1797", "level": 3,
         "why": "Classical alpha-beta search with a hand-written evaluation, two plies deep.",
     },
     "Minimax d3": {
         "name": "The Retiree", "nick": "Cold Tea",
         "blurb": "A retiree with a big thermos and nowhere else to be. He has not moved in five minutes; his tea went cold and he does not care.",
-        "persona": "Classical search", "elo": "1938", "level": 4,
+        "persona": "Classical search", "elo": "1945", "level": 4,
         "why": "The same classical search, three plies deep — slower, and harder to beat.",
     },
     "IL (human)": {
         "name": "The Copyist", "nick": "The Notebook",
         "blurb": "A man with a worn notebook full of other people's games. Every move he plays is a move he once watched somebody else make.",
-        "persona": "Imitation learning", "elo": "1835", "level": 4,
+        "persona": "Imitation learning", "elo": "1831", "level": 4,
         "why": "Trained on 141,356 human games to predict the move a person would play.",
     },
     "MCTS v2": {
         "name": "The Seer", "nick": "Crouching Dragon",
         "blurb": "Every park has one, and everybody knows his nickname. Fan folded, eyes closed — he is already six moves further down the road than you.",
-        "persona": "Self-play + search", "elo": "~1829", "level": 4,
+        "persona": "Self-play + search", "elo": "~1826", "level": 4,
         "why": "AlphaZero-style: searches ahead, guided by the network.",
     },
     "Distill (Pikafish)": {
         "name": "The Understudy", "nick": "The Shadow",
         "blurb": "The boy who sits behind the legend every single day and copies his hands. He plays like the old man, and not yet like himself.",
-        "persona": "Engine distillation", "elo": "1738", "level": 3,
+        "persona": "Engine distillation", "elo": "1726", "level": 3,
         "why": "Taught by the engine instead of by humans, to test whether a machine teacher wins.",
     },
     "Pikafish MAX": {
         "name": "The Old Man", "nick": "The Statue",
         "blurb": "The old man who never speaks, never moves and never loses. People have forgotten his name; they just point at him.",
-        "persona": "Outside engine", "elo": "2485+", "level": 5,
+        "persona": "Outside engine", "elo": "2498+", "level": 5,
         "why": "Not one of the four paradigms — an outside engine, included as the ceiling.",
     },
     # The mechanism experiments, one bot per arm (dashboard/components/
     # experiment_agents.py). Each is MCTS over the frozen network the
     # experiments used, il_dedup_phase1.pt, at the demo's 48 simulations
-    # (400 in the experiments). None was in the league, so none has an Elo;
-    # "level" is a reading aid taken from how often Pikafish approved the arm's
-    # moves in the experiment, not a rating.
+    # (400 in the experiments). Their Elo is from the league with bots, played
+    # at these same 48 simulations, so unlike the Seer they carry no "~". The
+    # "why" lines quote the experiment at 400 simulations, which measured
+    # agreement with Pikafish, not playing strength; the two disagree for the
+    # Dreamer and the Gambler (status.md, 19 December 2026).
     "IL + search": {
         "name": "The Scholar", "nick": "Second Look",
         "blurb": "He keeps the Copyist's notebook, but before every move he stops and reads each idea a few moves further before he plays.",
-        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 4,
+        "persona": "Search experiment", "group": "experiment", "elo": "1887", "level": 4,
         "why": "The imitation network plus search. In the experiment Pikafish approved 75.5% of its moves, against 68.3% for the network alone.",
     },
     "IL + search, top move only": {
         "name": "The Stubborn One", "nick": "One Idea",
         "blurb": "He has one move in mind and will not hear of another. He thinks hard, but only ever about that one.",
-        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 3,
+        "persona": "Search experiment", "group": "experiment", "elo": "1862", "level": 4,
         "why": "Search that may only follow the network's first choice. The gain from search disappears: 69.1% approved.",
     },
     "IL + search, no move list": {
         "name": "The Wanderer", "nick": "Every Door",
         "blurb": "He gives every move the same attention, the foolish ones as much as the good ones, and runs out of time for both.",
-        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 1,
+        "persona": "Search experiment", "group": "experiment", "elo": "1641", "level": 2,
         "why": "Search without the network's list of good moves. Worse than no search at all: 51.9% approved.",
     },
     "IL + search, no judgement": {
         "name": "The Dreamer", "nick": "Can't Tell",
         "blurb": "He reads the lines far ahead, but cannot tell who is winning at the end of them, so he plays his first instinct.",
-        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 3,
+        "persona": "Search experiment", "group": "experiment", "elo": "1955", "level": 4,
         "why": "Search with the value head switched off. It just repeats the network's first choice: 68.4% approved.",
     },
     "IL + search, random judgement": {
         "name": "The Gambler", "nick": "Coin Toss",
         "blurb": "He reads ahead like the Scholar, then decides who is winning by tossing a coin.",
-        "persona": "Search experiment", "group": "experiment", "elo": None, "level": 2,
+        "persona": "Search experiment", "group": "experiment", "elo": "1890", "level": 4,
         "why": "Search with a value head that returns random numbers. Worse than no search: 63.1% approved.",
     },
 }
@@ -185,7 +189,7 @@ _CHARACTERS = {
 # _CHARACTERS on purpose, so the web roster — and the Chinese page, which
 # translates every _CHARACTERS card — stays exactly as it was. "version" names
 # the variant of a character already on the roster. An Elo is given only where
-# that exact checkpoint played in the joint league (elo_random1500.csv); "level"
+# that exact checkpoint played in the league (results/league_with_bots/elo_random1500.csv); "level"
 # then follows the same bands as the cards above. Never-rated agents get None.
 _EXTRA_CHARACTERS = {
     "MCTS v1": {
@@ -197,7 +201,7 @@ _EXTRA_CHARACTERS = {
     "Distill (big)": {
         "name": "The Understudy", "nick": "The Shadow", "version": "big",
         "blurb": "The same boy, a few years on: he has watched the old man for longer and remembers more of it.",
-        "persona": "Engine distillation", "elo": "1754", "level": 3,
+        "persona": "Engine distillation", "elo": "1743", "level": 3,
         "why": "Taught by the engine like the Understudy, with a network four times larger (4.85M parameters).",
     },
     "IL (dedup)": {
@@ -215,7 +219,7 @@ _EXTRA_CHARACTERS = {
     "PPO 1 (self-play)": {
         "name": "The Loner", "nick": "Own Table", "version": "self-play",
         "blurb": "Later he stopped waiting for the cousin and played both sides himself, evening after evening.",
-        "persona": "Reinforcement learning", "elo": "1603", "level": 2,
+        "persona": "Reinforcement learning", "elo": "1601", "level": 2,
         "why": "PPO from scratch, then self-play. No human games, no search.",
     },
     "PPO 2 (vs random)": {
