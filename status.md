@@ -989,6 +989,47 @@ cards will then take all sixteen ratings from the new table, while the paper, th
 the project document keep the original eleven-agent league. The two tables must not be quoted
 against each other.
 
+**Finished 19 December 2026, 20:07.** 65 of 65 pairs, 3,250 new games, all with six random
+opening plies. `elo_random1500.csv` (sixteen agents, random = 1500):
+
+| Agent | Elo ± 95% CI | Agent | Elo ± 95% CI |
+|---|---|---|---|
+| pikafish_d8 | 2498.2 ± 74.9 | mcts_v2 | 1826.2 ± 19.4 |
+| search_value_zero (Dreamer) | 1954.8 ± 27.0 | minimax_d2 | 1797.0 ± 19.3 |
+| minimax_d3 | 1945.4 ± 20.9 | distill_big | 1743.0 ± 19.3 |
+| search_value_noise (Gambler) | 1889.5 ± 25.6 | distill_small | 1726.3 ± 19.4 |
+| search_full (Scholar) | 1886.6 ± 25.6 | minimax_d1 | 1660.8 ± 20.2 |
+| search_top1 (Stubborn One) | 1862.2 ± 25.3 | search_uniform (Wanderer) | 1640.8 ± 26.8 |
+| il_human | 1830.7 ± 19.4 | il_then_ppo | 1602.9 ± 21.4 |
+| | | ppo_scratch | 1601.1 ± 21.4 |
+
+**Checked.** Every agent's score and game count in the CSV recomputed from the raw pairs of
+both files: 16 of 16 match. The head-to-head matrix satisfies s(a,b) + s(b,a) = 1 exactly.
+The eleven league agents moved by at most 15.2 points (minimax_d2) against
+`results/league/elo_random1500.csv`, every shift inside its interval. The one all-draw pair,
+`il_then_ppo` against `search_uniform` (50 of 50 drawn), was replayed for four games with the
+same seeds: every game ended in a threefold repetition, both agents shuttling one piece back
+and forth. That is the agents' behaviour, not a scoring bug. The replay's lengths (30 to 47
+plies) did not match the run's average of 60.9, so these games are not exactly reproducible
+from the seed; not investigated.
+
+**Open, and worth chasing.** The Dreamer (value head set to zero) rates highest of the five
+bots, 68 points above the Scholar (full search), and the intervals do not overlap; the Gambler
+(random value) ties the Scholar. Experiment C found the value head necessary, but it measured
+Pikafish approval at 400 simulations, not playing strength at 48. A candidate explanation,
+**unverified**: with a zero value the search still scores terminal positions, so it plays the
+network's first choices plus checkmate detection inside the tree, and at 48 simulations the
+learned value adds noise rather than information. Before this goes in any document as a
+finding, rate the arms at 400 simulations, or measure how often the Dreamer's move equals the
+network's argmax.
+
+**Applied.** The thirteen demo cards (`webapp/server.py`) now carry these ratings, rounded,
+with levels from the same bands (the Stubborn One, the Dreamer and the Gambler rose to 4, the
+Wanderer to 2); the Android extra cards for distill_big and ppo_scratch take this table too.
+`tests/test_webapp` now checks every card's Elo and level against the CSV (72 passed). The
+help text's example ratings were updated in both languages and the Chinese page rebuilt. The
+user manual's cast table reads its ratings from the CSV.
+
 ### Course project document, first submission: 17 December 2026
 
 The course asked for a first project document (background, objectives, main content,
@@ -1056,6 +1097,14 @@ five experiment bots use a third checkpoint, `il_dedup_phase1.pt`. The built doc
 A4 pages from Word's own layout, the contents updated by Word, a PDF exported through Word
 (this time it did not hang) and read page by page as images, no em or en dash in its text,
 every figure and table cited in the prose, no folder entries in the archive.
+
+**Revised the same day at the user's request:** a thesis-style subtitle; the date set to 19
+December 2026; the configuration table (Table 5) now lists all thirteen opponents, the four
+classical ones as built into `src/agents/`; and Appendix D now holds 28 references from the
+literature rather than the project's own files. Ten of those (the literature review's) were
+verified against publisher and arXiv records; the other eighteen are copied from the project
+document's list, whose sources were not reopened, and the appendix says so. Rebuilt: 29 A4
+pages from Word's layout, contents updated, no dashes, no folder entries.
 
 **Found while writing, not fixed:** keys 1 and 2 run opposite to the tabs (1 is AI vs AI,
 2 is You vs AI, while the tabs show You vs AI first). The manual says so.

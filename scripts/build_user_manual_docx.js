@@ -18,9 +18,11 @@
 // House rules, asked for by the author: no em dash and no en dash anywhere,
 // British spelling, no serial comma, no exclamation marks.
 //
-// ELO: the league with every demo bot (results/league_with_bots/) is still
-// running. Until it finishes, every rating reads ELO_PENDING. When it does, put
-// the checked figures in ELO below and rebuild.
+// ELO: read straight from results/league_with_bots/elo_random1500.csv, the one
+// fit of all sixteen agents (the league's 55 pairs and the 65 bot pairs). The
+// strength level is derived from the same number with the demo's bands, and the
+// build fails if the cast's level disagrees, so the manual cannot drift from
+// the cards (tests/test_webapp checks the cards against the same CSV).
 
 const {
   Document, Packer, Paragraph, TextRun, HeadingLevel, ImageRun, Table, TableRow,
@@ -34,11 +36,31 @@ const ROOT = path.resolve(__dirname, '..');
 const OUT = process.argv[2] || path.join(ROOT, 'research', '30_user_manual.docx');
 const SHOTS = path.join(ROOT, 'research', 'figures', 'user_manual');
 
-const ELO_PENDING = 'to follow';
-// Filled in after the league; null means "not yet".
-const ELO = {
-  Random: '1500 (fixed)',
+const LEAGUE_CSV = path.join(ROOT, 'results', 'league_with_bots', 'elo_random1500.csv');
+const FITTED = Object.fromEntries(fs.readFileSync(LEAGUE_CSV, 'utf8').trim().split(/\r?\n/).slice(1)
+  .map((l) => l.split(',')).map(([agent, , elo, ci, , games]) => [agent, { elo: +elo, ci: +ci, games: +games }]));
+// demo card -> league agent, and the mark the card carries where the demo plays
+// it differently from the league ("~" fewer simulations, "+" deeper search)
+const LEAGUE_OF = {
+  'Random': ['random', ''], 'Minimax d1': ['minimax_d1', ''], 'Minimax d2': ['minimax_d2', ''],
+  'Minimax d3': ['minimax_d3', ''], 'IL (human)': ['il_human', ''], 'MCTS v2': ['mcts_v2', '~'],
+  'Distill (Pikafish)': ['distill_small', ''], 'Pikafish MAX': ['pikafish_d8', '+'],
+  'IL + search': ['search_full', ''], 'IL + search, top move only': ['search_top1', ''],
+  'IL + search, no move list': ['search_uniform', ''], 'IL + search, no judgement': ['search_value_zero', ''],
+  'IL + search, random judgement': ['search_value_noise', ''],
 };
+function eloCell(agent) {
+  const [league, mark] = LEAGUE_OF[agent];
+  const f = FITTED[league];
+  if (!f) throw new Error('no fitted rating for ' + league);
+  if (league === 'random') return '1500 (anchor)';
+  const r = Math.round(f.elo);
+  return (mark === '~' ? '~' : '') + r + (mark === '+' ? '+' : '') + ' \u00b1 ' + Math.round(f.ci);
+}
+function bandOf(agent) {
+  const [league] = LEAGUE_OF[agent]; const e = FITTED[league].elo;
+  return league === 'pikafish_d8' ? 5 : e < 1600 ? 1 : e < 1700 ? 2 : e < 1800 ? 3 : 4;
+}
 
 // ── page and type, measured from the template ──────────────────────────────
 const PAGE_W = 11906, PAGE_H = 16838, MARGIN = 1417;
@@ -50,12 +72,13 @@ const BODY = 24, SMALL = 21;                         // half-points: 12 pt, 10.5
 // Inline markup: **bold**, `mono`. Nothing else, so nothing surprising.
 function runs(text, base = {}) {
   const out = [];
-  const re = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+  const re = /(\*\*[^*]+\*\*|\*[^*]+\*|`[^`]+`)/g;
   let last = 0, m;
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(new TextRun({ text: text.slice(last, m.index), ...base }));
     const t = m[0];
     if (t.startsWith('**')) out.push(new TextRun({ text: t.slice(2, -2), bold: true, ...base }));
+    else if (t.startsWith('*')) out.push(new TextRun({ text: t.slice(1, -1), italics: true, ...base }));
     else out.push(new TextRun({ text: t.slice(1, -1), font: { ascii: 'Consolas', hAnsi: 'Consolas', eastAsia: 'SimSun' }, ...base, size: (base.size || BODY) - 2 }));
     last = m.index + t.length;
   }
@@ -198,10 +221,41 @@ const CAST = [
   ['Distill (Pikafish)', 'The Understudy', '替身', 'the network trained to copy the Pikafish engine', 3],
   ['Pikafish MAX', 'The Old Man', '老爷子', 'the Pikafish engine itself, searching 12 plies deep', 5],
   ['IL + search', 'The Scholar', '书生', 'search experiment: a frozen imitation network with the full search', 4],
-  ['IL + search, top move only', 'The Stubborn One', '犟人', 'search experiment: the search may consider only the network\'s first choice', 3],
-  ['IL + search, no move list', 'The Wanderer', '游荡者', 'search experiment: the network\'s list of likely moves is replaced by a flat one', 1],
-  ['IL + search, no judgement', 'The Dreamer', '梦想家', 'search experiment: the network\'s judgement of who is winning is set to zero', 3],
-  ['IL + search, random judgement', 'The Gambler', '赌徒', 'search experiment: that judgement is replaced by noise', 2],
+  ['IL + search, top move only', 'The Stubborn One', '犟人', 'search experiment: the search may consider only the network\'s first choice', 4],
+  ['IL + search, no move list', 'The Wanderer', '游荡者', 'search experiment: the network\'s list of likely moves is replaced by a flat one', 2],
+  ['IL + search, no judgement', 'The Dreamer', '梦想家', 'search experiment: the network\'s judgement of who is winning is set to zero', 4],
+  ['IL + search, random judgement', 'The Gambler', '赌徒', 'search experiment: that judgement is replaced by noise', 4],
+];
+
+const REFS = [
+  "Bradley, R. A. and Terry, M. E. (1952). Rank analysis of incomplete block designs: I. The method of paired comparisons. *Biometrika*, 39(3/4), 324-345.",
+  "Browne, C. B., Powley, E., Whitehouse, D., Lucas, S. M., Cowling, P. I., Rohlfshagen, P., Tavener, S., Perez, D., Samothrakis, S. and Colton, S. (2012). A survey of Monte Carlo tree search methods. *IEEE Transactions on Computational Intelligence and AI in Games*, 4(1), 1-43.",
+  "Chen, M. et al. (2021). Evaluating large language models trained on code. arXiv:2107.03374.",
+  "Chen, Y., Liu, S., Lyu, Y., Zhang, C., Shi, J. and Xu, T. (2025). Xiangqi-R1: Enhancing spatial strategic reasoning in LLMs for Chinese chess via reinforcement learning. arXiv:2507.12215.",
+  "Coulom, R. (2006). Efficient selectivity and backup operators in Monte-Carlo tree search. *Computers and Games*, LNCS 4630, 72-83.",
+  "Elo, A. E. (1978). *The Rating of Chessplayers, Past and Present.* New York: Arco.",
+  "Goodfellow, I., Bengio, Y. and Courville, A. (2016). *Deep Learning.* Cambridge, MA: MIT Press.",
+  "He, K., Zhang, X., Ren, S. and Sun, J. (2016). Deep residual learning for image recognition. *Proceedings of CVPR*, 770-778.",
+  "Henderson, P., Islam, R., Bachman, P., Pineau, J., Precup, D. and Meger, D. (2018). Deep reinforcement learning that matters. *Proceedings of AAAI*, 32(1).",
+  "Hinton, G., Vinyals, O. and Dean, J. (2015). Distilling the knowledge in a neural network. arXiv:1503.02531.",
+  "Knuth, D. E. and Moore, R. W. (1975). An analysis of alpha-beta pruning. *Artificial Intelligence*, 6(4), 293-326.",
+  "Kocsis, L. and Szepesvári, C. (2006). Bandit based Monte-Carlo planning. *ECML*, LNCS 4212, 282-293.",
+  "Kulal, S., Pasupat, P., Chandra, K., Lee, M., Padon, O., Aiken, A. and Liang, P. (2019). SPoC: Search-based pseudocode to code. *Advances in Neural Information Processing Systems*.",
+  "Li, Y., Xiong, K., Zhang, Y., Zhu, J., McAleer, S., Pan, W., Wang, J., Dai, Z. and Yang, Y. (2023). Mastering Xiangqi by tackling non-transitivity in two-player zero-sum games. *Transactions on Machine Learning Research*. arXiv:2308.04719.",
+  "McNemar, Q. (1947). Note on the sampling error of the difference between correlated proportions or percentages. *Psychometrika*, 12(2), 153-157.",
+  "Pomerleau, D. A. (1989). ALVINN: An autonomous land vehicle in a neural network. *Advances in Neural Information Processing Systems 1*, 305-313.",
+  "Rosin, C. D. (2011). Multi-armed bandits with episode context. *Annals of Mathematics and Artificial Intelligence*, 61(3), 203-230.",
+  "Russell, S. and Norvig, P. (2020). *Artificial Intelligence: A Modern Approach*, 4th edition. Hoboken: Pearson.",
+  "Schulman, J., Wolski, F., Dhariwal, P., Radford, A. and Klimov, O. (2017). Proximal policy optimization algorithms. arXiv:1707.06347.",
+  "Shannon, C. E. (1950). Programming a computer for playing chess. *Philosophical Magazine*, 41(314), 256-275.",
+  "Silver, D. et al. (2016). Mastering the game of Go with deep neural networks and tree search. *Nature*, 529, 484-489.",
+  "Silver, D. et al. (2017). Mastering the game of Go without human knowledge. *Nature*, 550, 354-359.",
+  "Silver, D. et al. (2018). A general reinforcement learning algorithm that masters chess, shogi and Go through self-play. *Science*, 362, 1140-1144.",
+  "Sutton, R. S. and Barto, A. G. (2018). *Reinforcement Learning: An Introduction*, 2nd edition. Cambridge, MA: MIT Press.",
+  "Vinyals, O. et al. (2019). Grandmaster level in StarCraft II using multi-agent reinforcement learning. *Nature*, 575, 350-354.",
+  "Wilson, E. B. (1927). Probable inference, the law of succession, and statistical inference. *Journal of the American Statistical Association*, 22(158), 209-212.",
+  "Yilmaz, B., Hu, J. and Liu, J. (2025). Deep reinforcement learning Xiangqi player with Monte Carlo tree search. arXiv:2506.15880.",
+  "Yue, Y., Chen, Z., Lu, R., Zhao, A., Wang, Z., Yue, Y., Song, S. and Huang, G. (2025). Does reinforcement learning really incentivize reasoning capacity in LLMs beyond the base model? *Advances in Neural Information Processing Systems*. arXiv:2504.13837."
 ];
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -215,7 +269,7 @@ add(
   H1('1  Introduction'),
   H2('1.1  Purpose'),
   P('This manual explains how to install, start and use XiangqiMaster, the playable demonstration of my master\'s thesis on Xiangqi (象棋, Chinese chess). It is written for three readers: an examiner or supervisor who wants to play against the agents described in the thesis, a presenter who runs the demonstration in front of an audience, and a maintainer who has to start it on a new machine. Every screen is shown in both of the demonstration\'s editions, English and Chinese, from the same moment of the same session.'),
-  P('The manual describes the software as it stood on 19 December 2026. The strength ratings shown on each opponent are being re-measured in a league that includes every opponent in the demonstration; until that league finishes, the ratings in this manual read "to follow", and the screenshots show the earlier ratings that the cards carried before it.'),
+  P('The manual describes the software as it stood on 19 December 2026. The strength rating on each opponent comes from one league of sixteen agents, finished on 19 December 2026: the eleven agents of the thesis and the five search experiments, each pair played over 50 or 100 games and every rating fitted together, with the random player fixed at 1500.'),
   H2('1.2  Software overview'),
   P('XiangqiMaster is a web page served by a small Python program on the same computer. The page draws the board, the pieces and the panels; the Python server holds the rules of the game, runs the opponents and asks the Pikafish engine to judge every position. Nothing is installed in the browser and no account is needed: the server is started, the address is opened, and a game can begin.'),
   P('The opponents are the agents built and measured in the thesis. They range from a player that moves at random, through classical search at three depths, to three agents built on the same neural network design (one that imitates human masters, one that adds tree search and further training on top and one that copies a superhuman engine), the Pikafish engine itself and five search experiments that each remove one part of the search to show what it needs. Each is presented as a character with a portrait, a name and a short story, so that an audience that does not play chess can still follow who is playing.'),
@@ -301,13 +355,22 @@ add(
   ]),
   P('Without the checkpoints and the engine the demonstration still starts, with the four opponents that need neither: the Nephew, the Courier, the Shopkeeper and the Retiree. Each missing file removes the opponents that depend on it, and nothing else.'),
   H2('3.2  Configuration'),
-  P('There is no configuration file. The server reads one environment variable, `PORT`, and finds everything else by its place in the repository (' + T('files') + ').'),
-  ...table('files', 'What each opponent needs, and where the server looks for it', [3100, 5972], ['Opponents', 'File, relative to the repository'], [
-    ['The Copyist', '`results/checkpoints/il_agent2_phase1.pt`'],
-    ['The Seer', '`results/checkpoints/mcts_agent3_v2.best.pt`'],
-    ['The Understudy', '`results/checkpoints/distill_pikafish.pt`'],
-    ['The five search experiments', '`results/checkpoints/il_dedup_phase1.pt`'],
-    ['The Old Man, and every verdict', '`engines/pikafish/extracted/Pikafish-Windows-x86-64-universal.exe`'],
+  P('There is no configuration file. The server reads one environment variable, `PORT`, and finds everything else by its place in the repository. ' + T('files') + ' lists all thirteen opponents and what each needs: the four classical players are part of the source code, the other nine each need a network checkpoint or the engine, and the five search experiments share one checkpoint.'),
+  ...table('files', 'What each opponent needs, and where the server looks for it', [3300, 5772], ['Opponent', 'What it needs, relative to the repository'], [
+    ['The Nephew (Random)', 'nothing: built into the source, `src/agents/random_agent.py`'],
+    ['The Courier (Minimax d1)', 'nothing: built into the source, `src/agents/minimax_agent.py`'],
+    ['The Shopkeeper (Minimax d2)', 'nothing: built into the source, `src/agents/minimax_agent.py`'],
+    ['The Retiree (Minimax d3)', 'nothing: built into the source, `src/agents/minimax_agent.py`'],
+    ['The Copyist (IL human)', '`results/checkpoints/il_agent2_phase1.pt`'],
+    ['The Seer (MCTS v2)', '`results/checkpoints/mcts_agent3_v2.best.pt`'],
+    ['The Understudy (Distill Pikafish)', '`results/checkpoints/distill_pikafish.pt`'],
+    ['The Old Man (Pikafish MAX)', '`engines/pikafish/extracted/Pikafish-Windows-x86-64-universal.exe`'],
+    ['The Scholar (IL + search)', '`results/checkpoints/il_dedup_phase1.pt`'],
+    ['The Stubborn One (top move only)', '`results/checkpoints/il_dedup_phase1.pt`'],
+    ['The Wanderer (no move list)', '`results/checkpoints/il_dedup_phase1.pt`'],
+    ['The Dreamer (no judgement)', '`results/checkpoints/il_dedup_phase1.pt`'],
+    ['The Gambler (random judgement)', '`results/checkpoints/il_dedup_phase1.pt`'],
+    ['Every move verdict and the review', 'the Pikafish engine, at the same path as the Old Man'],
   ]),
   P('The Chinese page, `webapp_zh/index.html`, is generated from the English page. After any change to `webapp/index.html`, regenerate it with `C:\\Python314\\python.exe webapp_zh/build_zh.py`. The script applies each translation exactly and refuses to write the page if any English text it expects has changed, so a translation is never silently lost.'),
   H2('3.3  Server startup'),
@@ -363,10 +426,14 @@ add(
   ...fn('chooses who you play. Each card shows a portrait, a name and a nickname, five blocks with a word for strength, the Elo rating where there is one, and the way the agent decides.',
     ['Click a card to choose that opponent; its story appears under the grid.', 'To change the opponent later, click the opponent\'s tile in the matchup panel, or press Esc and choose again.'],
     `the picker closes and the matchup panel shows you against the chosen opponent. ${F('roster')} shows the picker in both editions; the five search experiments follow the eight main opponents in the same grid.`),
-  P(`${T('cast')} lists the cast. The strength blocks run from 1 (LEARNING) to 5 (MASTER) and are set from each agent's league rating; they will be reviewed with the ratings when the league finishes.`),
-  ...table('cast', 'The thirteen opponents', [1800, 1050, 3622, 1500, 1100], ['Card', '中文', 'How it decides', 'Strength', 'Elo'],
-    CAST.map(([agent, en, zh, how, lvl]) => [en, zh, how, LEVEL[lvl], ELO[agent] || ELO_PENDING])),
-  P('The Elo column is left open on purpose. The ratings the cards show in the screenshots come from the thesis league of eleven agents, which did not include the five search experiments; a new league with every opponent in this table is running, and its ratings will replace these when it has finished and been checked. The Nephew is fixed at 1500 by construction: every rating in the project is measured relative to the random player.'),
+  P(`${T('cast')} lists the cast. The strength blocks run from 1 (LEARNING) to 5 (MASTER) and are set from each agent's rating: below 1600 is 1, the 1600s are 2, the 1700s are 3, 1800 and above is 4, and only the engine is 5.`),
+  ...table('cast', 'The thirteen opponents', [1800, 1050, 3322, 1500, 1400], ['Card', '中文', 'How it decides', 'Strength', 'Elo \u00b1 95% CI'],
+    CAST.map(([agent, en, zh, how, lvl]) => {
+      if (bandOf(agent) !== lvl) throw new Error(`cast level ${lvl} for ${agent} disagrees with its rating's band ${bandOf(agent)}`);
+      return [en, zh, how, LEVEL[lvl], eloCell(agent)];
+    })),
+  P('The ratings come from `results/league_with_bots/elo_random1500.csv`. The 55 pairs among the thesis\'s eleven agents were played over 100 games each and are reused from the thesis league; the 65 pairs that involve a search experiment were played over 50 games each, every game opening with six random moves so that no pairing replays one game. Each rating carries its 95% confidence interval, so two opponents whose intervals overlap should not be read as different in strength. The Nephew is fixed at 1500 by construction. The Seer\'s "~" and the Old Man\'s "+" mark the two opponents the demonstration plays differently from the league (Section 8); the five search experiments were rated at the 48 simulations the demonstration uses.'),
+  P('One result in this table is not what the thesis\'s mechanism experiments would lead a reader to expect. The Dreamer, whose search ignores the network\'s judgement of who is winning, rates higher than the Scholar, whose search uses it, and their intervals do not overlap. The experiments measured something different (how often Pikafish approves a move, with 400 simulations), so the two are not in contradiction, but the reason has not yet been established; one candidate is that without a judgement the search still recognises checkmates inside its tree and otherwise follows the network\'s first choices.'),
 );
 
 add(H2('5.3  Your name and picture'), figSide('profile', '04_profile', 'The profile dialog'));
@@ -503,8 +570,8 @@ add(
 add(
   H1('8  Notes and Limitations'),
   ...BULLETS([
-    `**The ratings are pending.** The Elo ratings in ${T('cast')} will be filled in from the league with every opponent when it finishes. Until then, the cards show the ratings of the earlier eleven-agent league, and the search experiments read "Elo not rated".`,
-    '**The demonstration plays some agents differently from the league.** The Seer runs 48 simulations a move rather than the league\'s setting, which makes it much faster at almost no cost in strength; its card says "~" before its rating for that reason. The Old Man searches more deeply than in the league, so its rating is a lower bound and shown with "+". A game stops after 140 plies.',
+    `**The ratings are this league's, not the paper's.** The ratings in ${T('cast')} come from one fit of sixteen agents. The thesis paper reports the eleven-agent league, fitted separately; the two tables differ by up to 15 points for the same agent and should not be quoted against each other.`,
+    '**The demonstration plays some agents differently from the league.** The Seer runs 48 simulations a move rather than the league\'s 100, which makes it much faster at almost no cost in strength; its card says "~" before its rating for that reason. The Old Man searches 12 plies deep against the league\'s 8, so its rating is a lower bound and shown with "+". A game stops after 140 plies.',
     `**One machine.** Everything in this manual was done on the laptop in ${T('machine')}. Other machines and other browsers should work and have not been tried.`,
     '**Local only.** The server answers on this computer only, so the page cannot be opened from a phone or a second computer without changing the server.',
     '**Nothing is saved on the server.** A game lives in the server\'s memory and is lost when the server stops. Only your name, picture and sound setting persist, in the browser.',
@@ -543,14 +610,10 @@ add(
     ['2', 'from AI vs AI', 'switch to You vs AI'],
     ['Enter', 'profile dialog', 'save the name'],
   ]),
-  H2('Appendix D  Reference documents'),
-  ...BULLETS([
-    'The project document, `research/29_project_document.pdf`: what the thesis asks and what it has found.',
-    'The demonstration\'s handover notes, `webapp/NOTES.md`: how the page and the server are built.',
-    'The project status, `status.md`: what is current, what has been checked and what has not.',
-    'The image prompts, `webapp/assets/portraits/PROMPTS.md`: how every portrait was drawn.',
-    'The Chinese edition\'s generator, `webapp_zh/build_zh.py`: every translation the Chinese page uses.',
-  ]),
+  H2('Appendix D  References'),
+  P('The literature behind the agents and the measurements the demonstration shows: the search and learning methods its opponents use, the engine-style evaluation that judges every move, and the statistics behind its ratings. The list is drawn from the thesis\'s literature review, whose ten entries were verified against publisher and arXiv records, and from the reference list of the project document.'),
+  ...REFS.map((r, i) => new Paragraph({ children: runs(`[${i + 1}] ${r}`, { size: SMALL }),
+    indent: { left: 567, hanging: 567, firstLine: 0 }, alignment: AlignmentType.LEFT, spacing: { line: 276, after: 60 } })),
 );
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -564,13 +627,13 @@ const cover = [
   new Paragraph({ children: [], spacing: { before: 2400 } }),
   new Paragraph({ style: 'Title', children: [new TextRun('XiangqiMaster')] }),
   new Paragraph({ style: 'Subtitle', children: [new TextRun('Software User Manual')] }),
-  new Paragraph({ children: [new TextRun({ text: 'The thesis\'s agents as a game: thirteen Xiangqi (象棋) opponents, an engine that judges every move, in English and in Chinese', italics: true })], alignment: AlignmentType.CENTER, indent: { firstLine: 0 }, spacing: { before: 120, after: 1200 } }),
+  new Paragraph({ children: [new TextRun({ text: 'Search, Imitation and Engine Distillation in Xiangqi (象棋): A Bilingual Interactive Platform for the Comparative Evaluation of Game-Playing Agents', italics: true })], alignment: AlignmentType.CENTER, indent: { firstLine: 0 }, spacing: { before: 120, after: 1200 } }),
   coverLine('Prepared by', 'L25020007 | Alma Nurul Salma'),
   coverLine('Supervisor', 'Prof 吴海勇'),
   coverLine('Institution', '南京晓庄学院'),
-  coverLine('Date', 'December 2026'),
+  coverLine('Date', '19 December 2026'),
   coverLine('Version', '1.0, describing the software as of 19 December 2026'),
-  new Paragraph({ children: [new TextRun({ text: 'Note on this edition: the Elo ratings are left open, to be filled in when the league that includes every opponent in the demonstration has finished.', italics: true, size: SMALL })], indent: { firstLine: 0 }, spacing: { before: 1600 } }),
+  new Paragraph({ children: [new TextRun({ text: 'Ratings in this edition are from the league of sixteen agents completed on 19 December 2026.', italics: true, size: SMALL })], indent: { firstLine: 0 }, spacing: { before: 1600 } }),
 ];
 const contents = [
   new Paragraph({ heading: HeadingLevel.HEADING_1, children: [new TextRun('Contents')], spacing: { before: 0 } }),
