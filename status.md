@@ -1,6 +1,6 @@
 # Where this project stands
 
-**Last updated:** 16 December 2026 · **Defence:** end of May 2027
+**Last updated:** 17 December 2026 · **Defence:** end of May 2027
 
 > What the project *is*: [`project.md`](project.md). How to work in it: [`agents.md`](agents.md).
 
@@ -813,7 +813,9 @@ demo's Python (`C:\Python314`); the venv lacks `plotly`, which `webapp/server.py
   other. Fine for a defence; not tested under load.
 - The demo uses 48 simulations, not the experiments' 400, so a bot's move can differ from
   the experiment's. The cards quote the 400-simulation figures.
-- No portraits yet for the five; the cards show a sigil.
+- No portraits yet for the five; the cards show a sigil. *(18 December: the five portraits are in,
+  `webapp/assets/portraits/{scholar,stubbornone,wanderer,dreamer,gambler}.png`, converted from the
+  user's generated images with the recipe in `PROMPTS.md`: 128 px, BOX resize, 96 colours.)*
 
 **Deferred, to plan: which imitation network the Copyist should use.** The Copyist still
 runs `il_agent2_phase1.pt`, whose league Elo (1835) is on its card. The experiment bots run
@@ -824,6 +826,245 @@ networks pick H2-E2 first, at p 0.569 and 0.484). To decide: compare the two che
 and their move agreement on the test positions, then either move the Copyist to
 `il_dedup_phase1.pt` (and lose its league Elo, or rate it in a separate run) or add a plain
 "no search" bot on `il_dedup_phase1.pt` beside it.
+
+### The demo's interface, after the UX audit: 17 December 2026
+
+`research/28_ux_audit.md` listed fifteen problems. Fourteen are fixed in `webapp/index.html`
+(and, for Compare, `webapp/server.py`); number 3, the loading screen that only pretends to
+load, was left as it is at my own choice.
+
+- **Move marks** explain themselves: hover or tap a mark for its name and meaning, a key
+  sits under the board, and the move list and the review use the same icons.
+- **Who is ahead** uses one scale everywhere, from win chance: level, a little better,
+  winning, decisive. Before, +340 centipawns read "slight advantage" above the board and
+  "winning" in the move note.
+- **Leaving a game** asks first (menu, the other mode, key 1, Escape); choosing the mode you
+  are already in no longer resets the game.
+- **Help** (the ? button or key ?) covers playing, the pieces, the scale, the marks, Elo and
+  the experiment players. **Sound** can be turned off (M) and stays off.
+- **Your own name and picture**, kept in the browser only.
+- **Moves** show the piece and say it in words on hover; file letters are capitals.
+- **Compare** can ask any players, with two presets (learning methods, search
+  experiments). For a search player it shows the network's top three moves, each with its
+  probability and Pikafish's score, and marks the one search played. From the start position
+  the network gives H2-E2 48%, which agrees with the 0.484 recorded above for
+  `il_dedup_phase1.pt`.
+- One word, "player", in the interface; names no longer break mid-word; the page no longer
+  jumps after a move; the landing footer is readable.
+- Nothing changes size when a game starts. The last-move note and the mark key moved out of
+  the board column into a "Last move" panel on the right, so the board keeps its pre-game
+  size (458 px at 1280 by 800, 618 px at 1440 by 900, before and after). The matchup keeps
+  its pre-game layout as well: two tiles side by side, picture on top, then name, nickname,
+  five blocks with the Elo and the method; the "took" row and turn label are gone. Measured
+  at 1280 by 800, the matchup and moves panels are 364 px and 314 px tall both before and
+  after Play.
+- The engine review no longer sits under the move list. Added there at the end of a game, it
+  took the list's height and left one row to scroll on a short screen. It is now a small
+  table in the "Last move" panel beside the mark key (one column per mark, one row per
+  player), and the Compare button is one slim line. At 1280 by 800 after a finished game the
+  move list is 204 px tall, about eight rows; the advantage graph gives up height for it and
+  sits at its 150 px minimum. Not checked on the user's own, shorter screen.
+
+**Checked** in the browser at desktop size and at 375 px: each of the above by hand, no
+script errors in the console (the only 404s are the five portraits not yet made), and the
+50 demo tests pass.
+
+**Not checked.**
+- The page is still 3 px wider than a 375 px screen. The overflow is the board itself
+  (`sizeBoard`), not something this change added; not fixed.
+- Compare's Pikafish scores for the network's top three are each a fresh engine call, so a
+  Compare with five search players takes several seconds; not timed.
+- Keyboard-only and screen-reader use were not tested beyond the labels added.
+
+### The demo in Chinese: 18 December 2026
+
+**19 December 2026:** at the user's request, the "The search experiments" heading and note
+above the five experiment bots in the opponent picker were removed from the English page
+(`webapp/index.html`, `openRoster`), and the matching entry was dropped from `build_zh.py`.
+Checked: neither server sends the heading, and the Chinese picker shows 13 cards and no group
+heading. Not checked: the English picker by eye (only the HTML served on 8502 was checked).
+
+**19 December 2026, your own tile:** the "You" tile on the matchup card now says it can be
+edited: a pixel pencil on the picture, an "Edit name & picture" plate under the name (kept
+during a game), a pointer and hover, and a tooltip. The dialog gains six drawn pictures (cat,
+farmer, winter coat, artist, dancing auntie, panda hoodie; prompts 15 to 20 in
+`webapp/assets/portraits/PROMPTS.md`) and an upload. An upload is cut to its centre square at
+128px, stored as a JPEG data URL in localStorage and never sent to the server. A drawn picture
+whose PNG is missing removes its own button, so none of the six shows until its file is added.
+Both languages. Checked in the browser: upload of a generated test image (crop, save, tile,
+about 1 KB stored), the Chinese text, the plate during a game. Not checked: a real photo of
+several MB, the localStorage-full message, and the six pictures themselves, which are not
+drawn yet. Later the same day the "Kept in this browser only" line was removed from the dialog,
+and the six pictures were drawn and installed (`you-cat.png` to `you-panda.png`, 128px, about
+8 to 9 KB each, made with the BOX-resize and quantise step in PROMPTS.md). Checked: all six
+serve on 8502 and 8503, all seven drawn pictures appear in both pickers, and choosing the cat
+puts it on the matchup tile. The picker is now a six-column grid (6 + 5, or 6 + 6 with an
+upload) instead of 64px tiles wrapping five to a row; checked in both languages, 55px tiles.
+Then, at the user's request, the four plain coloured figures were removed and three drawn
+slots added (bird walker, pancake cook, dog; prompts 21 to 23), for ten pictures in a 5 by 2
+grid; an upload now sits beside the upload button instead of in the grid. A saved choice of
+a removed figure falls back to the default. Checked in English: 5 per row, the upload tile
+beside the button, picking a grid picture clears it. The three pictures were then drawn and
+installed (`you-birdman.png`, `you-cook.png`, `you-dog.png`), and the default picture changed
+from the lion dance to the cat. Checked in both languages with an empty profile: ten pictures
+in two rows of five, the cat selected and on the matchup tile. A browser that already saved a
+choice keeps it; only a new visitor, or one who never saved, gets the cat. That left the user's
+own browser on the lion, so a profile saved before the change (no `v` field) that holds the
+lion now moves to the cat once, keeping the name; saves now write `v:2`, so a lion chosen
+from here on stays. Checked in both languages with a stored `{name:'Alma',pic:'lion'}`: it
+loads as the cat with the name kept, and a lion saved after the change stays a lion.
+
+**19 December 2026, the verdict on your move:** it used to arrive in the same response as the
+AI's reply and was replaced by the AI's verdict about 260 ms later, so it could not be read.
+Now `human_move(..., reply=False)` returns your move scored on its own and a new `reply`
+action plays the AI's move; the page shows your verdict while the AI thinks, and against the
+AI the Last move box keeps two entries, your move and the reply. Without `reply:false` the
+server behaves as before. Checked: `tests/test_webapp` 37 passed (one new test); in the
+Chinese demo against the Seer, your verdict was on screen while the Seer was still thinking
+and both entries remained after it moved; the English page still works against a server
+running the old code. Not checked: the English demo with its server restarted on the new code.
+
+The two-entry Last move box made the "Who is ahead" chart hang out of the bottom of its panel
+on shorter windows: the panel's 150px minimum held the heading plus a chart of at least 110px,
+which does not fit. The chart's minimum in the right column is now 72px (its height elsewhere).
+Checked at a 700px-tall window with both entries showing: panel 150px, chart 72px, 16px inside
+the panel. Not checked by eye at the user's exact window size.
+
+My supervisor asked for the demo with a Chinese interface as well as the English one. It lives
+in `webapp_zh/`, kept apart so the English demo is not touched, and runs on its own port:
+`python webapp_zh/server.py` serves `http://127.0.0.1:8503` (the English one stays on 8502;
+`.claude/launch.json` has an entry for each). Only the words change.
+
+- `webapp_zh/build_zh.py` generates `webapp_zh/index.html` from `webapp/index.html` with a
+  table of exact English pieces and their Chinese. Each piece must occur the stated number of
+  times or the build stops and names it, so a later edit to the English page cannot silently
+  leave English behind. **After any change to `webapp/index.html`, rerun the build.**
+- `webapp_zh/server.py` imports `webapp/server.py` and runs it unchanged, swapping in the
+  Chinese page, Chinese card text and Chinese error messages. Elo and level are read from the
+  English cards at start-up, so the coming league update reaches both versions.
+- **Only text changes; the layout is the English page's.** At the user's request (same day)
+  no size or spacing is altered: the CSS differs from the English page in four lines, the two
+  font stacks (Chinese falls back to ZCOOL QingKe HuangYou and Noto Sans SC from Google Fonts,
+  else Microsoft YaHei) and two CSS text strings. The cost is that Chinese in the 8 px pixel
+  labels (header buttons, some panel titles) is small.
+- **All English goes, not only sentences:** the title is 象棋大师, VS is 对, ELO is 等级分,
+  AI is 电脑, and the agent ids, Pikafish (皮卡鱼), minimax, MCTS, alpha-beta and AlphaZero
+  are said in Chinese. Moves are written in Chinese notation (炮二平五, 马８进７) instead of the
+  letter coordinates (H2-E2), in the move list, the move notes, the engine's suggestion and
+  Compare (the server writes Compare's moves the same way). The letters under the board
+  become the files 九 to 一.
+
+**Checked in the browser, 18 December:** a scan of every text node and every title,
+aria-label, alt and placeholder, taken on the roster, mid-game, in Compare (search
+experiments preset), after resigning, and through an AI vs AI game to its review, finds no
+Latin letter except the key names M and Esc in the help line and the sound button's tooltip.
+The notation was checked against standard openings: 炮八平五, 马八进七, 车九进一, 兵三进一,
+相七进五, 仕六进五 for Red and 炮８平５, 马８进７, 车１进１, 卒５进１ for Black, and in play
+(炮二平五, 炮２进７, 马二进三, 炮２平４). Two server errors return in Chinese.
+
+**Not checked.** The translation has not been read by a native speaker. The phone layout was
+not looked at. The 前/中/后 forms for two or three like pieces on one file are written but
+were not seen in a game; five or more soldiers on one file are numbered, not checked. The opponent tooltip still says the ratings come "from separate
+experiments", as the English page does; both are out of date since the joint league, and the fix belongs in
+the English page first.
+
+### Rating the five experiment bots: script written 18 December 2026, run started 20:17
+
+The five demo bots had no Elo. `scripts/run_league_with_bots.py` puts them in one pool with
+the eleven league agents and refits all sixteen together, random = 1500. The 55 league pairs
+are **reused** from `results/league/pairs.jsonl` (100 games, same protocol), and only the 65
+new pairs are played, at **50 games** each (the user's choice, 18 December, to halve the run).
+Results go to `results/league_with_bots/`; nothing is written to `results/league/`. The bots
+run at **48 simulations**, the demo's setting, not the experiments' 400.
+
+**Checked.** Before playing anything the script refits the league from its own pairs and stops
+if any rating differs from `elo_random1500.csv` by more than 0.1; it differs by 0.08 at most
+(rounding). A smoke run (2 games per pair, three league agents, all five bots) wrote every file.
+Measured move time at 48 simulations on the GPU: 0.32 to 0.45 s, consistent with `mcts_v2`'s
+league timing at 100 simulations.
+
+**Not yet known.** The run time is estimated at 25 to 30 hours, not measured. Once it finishes,
+the eleven league ratings will shift a little (they are refitted with the new games); the demo
+cards will then take all sixteen ratings from the new table, while the paper, the handbook and
+the project document keep the original eleven-agent league. The two tables must not be quoted
+against each other.
+
+### Course project document, first submission: 17 December 2026
+
+The course asked for a first project document (background, objectives, main content,
+technologies, problems and solutions with design and code, summary, references). It is
+`research/29_project_document.pdf`, 28 A4 pages in a magazine layout, built from
+`research/29_project_document.md` by `scripts/build_project_doc.py`. Edit the Markdown and
+rebuild; the PDF is generated. This is a fourth build pipeline, outside the three the
+thesis-documents skill lists, because the brief was a designed report rather than an IEEE
+paper.
+
+Its figures are new: `scripts/make_project_doc_figures.py` draws twelve charts into
+`research/figures/project_doc/` from the result files, with assertions on the numbers
+(the head-to-head matrix must satisfy s(a,b) + s(b,a) = 1; the dedup funnel must add up).
+`scripts/shoot_demo_screens.py` takes the eight demo screenshots with Playwright, starting
+its own server on port 8507.
+
+**Checked against their source files** while writing: the parameter count (1,149,349, from
+an instantiated network), the league table and its score column (`elo_random1500.csv`), the
+league's 55 pairs, 5,500 games, 45 h 46 min and six random opening plies, the dedup
+manifest, the clean-split accuracy table, pass@k and the random baseline, the negative
+control (including minimax's 0.528 approval), where search helps, the ablation arms, the
+saturation curve and the value-noise test, the review depth of 10 (`webapp/server.py`) and
+Python 3.12.0 in the venv. The built PDF was searched for em and en dashes (none), for
+unresolved figure or table references (none) and read page by page as rendered images.
+
+**Taken from the handbook without rechecking against a primary source:** the training
+details (30 epochs, about 17 minutes each; PPO about 500,000 steps; MCTS v1 1703 to 1582;
+1 to 26 October), D2's 815,000 positions, the 500-game legality sample, minimax d3's 19
+hours, the hardware list, B1's +1.2 [+0.2, +2.2] and the 15 of 16 experiment-bot
+reproductions.
+
+**Not checked.** The web addresses in the references were not reopened. The textbooks and
+the forums section are standard sources the project draws on, not a record of what was read;
+the user should keep only those they consulted. The PDF has not been opened in Adobe Reader
+or printed.
+
+### Software user manual for the demo: 19 December 2026
+
+The course's Software User Manual template (`Software_User_Manual_EN.docx`, kept in the
+user's Downloads, not in the repository) is filled in for the demo as
+`research/30_user_manual.docx`: A4, Times New Roman, the template's nine sections in its
+order, at most 30 pages. Every screen is shown in both editions from the same moment of
+one scripted session. The `.docx` is **generated** by `scripts/build_user_manual_docx.js`
+from screenshots that `scripts/shoot_manual_screens.py` takes with Playwright, on its own
+servers at ports 8511 (English) and 8512 (Chinese); edit the script and rebuild. Template
+sections that do not apply (accounts, database initialisation) say so in place rather than
+being dropped. The template's last appendix, notes on using the template, is left out.
+
+**Elo is left open.** Every rating in the manual's cast table reads "to follow", except the
+Nephew's 1500, which is fixed by construction. When `results/league_with_bots/` finishes and
+has been checked, put the figures into `ELO` in the build script and rebuild. The
+screenshots still show the cards' earlier ratings from the eleven-agent league, and say so.
+
+**Checked** while writing, against the code or the machine rather than memory: the
+thirteen agents and the checkpoint and engine paths (`dashboard/components/agents_ui.py`),
+the cast's names in both languages (`_CHARACTERS`, `_ZH`), the six verdict sentences, the
+compare presets, what Take back undoes (`undo_move`), every keyboard shortcut (the keydown
+handler), the 20-character name limit, both browser storage keys, the server binding to
+127.0.0.1, and the versions in the software table (Python 3.14.0 with PyTorch 2.14.0 CPU,
+the venv's 3.12.0 with 2.14.1+cu126, NumPy 2.4.1, Pikafish 2026-09-06 from its own `uci`
+reply, Playwright 1.55.0, Node 24.11.0, docx 9.7.1). One claim was corrected before it got
+in: the draft said the Seer and the Copyist share a network, which is the bug AGENTS.md
+lists third; the Seer's network is started from the Copyist's and trained further, and the
+five experiment bots use a third checkpoint, `il_dedup_phase1.pt`. The built document: 27
+A4 pages from Word's own layout, the contents updated by Word, a PDF exported through Word
+(this time it did not hang) and read page by page as images, no em or en dash in its text,
+every figure and table cited in the prose, no folder entries in the archive.
+
+**Found while writing, not fixed:** keys 1 and 2 run opposite to the tabs (1 is AI vs AI,
+2 is You vs AI, while the tabs show You vs AI first). The manual says so.
+
+**Not checked.** The hardware table describes the one laptop; no minimum was measured. The
+page without internet (Google Fonts unreachable) was not looked at. Phones, tablets and
+browsers other than Chromium were not tried. `git clone` followed by copying the
+checkpoints was not rehearsed on a clean machine. The screenshots' ratings are the old ones,
+as the manual states.
 
 ## Not started
 
