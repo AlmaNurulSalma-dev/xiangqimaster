@@ -913,7 +913,9 @@ class Handler(BaseHTTPRequestHandler):
         # Route on the path alone: "/?x=1" is still the app, and a stale
         # bookmark with a query on it should not land on a bare 404.
         route = urlsplit(self.path).path
-        if route == "/api/play/stream":
+        if route.startswith("/api/android/"):
+            self._handle_android_get(route)
+        elif route == "/api/play/stream":
             self._handle_stream()
         elif route in ("/", "/index.html"):
             try:
@@ -961,7 +963,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(404, b"not found", "text/plain")
 
     def do_POST(self) -> None:  # noqa: N802
-        if self.path == "/api/play":
+        if self.path.startswith("/api/android/"):
+            self._handle_android_post(urlsplit(self.path).path)
+        elif self.path == "/api/play":
             self._handle_play()
         elif self.path == "/api/move":
             self._handle_move()
@@ -971,6 +975,58 @@ class Handler(BaseHTTPRequestHandler):
             self._handle_review()
         else:
             self._send(404, b"not found", "text/plain")
+
+    # ─── Android client (webapp/android_api.py) ──────────────────────────
+    def _handle_android_get(self, route: str) -> None:
+        from webapp import android_api as aa
+
+        try:
+            query = parse_qs(urlsplit(self.path).query)
+            name = route[len("/api/android/"):]
+            if name == "ping":
+                self._json({"ok": True, "agents": len(ALL_AGENT_NAMES)})
+            elif name == "room":
+                code = (query.get("code") or [""])[0]
+                since = int((query.get("since") or ["0"])[0])
+                self._json(aa.room_state(code, since))
+            elif name == "leaderboard":
+                self._json(aa.leaderboard())
+            elif name == "puzzles":
+                self._json(aa.puzzles())
+            elif name == "manifest":
+                self._json(aa.manifest())
+            elif name.startswith("models/"):
+                path = aa.model_path(name[len("models/"):])
+                if path is None:
+                    self._send(404, b"no such model", "text/plain")
+                else:
+                    with open(path, "rb") as fh:
+                        self._send(200, fh.read(), "application/octet-stream")
+            else:
+                self._send(404, b"not found", "text/plain")
+        except aa.ApiError as exc:
+            self._json({"error": str(exc)}, code=400)
+        except (OSError, ValueError) as exc:
+            self._json({"error": str(exc)}, code=500)
+
+    def _handle_android_post(self, route: str) -> None:
+        from webapp import android_api as aa
+
+        try:
+            req = self._read_json()
+            name = route[len("/api/android/"):]
+            if name == "bestmove":
+                self._json(aa.best_move(req, make_agent, ALL_AGENT_NAMES, _PLAY_LOCK))
+            elif name == "room":
+                self._json(aa.room_action(req))
+            elif name == "result":
+                self._json(aa.report_result(req))
+            else:
+                self._send(404, b"not found", "text/plain")
+        except aa.ApiError as exc:
+            self._json({"error": str(exc)}, code=400)
+        except (KeyError, TypeError, ValueError) as exc:
+            self._json({"error": f"bad request: {exc}"}, code=400)
 
     def _read_json(self) -> dict:
         length = int(self.headers.get("Content-Length", 0))
@@ -1064,8 +1120,11 @@ class Handler(BaseHTTPRequestHandler):
 
 def main() -> None:
     port = int(os.environ.get("PORT", "8502"))
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
-    print(f"XiangqiMaster demo on http://127.0.0.1:{port}  (agents: {len(AGENT_NAMES)})")
+    # HOST=0.0.0.0 lets a phone on the same Wi-Fi reach the server (the
+    # Android client); the default stays local-only, as the demo always was.
+    host = os.environ.get("HOST", "127.0.0.1")
+    server = ThreadingHTTPServer((host, port), Handler)
+    print(f"XiangqiMaster demo on http://{host}:{port}  (agents: {len(AGENT_NAMES)})")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
