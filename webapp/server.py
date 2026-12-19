@@ -596,6 +596,9 @@ def review_game(moves: list[list[int]]) -> dict:
         out.append({
             "k": k,
             "loss": loss,
+            # the mover's score before the move (None near a mate): lets a
+            # client turn `loss` into lost win chance, as the web review does
+            "cpBefore": None if mate_before else int(cp_before),
             "best": [int(v) for v in best] if best is not None else None,
             "playedBest": played_best,
             "check": rules.is_in_check(after, other),
