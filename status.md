@@ -1013,15 +1013,33 @@ and forth. That is the agents' behaviour, not a scoring bug. The replay's length
 plies) did not match the run's average of 60.9, so these games are not exactly reproducible
 from the seed; not investigated.
 
-**Open, and worth chasing.** The Dreamer (value head set to zero) rates highest of the five
-bots, 68 points above the Scholar (full search), and the intervals do not overlap; the Gambler
-(random value) ties the Scholar. Experiment C found the value head necessary, but it measured
-Pikafish approval at 400 simulations, not playing strength at 48. A candidate explanation,
-**unverified**: with a zero value the search still scores terminal positions, so it plays the
-network's first choices plus checkmate detection inside the tree, and at 48 simulations the
-learned value adds noise rather than information. Before this goes in any document as a
-finding, rate the arms at 400 simulations, or measure how often the Dreamer's move equals the
-network's argmax.
+**Why the Dreamer outrates the Scholar (diagnosed 19 December 2026).** The gap is draws,
+not losses. Head to head the Scholar is slightly ahead (5 wins, 43 draws, 2 losses over 50).
+Across the fourteen opponents both met, the Scholar won 240, drew 392 and lost 68; the Dreamer
+won 368, drew 257 and lost 75. Against Random alone the Scholar drew 16 of 50 and the Dreamer 3.
+
+Replaying 20 games of each against Random (seeded scratch replays, not the league's seeds): the
+Scholar drew 9, every one by threefold repetition while far ahead on material (for example 48
+against 16 in rough piece values); the Dreamer drew 3 and won the rest in a median of about 44
+plies. The Scholar had a mate in one available 96 times and played it 11 times; the Dreamer had
+one 25 times and played it 17 times. In those games the network's value at the Scholar's root
+averaged +1.00 over its last ten moves.
+
+The mechanism, from `src/agents/mcts.py` and consistent with those counts: a mating move's child
+has no legal moves and is scored -1 for the side to move, so the mover sees +1. Once the value
+head is saturated at about +1, every other child is also worth about +1 to the mover, so the
+mate earns no extra credit and visits follow the prior; the search also has no notion of
+repetition, so shuffling in a won position looks as good as winning. With the value set to 0,
+ordinary moves are worth 0 and a mate inside the tree stands out at +1, so the Dreamer takes it.
+Experiment C could not see this: it scored single moves in positions from human games, where
+won-but-unconverted positions are rare, and against approval at 50 centipawns rather than results.
+
+**Measured** the draws, missed mates and root values above. **Inferred, not measured**: that the
+mating child's Q ties with its siblings at the root (read from the code, not logged). **Not
+checked**: whether `mcts_v2`, which uses the same `mcts.py`, loses results the same way; it draws 45 to 77
+of 100 against the non-engine league agents, but only 9 of 100 against Random, so the evidence
+is mixed. Nothing was changed: fixing it (a bonus for
+shorter wins, or repetition in the tree) would change agents the league has already rated.
 
 **Applied.** The thirteen demo cards (`webapp/server.py`) now carry these ratings, rounded,
 with levels from the same bands (the Stubborn One, the Dreamer and the Gambler rose to 4, the
