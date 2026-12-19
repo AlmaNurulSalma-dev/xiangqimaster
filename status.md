@@ -1035,10 +1035,16 @@ Experiment C could not see this: it scored single moves in positions from human 
 won-but-unconverted positions are rare, and against approval at 50 centipawns rather than results.
 
 **Measured** the draws, missed mates and root values above. **Inferred, not measured**: that the
-mating child's Q ties with its siblings at the root (read from the code, not logged). **Not
-checked**: whether `mcts_v2`, which uses the same `mcts.py`, loses results the same way; it draws 45 to 77
-of 100 against the non-engine league agents, but only 9 of 100 against Random, so the evidence
-is mixed. Nothing was changed: fixing it (a bonus for
+mating child's Q ties with its siblings at the root (read from the code, not logged). **The Seer (`mcts_v2`, same `mcts.py`), checked the same way at the league's 100 simulations,
+20 scratch replays per opponent.** Against Random it won 18 and drew 2 (both by repetition), but
+played a mate in one on only 18 of 91 occasions, with its network's root value mostly above +0.85;
+it wins slowly (most games 70 to 117 plies, one 193) because Random eventually blunders. So the
+missed-mate failure is present. Against the Courier (`minimax_d1`) it won 7, drew 11 and lost 2,
+every draw by repetition, but a mate in one was available in only 2 of those 11 draws; in the
+rest its root value averaged between -0.62 and +0.88, so those are positions it had not yet won,
+not won positions it failed to finish. Most of the Seer's draws against stronger agents are
+therefore **not** explained by this mechanism. Not checked: the Seer at the demo's 48
+simulations, and its draws against the other league agents. Nothing was changed: fixing it (a bonus for
 shorter wins, or repetition in the tree) would change agents the league has already rated.
 
 **Applied.** The thirteen demo cards (`webapp/server.py`) now carry these ratings, rounded,
