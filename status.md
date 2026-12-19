@@ -1050,10 +1050,10 @@ league's games; material is a rough count (advisor and elephant 2, horse 4, cann
 | Seer setting, opponent | Games | Seer W/D/L | Draws: Seer ahead / level / behind | Mate in one taken |
 |---|---|---|---|---|
 | 48 sims, Random | 20 | 16 / 4 / 0 | 4 / 0 / 0 | 16 of 198 |
-| 48 sims, minimax_d1 | 20 | 7 / 11 / 2 | 1 / 5 / 5 | 9 of 16 |
+| 48 sims, minimax_d1 | 20 | 9 / 11 / 0 | 1 / 5 / 5 | 9 of 16 |
 | 100 sims, minimax_d2 | 12 | 0 / 12 / 0 | 0 / 4 / 8 | none available |
 | 100 sims, il_human | 12 | 2 / 9 / 1 | 1 / 4 / 4 | 2 of 5 |
-| 100 sims, distill_big | 12 | 3 / 8 / 1 | 2 / 5 / 1 | 2 of 5 |
+| 100 sims, distill_big | 12 | 2 / 8 / 2 | 2 / 5 / 1 | 2 of 5 |
 
 Every draw was by threefold repetition. **At the demo's 48 simulations the missed-mate failure is
 worse than at 100**: against Random the Seer took 8% of its mates in one (16 of 198), against 20%
