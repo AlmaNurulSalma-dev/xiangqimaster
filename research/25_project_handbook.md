@@ -403,10 +403,12 @@ crosses the sky as the bar fills (about 4.6 seconds).
 ![Loading screen](figures/ui/02_loading.jpg)
 
 **Choosing an opponent.** Eight league agents, each behind a portrait, a name and a short
-story, ordered from weakest to strongest. Since 15 December every card carries its joint-league
-Elo (random fixed at 1500), so the cards agree with the league table. Two carry a mark because
-the demo runs them differently from the league: the Seer (MCTS) at 48 simulations rather than
-100, shown as "~1829", and the Old Man (Pikafish) at depth 12 rather than 8, shown as "2485+".
+story, ordered from weakest to strongest. Since 19 December every card carries its Elo from the
+league with bots (`results/league_with_bots/elo_random1500.csv`, 16 agents, random fixed at
+1500), and a test checks each card against that file. This fit differs from the 11-agent ratings in
+section 5 by at most 15 points for the agents both contain. Two cards carry a mark because the
+demo runs them differently from the league: the Seer (MCTS) at 48 simulations rather than 100,
+shown as "~1826", and the Old Man (Pikafish) at depth 12 rather than 8, shown as "2498+".
 The imitation card says 141,356 human games, which is true of the older checkpoint the demo
 uses (`il_agent2_phase1.pt`). The screenshot below predates the five experiment bots, which sit
 below the fold.
@@ -417,8 +419,10 @@ Each is MCTS over the frozen network the experiments used, `il_dedup_phase1.pt`,
 of the search changed exactly as the experiment changed it
 (`dashboard/components/experiment_agents.py`; `mcts.py` is not edited). At the experiments'
 400 simulations they reproduced the stored experiment moves in 15 of 16 positions tried; the
-one miss is a position with an exact visit tie. In the demo they run at 48 simulations, and
-none was played in the league, so their cards carry no Elo.
+one miss is a position with an exact visit tie. They run at 48 simulations, in the demo and in
+the league with bots alike, so their cards carry an Elo without a mark: the Dreamer 1955 ± 27,
+the Gambler 1890 ± 26, the Scholar 1887 ± 26, the Stubborn One 1862 ± 25 and the Wanderer
+1641 ± 27 (50 games per new pair, six random opening plies).
 
 | Bot | What is changed | Approved in the experiment |
 |---|---|---|

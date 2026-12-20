@@ -1098,6 +1098,17 @@ Wanderer to 2); the Android extra cards for distill_big and ppo_scratch take thi
 help text's example ratings were updated in both languages and the Chinese page rebuilt. The
 user manual's cast table reads its ratings from the CSV.
 
+**Applied, 20 December 2026.** The handbook's demo passages took the same ratings:
+`research/25_project_handbook.md` and `research/26_project_handbook_ieee.md` now give "~1826"
+and "2498+" and the five bots' Elo, which they had said was missing; the IEEE version also says
+in one sentence why the Dreamer outrates the Scholar, and its PDF was rebuilt (still 11 pages;
+Table VIII now breaks across two columns). The Android app's hard-coded roster
+(`XiangqiMasterAndroid`, `agents/Bots.java`) took every card's Elo and level from
+`webapp/server.py`; all other card text already matched. The handbook's result tables and those
+of the CoG paper and the project document were **not** changed: they report the 11-agent league
+(100 games a pair), a different protocol. **Not checked**: the Android app on the emulator; the
+running demo server on port 8502 still serves the old ratings until it is restarted.
+
 ### Course project document, first submission: 17 December 2026
 
 The course asked for a first project document (background, objectives, main content,
