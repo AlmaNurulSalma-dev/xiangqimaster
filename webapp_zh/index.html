@@ -1538,7 +1538,7 @@
      联赛中随机棋手固定为 1500。“~1826”表示演示中给它的思考时间比联赛少，所以在这里大约就是这个水平；
      “2498+”表示演示中它比联赛中更强，所以至少有这么强。“未评级”表示它从未在联赛中下过棋。</p>
   <h3>搜索实验</h3>
-  <p>“搜索实验”下的五位棋手都使用同一个网络，也就是从人类对局中学会下棋的那个网络，并在它上面加上搜索。
+  <p>标着“搜索实验”的五位棋手都使用同一个网络，也就是从人类对局中学会下棋的那个网络，并在它上面加上搜索。
      书生使用完整的搜索；其余每一位都被拿掉了一部分：只看网络的首选（犟人）、不判断谁占优（梦想家）、
      随机判断（赌徒），或者没有好棋的候选列表（游荡者）。依次和他们下棋，就能看出搜索需要哪些东西才能发挥作用。</p>
   <h3>变化走法</h3>
@@ -2980,21 +2980,16 @@ const LEVEL_WORD={1:'最容易',2:'容易',3:'有难度',4:'困难',5:'最难'};
    Agents on the same Elo keep their original order; the sort is stable. */
 const eloOf=c=>{ const n=parseInt(String(c&&c.elo||'').replace(/[^0-9]/g,'').slice(0,4),10);
   return isFinite(n)?n:0; };
-/* League players first, weakest to strongest by league Elo; then the search
-   experiments, which were never in the league and so have no Elo to sort by.
-   They keep the server's order: the full search first, then each arm that
-   takes one part of it away. */
-const isExperiment=c=>!!(c&&c.group==='experiment');
+/* One list, weakest to strongest by Elo. Since the league with bots the
+   search experiments have a rating too, so they sit among the league players
+   rather than in a block of their own below them. */
 function rosterOrder(sel){
   return [...sel.options].map((o,i)=>({name:o.value,i}))
-    .sort((a,b)=>{
-      const ca=agentChars[a.name], cb=agentChars[b.name];
-      return (isExperiment(ca)-isExperiment(cb))
-        || (isExperiment(ca)?0:eloOf(ca)-eloOf(cb)) || (a.i-b.i); })
+    .sort((a,b)=>(eloOf(agentChars[a.name])-eloOf(agentChars[b.name])) || (a.i-b.i))
     .map(o=>o.name);
 }
-const ROSTER_SUB='八位棋手，从心不在焉的少年到无人能敌的大师，'
-  +'再加上五位来自搜索实验的棋手。选一位开始对局。';
+const ROSTER_SUB='十三位棋手，由弱到强，从心不在焉的少年到无人能敌的大师。'
+  +'选一位开始对局。';
 function levelHtml(c){
   const n=+c.level||0; if(!n) return '';
   let pips=''; for(let i=1;i<=5;i++) pips+=`<i class="${i<=n?'on':''}"></i>`;
@@ -3008,8 +3003,7 @@ function levelHtml(c){
 function showOppWhy(name){
   if(humanMode && !oppChosen && !name){
     $('oppWhy').innerHTML='<b>选择你的对手。</b><span class="story">'
-      +'一共八位，从一眼都不看棋盘的少年到无人能敌的引擎，'
-      +'再加上五位来自搜索实验的棋手。'
+      +'一共十三位，由弱到强，从一眼都不看棋盘的少年到无人能敌的引擎。'
       +'把鼠标指向其中一位，就能看到他是谁。</span>';
     return;
   }

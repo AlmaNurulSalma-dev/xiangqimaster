@@ -223,7 +223,7 @@ HELP_ZH = """<h2 id="helpTtl">使用说明</h2>
      联赛中随机棋手固定为 1500。“~1826”表示演示中给它的思考时间比联赛少，所以在这里大约就是这个水平；
      “2498+”表示演示中它比联赛中更强，所以至少有这么强。“未评级”表示它从未在联赛中下过棋。</p>
   <h3>搜索实验</h3>
-  <p>“搜索实验”下的五位棋手都使用同一个网络，也就是从人类对局中学会下棋的那个网络，并在它上面加上搜索。
+  <p>标着“搜索实验”的五位棋手都使用同一个网络，也就是从人类对局中学会下棋的那个网络，并在它上面加上搜索。
      书生使用完整的搜索；其余每一位都被拿掉了一部分：只看网络的首选（犟人）、不判断谁占优（梦想家）、
      随机判断（赌徒），或者没有好棋的候选列表（游荡者）。依次和他们下棋，就能看出搜索需要哪些东西才能发挥作用。</p>
   <h3>变化走法</h3>
@@ -553,21 +553,20 @@ r("+`<span class=\"el\">${name}${c.elo?(' · '+c.elo):''}</span>`",
   "+`<span class=\"el\">${AG(name)}${c.elo?(' · '+c.elo):''}</span>`")
 r("const LEVEL_WORD={1:'Easiest',2:'Easy',3:'Tough',4:'Hard',5:'Hardest'};",
   "const LEVEL_WORD={1:'最容易',2:'容易',3:'有难度',4:'困难',5:'最难'};")
-r("""const ROSTER_SUB='Eight players, from a distracted teenager to a master nobody beats, '
-  +'then five players from the search experiments. Pick one to start the game.';""",
-  """const ROSTER_SUB='八位棋手，从心不在焉的少年到无人能敌的大师，'
-  +'再加上五位来自搜索实验的棋手。选一位开始对局。';""")
+r("""const ROSTER_SUB='Thirteen players, weakest first, from a distracted teenager to a master '
+  +'nobody beats. Pick one to start the game.';""",
+  """const ROSTER_SUB='十三位棋手，由弱到强，从心不在焉的少年到无人能敌的大师。'
+  +'选一位开始对局。';""")
 r("""  return `<span class="lvl" title="${LEVEL_WORD[n]||''}" aria-label="Difficulty `
     +`${n} of 5, ${LEVEL_WORD[n]||''}">${pips}</span>`;""",
   """  return `<span class="lvl" title="${LEVEL_WORD[n]||''}" aria-label="难度 `
     +`${n} / 5，${LEVEL_WORD[n]||''}">${pips}</span>`;""")
 r("""    $('oppWhy').innerHTML='<b>Choose your opponent.</b><span class="story">'
-      +'Eight of them, from a teenager who is not looking at the board to the '
-      +'engine nobody beats, and five players from the search experiments. '
+      +'Thirteen of them, weakest first, from a teenager who is not looking at '
+      +'the board to the engine nobody beats. '
       +'Point at one to read who they are.</span>';""",
   """    $('oppWhy').innerHTML='<b>选择你的对手。</b><span class="story">'
-      +'一共八位，从一眼都不看棋盘的少年到无人能敌的引擎，'
-      +'再加上五位来自搜索实验的棋手。'
+      +'一共十三位，由弱到强，从一眼都不看棋盘的少年到无人能敌的引擎。'
       +'把鼠标指向其中一位，就能看到他是谁。</span>';""")
 r("""    ? `Approximate rating from this project's own matches. The ratings come `
       +`from separate experiments, so treat them as good to about ±100.`
