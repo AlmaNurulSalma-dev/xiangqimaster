@@ -57,6 +57,7 @@ function eloCell(agent) {
   const r = Math.round(f.elo);
   return (mark === '~' ? '~' : '') + r + (mark === '+' ? '+' : '') + ' \u00b1 ' + Math.round(f.ci);
 }
+const ratingOf = (agent) => FITTED[LEAGUE_OF[agent][0]].elo;
 function bandOf(agent) {
   const [league] = LEAGUE_OF[agent]; const e = FITTED[league].elo;
   return league === 'pikafish_d8' ? 5 : e < 1600 ? 1 : e < 1700 ? 2 : e < 1800 ? 3 : 4;
@@ -224,7 +225,7 @@ const CAST = [
   ['IL + search, top move only', 'The Stubborn One', '犟人', 'search experiment: the search may consider only the network\'s first choice', 4],
   ['IL + search, no move list', 'The Wanderer', '游荡者', 'search experiment: the network\'s list of likely moves is replaced by a flat one', 2],
   ['IL + search, no judgement', 'The Dreamer', '梦想家', 'search experiment: the network\'s judgement of who is winning is set to zero', 4],
-  ['IL + search, random judgement', 'The Gambler', '赌徒', 'search experiment: that judgement is replaced by noise', 4],
+  ['IL + search, random judgement', 'The Gambler', '赌徒', 'search experiment: the network\'s judgement of who is winning is replaced by noise', 4],
 ];
 
 const REFS = [
@@ -268,8 +269,8 @@ const add = (...xs) => xs.flat().forEach((x) => body.push(x));
 add(
   H1('1  Introduction'),
   H2('1.1  Purpose'),
-  P('This manual explains how to install, start and use XiangqiMaster, the playable demonstration of my master\'s thesis on Xiangqi (象棋, Chinese chess). It is written for three readers: an examiner or supervisor who wants to play against the agents described in the thesis, a presenter who runs the demonstration in front of an audience, and a maintainer who has to start it on a new machine. Every screen is shown in both of the demonstration\'s editions, English and Chinese, from the same moment of the same session.'),
-  P('The manual describes the software as it stood on 19 December 2026. The strength rating on each opponent comes from one league of sixteen agents, finished on 19 December 2026: the eleven agents of the thesis and the five search experiments, each pair played over 50 or 100 games and every rating fitted together, with the random player fixed at 1500.'),
+  P('This manual explains how to install, start and use XiangqiMaster, the playable demonstration of my master\'s thesis on Xiangqi (象棋, Chinese chess). It is written for three readers: an examiner or supervisor who wants to play against the agents described in the thesis, a presenter who runs the demonstration in front of an audience, and a maintainer who has to start it on a new machine. Every screen is shown in both of the demonstration\'s editions, English and Chinese, at the same step of the same scripted session.'),
+  P('The manual describes the software as it stood on 23 December 2026. The strength rating on each opponent comes from one league of sixteen agents, finished on 19 December 2026: the eleven agents of the thesis and the five search experiments, each pair played over 50 or 100 games and every rating fitted together, with the random player fixed at 1500.'),
   H2('1.2  Software overview'),
   P('XiangqiMaster is a web page served by a small Python program on the same computer. The page draws the board, the pieces and the panels; the Python server holds the rules of the game, runs the opponents and asks the Pikafish engine to judge every position. Nothing is installed in the browser and no account is needed: the server is started, the address is opened, and a game can begin.'),
   P('The opponents are the agents built and measured in the thesis. They range from a player that moves at random, through classical search at three depths, to three agents built on the same neural network design (one that imitates human masters, one that adds tree search and further training on top and one that copies a superhuman engine), the Pikafish engine itself and five search experiments that each remove one part of the search to show what it needs. Each is presented as a character with a portrait, a name and a short story, so that an audience that does not play chess can still follow who is playing.'),
@@ -339,7 +340,7 @@ add(
   ]),
   P('The server itself uses only the Python standard library (`http.server`); there is no web framework, no database and no build step for the page. Everything else it needs is what the thesis code already needs to play a game.'),
   H2('2.3  Network and third-party services'),
-  P('The server listens on `127.0.0.1` only, so it can be reached from the same computer and from nowhere else. Pikafish runs as a local program started by the server. The one request that leaves the computer is for the page\'s typefaces, which come from Google Fonts; without a network the page still works, in the browser\'s own fonts. A picture you upload as your profile is cut to a small square in the browser and kept there; it is never sent to the server.'),
+  P('By default the server listens on `127.0.0.1` only, so it can be reached from the same computer and from nowhere else. The English server can be opened to other devices on the same network by setting `HOST` to `0.0.0.0` before starting it; there is no sign-in, so anyone on that network could then use it. The Chinese server has no such setting. Pikafish runs as a local program started by the server. The one request that leaves the computer is for the page\'s typefaces, which come from Google Fonts; without a network the page still works, in the browser\'s own fonts. A picture you upload as your profile is cut to a small square in the browser and kept there; it is never sent to the server.'),
 );
 
 // ── 3 Deployment and startup ───────────────────────────────────────────────
@@ -355,7 +356,7 @@ add(
   ]),
   P('Without the checkpoints and the engine the demonstration still starts, with the four opponents that need neither: the Nephew, the Courier, the Shopkeeper and the Retiree. Each missing file removes the opponents that depend on it, and nothing else.'),
   H2('3.2  Configuration'),
-  P('There is no configuration file. The server reads one environment variable, `PORT`, and finds everything else by its place in the repository. ' + T('files') + ' lists all thirteen opponents and what each needs: the four classical players are part of the source code, the other nine each need a network checkpoint or the engine, and the five search experiments share one checkpoint.'),
+  P('There is no configuration file. The servers read the environment variable `PORT`, the English one also reads `HOST` (Section 2.3), and everything else is found by its place in the repository. ' + T('files') + ' lists all thirteen opponents and what each needs: the four classical players are part of the source code, the other nine each need a network checkpoint or the engine, and the five search experiments share one checkpoint.'),
   ...table('files', 'What each opponent needs, and where the server looks for it', [3300, 5772], ['Opponent', 'What it needs, relative to the repository'], [
     ['The Nephew (Random)', 'nothing: built into the source, `src/agents/random_agent.py`'],
     ['The Courier (Minimax d1)', 'nothing: built into the source, `src/agents/minimax_agent.py`'],
@@ -389,7 +390,7 @@ add(
     'The console line above shows `agents: 13`. A smaller number means a checkpoint or the engine is missing (' + T('files') + ').',
     'The landing page shows a game replaying behind the title, and the opponent picker shows thirteen cards.',
     'A move played against any opponent receives a verdict within a second or two, which shows that the engine is running.',
-    'The automated tests pass: `C:\\Python314\\python.exe -m pytest tests/test_webapp -q` reports 37 passed.',
+    'The automated tests pass: `C:\\Python314\\python.exe -m pytest tests/test_webapp -q` reports 72 passed.',
   ]),
 );
 
@@ -423,12 +424,12 @@ add(
 
 add(H2('5.2  Choosing an opponent'), figStacked('roster', '02_choose_opponent', 'The opponent picker'));
 add(
-  ...fn('chooses who you play. Each card shows a portrait, a name and a nickname, five blocks with a word for strength, the Elo rating where there is one, and the way the agent decides.',
-    ['Click a card to choose that opponent; its story appears under the grid.', 'To change the opponent later, click the opponent\'s tile in the matchup panel, or press Esc and choose again.'],
-    `the picker closes and the matchup panel shows you against the chosen opponent. ${F('roster')} shows the picker in both editions; the five search experiments follow the eight main opponents in the same grid.`),
-  P(`${T('cast')} lists the cast. The strength blocks run from 1 (LEARNING) to 5 (MASTER) and are set from each agent's rating: below 1600 is 1, the 1600s are 2, the 1700s are 3, 1800 and above is 4, and only the engine is 5.`),
+  ...fn('chooses who you play. Each card shows a portrait, a name, a short story, five blocks with a word for strength and the Elo rating. The cards run from the weakest opponent to the strongest.',
+    ['Scroll down to see all thirteen cards.', 'Click a card to choose that opponent.', 'To change the opponent later, click the opponent\'s tile in the matchup panel, or press Esc and choose again.'],
+    `the picker closes and the matchup panel shows you against the chosen opponent. ${F('roster')} shows the picker in both editions, with the first eight cards in full. The controls on the right then show the chosen opponent's nickname, its story and how it was made.`),
+  P(`${T('cast')} lists the cast in the order of the picker, weakest first. The strength blocks run from 1 (LEARNING) to 5 (MASTER) and are set from each agent's rating: below 1600 is 1, the 1600s are 2, the 1700s are 3, 1800 and above is 4, and only the engine is 5.`),
   ...table('cast', 'The thirteen opponents', [1800, 1050, 3322, 1500, 1400], ['Card', '中文', 'How it decides', 'Strength', 'Elo \u00b1 95% CI'],
-    CAST.map(([agent, en, zh, how, lvl]) => {
+    [...CAST].sort((a, b) => ratingOf(a[0]) - ratingOf(b[0])).map(([agent, en, zh, how, lvl]) => {
       if (bandOf(agent) !== lvl) throw new Error(`cast level ${lvl} for ${agent} disagrees with its rating's band ${bandOf(agent)}`);
       return [en, zh, how, LEVEL[lvl], eloCell(agent)];
     })),
@@ -452,7 +453,7 @@ add(
   ...fn('plays a game against the chosen opponent. You play Red and move first unless you choose Black.',
     ['Make sure the "You vs AI" tab at the top is selected.',
      'Under "Your side", keep Red or choose Black.',
-     'Press START GAME.',
+     'Press the start button. It carries the name of the chosen opponent, for example PLAY COPYIST.',
      'Click one of your pieces. Its legal moves appear as dots.',
      'Click a dot to move there. Click another of your pieces to change your mind.'],
     `your move lands and is judged at once, in the Last move box on the right; the opponent then thinks and replies, and its move is judged below yours. ${F('setup')} shows the controls before the game starts and ${F('playing')} a game in progress.`),
@@ -495,7 +496,7 @@ add(
      'Tick "Vary play" if each run should be a different game.',
      'Press PLAY GAME. Pause, resume or restart it with the buttons under it (or Space and R).'],
     `the moves stream in one at a time, each marked as in Section 5.5. At the end the game-over card appears. ${F('watch')} shows these controls.`),
-  P('Without Vary play, every agent always takes its first-choice move, so the same pairing replays the same game: correct, and the reason the league can be reproduced, but to an audience it can look like a recording. With Vary play the network players choose among their likely moves in proportion to how much they favour each, and minimax breaks exact ties by chance. The network players can play a little weaker this way, so leave it off for a strength claim.'),
+  P('Without Vary play, every agent except the engine always takes its first-choice move, so the same pairing replays the same game (Pikafish can choose differently from one run to the next, so games with the Old Man vary): correct, and the reason the league can be reproduced, but to an audience it can look like a recording. With Vary play the network players choose among their likely moves in proportion to how much they favour each, and minimax breaks exact ties by chance. The network players can play a little weaker this way, so leave it off for a strength claim.'),
 );
 
 add(H2('5.9  The engine review'), figSide('gameover', '08_watch_game_over', 'The game-over card at the end of a watched game'));
@@ -506,7 +507,7 @@ add(
      'Wait a few seconds while the review runs.',
      'Press "Review the game" to close the card and look at the board.',
      'Step through the game with the arrow keys or by clicking a move in the list.'],
-    `the game-over card names the winner (${F('gameover')}), and the engine review table appears in the right-hand column under the Last move box, giving for each side how many moves fell into each of the six verdicts. Stepping through the game moves the board, the mark, the bar and a cursor on the curve together (${F('review')}, where the review table is visible on the right). The review needs Pikafish; without it the page says so and keeps the first verdicts.`),
+    `the game-over card names the winner (${F('gameover')}), and the engine review table appears in the right-hand column under the Last move box, giving for each side how many moves fell into each of the six verdicts. Stepping through the game moves the board, the mark, the bar and a cursor on the curve together (${F('review')}, where the review table is visible on the right; the two editions show different games because the engine does not always repeat its moves). The review needs Pikafish; without it the page says so and keeps the first verdicts.`),
 );
 
 add(H2('5.10  Comparing agents on one position'), figStacked('cmppick', '10_compare_pick', 'Choosing which agents to ask'));
@@ -573,7 +574,7 @@ add(
     `**The ratings are this league's, not the paper's.** The ratings in ${T('cast')} come from one fit of sixteen agents. The thesis paper reports the eleven-agent league, fitted separately; the two tables differ by up to 15 points for the same agent and should not be quoted against each other.`,
     '**The demonstration plays some agents differently from the league.** The Seer runs 48 simulations a move rather than the league\'s 100, which makes it much faster at almost no cost in strength; its card says "~" before its rating for that reason. The Old Man searches 12 plies deep against the league\'s 8, so its rating is a lower bound and shown with "+". A game stops after 140 plies.',
     `**One machine.** Everything in this manual was done on the laptop in ${T('machine')}. Other machines and other browsers should work and have not been tried.`,
-    '**Local only.** The server answers on this computer only, so the page cannot be opened from a phone or a second computer without changing the server.',
+    '**Local by default.** The page opens on this computer only. The English server can be opened to the local network with `HOST` (Section 2.3), but using the page from a phone or a second computer has not been tried.',
     '**Nothing is saved on the server.** A game lives in the server\'s memory and is lost when the server stops. Only your name, picture and sound setting persist, in the browser.',
     '**Vary play makes the network players a little weaker,** because they no longer always take their first choice. Leave it off for any claim about strength.',
     '**Keys 1 and 2 run the opposite way to the tabs:** 1 switches to AI vs AI and 2 to You vs AI, while the tabs show You vs AI first.',
@@ -631,8 +632,8 @@ const cover = [
   coverLine('Prepared by', 'L25020007 | Alma Nurul Salma'),
   coverLine('Supervisor', 'Prof 吴海勇'),
   coverLine('Institution', '南京晓庄学院'),
-  coverLine('Date', '19 December 2026'),
-  coverLine('Version', '1.0, describing the software as of 19 December 2026'),
+  coverLine('Date', '23 December 2026'),
+  coverLine('Version', '1.1, describing the software as of 23 December 2026'),
   new Paragraph({ children: [new TextRun({ text: 'Ratings in this edition are from the league of sixteen agents completed on 19 December 2026.', italics: true, size: SMALL })], indent: { firstLine: 0 }, spacing: { before: 1600 } }),
 ];
 const contents = [

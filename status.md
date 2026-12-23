@@ -1185,6 +1185,20 @@ verified against publisher and arXiv records; the other eighteen are copied from
 document's list, whose sources were not reopened, and the appendix says so. Rebuilt: 29 A4
 pages from Word's layout, contents updated, no dashes, no folder entries.
 
+**Revised 23 December 2026 (version 1.1)**, after the demo's roster became one list ordered by
+Elo. All 24 screenshots were retaken, and the cast table now follows the picker's order. (The
+ratings have come from the league CSV since 19 December, so the "Elo is left open" paragraph
+above and the last sentence of "Not checked" below no longer hold.) Errors corrected in the
+text: the web tests are 72, not 37; the English server also reads `HOST`, which the manual had
+denied, while the Chinese server does not; the picker card carries a story, not a nickname and
+a method; the start button carries the opponent's name. One more was found from the
+screenshots: the manual said a pairing always replays the same game, but the Old Man against
+the Copyist gave a different game in every run compared, so the text now excepts Pikafish and
+says that Figures 8 and 9 show different games in the two editions. Rebuilt: 29 A4 pages from
+Word's layout, contents updated, no dashes, no folder entries, `tests/test_webapp` 72 passed.
+**Not checked:** opening the page from a phone through `HOST`; the hardware table and the
+references were not reopened.
+
 **Found while writing, not fixed:** keys 1 and 2 run opposite to the tabs (1 is AI vs AI,
 2 is You vs AI, while the tabs show You vs AI first). The manual says so.
 

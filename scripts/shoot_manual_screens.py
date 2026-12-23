@@ -153,7 +153,7 @@ def run(lang):
             pg.wait_for_timeout(1200)
             shot(pg, "10_compare_pick", "#comparePanel")
             pg.evaluate("() => document.getElementById('cmpGo').click()")
-            pg.wait_for_function("() => document.getElementById('compareBody').children.length>0",
+            pg.wait_for_function("() => document.querySelectorAll('#compareBody .cmprow').length>=4",
                                  timeout=180000)
             pg.wait_for_timeout(3000)
             shot(pg, "11_compare_result")
