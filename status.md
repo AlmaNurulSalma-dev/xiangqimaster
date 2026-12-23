@@ -1135,8 +1135,8 @@ Python 3.12.0 in the venv. The built PDF was searched for em and en dashes (none
 unresolved figure or table references (none) and read page by page as rendered images.
 
 **Taken from the handbook without rechecking against a primary source:** the training
-details (30 epochs, about 17 minutes each; PPO about 500,000 steps; MCTS v1 1703 to 1582;
-1 to 26 October), D2's 815,000 positions, the 500-game legality sample, minimax d3's 19
+details (30 epochs, about 17 minutes each; PPO's steps, stated as 500,000 and corrected to
+250,000 on 23 December, see *Known problems*; MCTS v1 1703 to 1582; 1 to 26 October), D2's 815,000 positions, the 500-game legality sample, minimax d3's 19
 hours, the hardware list, B1's +1.2 [+0.2, +2.2] and the 15 of 16 experiment-bot
 reproductions.
 
@@ -1259,6 +1259,22 @@ as the manual states.
   minutes. The signs and the ordering are what this supports, not the exact figures.
 
 ## Known problems in the existing results
+
+**The PPO training budget was overstated (found and corrected 23 December 2026).** The CoG
+paper, the handbook and the project document said the PPO agents trained for 500,000 steps.
+The two in the league, `ppo_agent1_selfplay.zip` and `ppo_agent2_selfplay.zip`, trained for
+**251,904** (read from the saved models and from their logs: 2.40 and 2.47 hours), and as
+separate runs, not as continuations. The 501,760-step runs are `ppo_agent1.zip` and
+`ppo_agent2.zip`, trained against random; they were never in the joint league. The handbook
+also said the league's PPO agents "rarely lose" to random. They do lose: 16 wins, 69 draws and
+15 losses from scratch, 19, 71 and 10 from imitation (`results/league/pairs.jsonl`). It also
+listed minimax as a training opponent; no checkpoint or log of such a run was found.
+**Corrected** in `research/21_cog_paper.md`, `research/paper/cog.tex`,
+`research/25_project_handbook.md`, `research/26_project_handbook_ieee.md` and
+`research/29_project_document.md`, with the PDFs of the last two rebuilt. No rating changed.
+**Not done:** `research/paper/cog.pdf` needs `build.ps1 -Name cog` and a page count (limit 8),
+and `research/21_cog_paper.pdf` was already older than its source. The earlier documents
+(`08`, `09`, `11`, `13` and `20`) are left as they were written.
 
 - **The six published Elo tables are not comparable.** Each round-robin was re-centred on 1500,
   so `Minimax_d2` reads 1523.6 / 1460.3 / 1584.5 / 1473.7 across four pools. The joint league

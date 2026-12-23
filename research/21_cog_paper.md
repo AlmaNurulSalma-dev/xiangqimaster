@@ -199,7 +199,7 @@ weighted equally. No search is performed at decision time: the agent simply play
 
 The clipping term is what keeps each update from moving the policy so far that the collected data stop being informative [7].
 
-**Configuration.** Learning rate 3 x 10^-4, 2,048 steps per update, batch size 512, four epochs per update, clipping parameter 0.2, discount 0.99, entropy coefficient 0.01, 500,000 environment steps. Two variants are trained: **M3a** from random initialisation, and **M3b** initialised from the M2 network. The contrast between them is the experiment that answers RQ2.
+**Configuration.** Learning rate 3 x 10^-4, 2,048 steps per update, batch size 512, four epochs per update, clipping parameter 0.2, discount 0.99, entropy coefficient 0.01, 250,000 environment steps. Two variants are trained: **M3a** from random initialisation, and **M3b** initialised from the M2 network. The contrast between them is the experiment that answers RQ2.
 
 
 ### G. Method M4 — Monte Carlo tree search with the learned network
@@ -277,7 +277,7 @@ The origin of that scale is a convention, not a measurement: the uniform random 
 
 ### B. The imitation effect (RQ2)
 
-The result here was contrary to expectation and is the most interesting finding so far. In the joint league imitation learning *alone* reaches 1835, while PPO from scratch and PPO initialised from the imitation network both reach 1603 — the same rating, 232 Elo below imitation. The two tie exactly because, in a complete round robin, a fitted rating is a function of total score alone. What matters for RQ2 is the second comparison: the imitation start left no measurable trace on the final agent, a difference of 0 Elo against an interval of 31. Self-play here did not improve on imitation, nor on itself when started from it. The explanation consistent with the literature is sample efficiency: policy-gradient self-play is known to require very large numbers of environment interactions [7], [8], and 500,000 steps is several orders of magnitude below what the landmark results used [11], [18]. The honest conclusion at this stage is therefore not "self-play is inferior" but "self-play is not competitive at this scale", which is exactly the kind of claim this project is designed to make precisely.
+The result here was contrary to expectation and is the most interesting finding so far. In the joint league imitation learning *alone* reaches 1835, while PPO from scratch and PPO initialised from the imitation network both reach 1603 — the same rating, 232 Elo below imitation. The two tie exactly because, in a complete round robin, a fitted rating is a function of total score alone. What matters for RQ2 is the second comparison: the imitation start left no measurable trace on the final agent, a difference of 0 Elo against an interval of 31. Self-play here did not improve on imitation, nor on itself when started from it. The explanation consistent with the literature is sample efficiency: policy-gradient self-play is known to require very large numbers of environment interactions [7], [8], and 250,000 steps is several orders of magnitude below what the landmark results used [11], [18]. The honest conclusion at this stage is therefore not "self-play is inferior" but "self-play is not competitive at this scale", which is exactly the kind of claim this project is designed to make precisely.
 
 ### C. What the network learned
 

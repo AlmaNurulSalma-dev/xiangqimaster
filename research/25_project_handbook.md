@@ -244,12 +244,15 @@ only table in which the agents can be compared with one another.
   and nudges its policy towards moves that led to wins; the "proximal" part clips each update so
   the policy cannot change too much in one step, which keeps training stable. We use
   **MaskablePPO** from sb3-contrib, which lets the agent choose only among legal moves.
-- **Our runs.** `src/training/ppo_train.py`, about 500,000 steps each, against random, itself
-  (self-play) or minimax:
+- **Our runs.** `src/training/ppo_train.py`, each start trained twice, separately: 500,000 steps
+  against random, and 250,000 steps against itself (self-play, about 2.5 hours). The league and
+  the ratings below use the **self-play** versions. Minimax is available as a training opponent,
+  but no saved model used it:
   - **PPO from scratch** (`ppo_agent1*.zip`), starting from random weights;
   - **imitation then PPO** (`ppo_agent2*.zip`), see 5.5.
-- **Results.** Both rate **1603.2**, the weakest learned agents. Against random, most of their
-  games reached the 300-move limit: they rarely lose but cannot convert a position into a win.
+- **Results.** Both rate **1603.2**, the weakest learned agents. Against random, most of
+  their games were draws, many at the 300-move limit, and the results are close to even: 16
+  wins, 69 draws and 15 losses from scratch; 19, 71 and 10 from imitation.
   At this budget (hours on a laptop) win/loss alone is far too sparse a signal.
 
 ### 5.5 Imitation then PPO

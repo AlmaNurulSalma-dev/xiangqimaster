@@ -120,7 +120,7 @@ Two further datasets support the other paradigms. **D2** is 5,000 games of Pikaf
 Each paradigm was trained on the same laptop between 1 and 26 October 2026; the training log records every run with its command and its outcome.
 
 - **Imitation learning** trains the policy to predict the master's move (cross-entropy) and the value to predict the result (mean squared error): 30 epochs over about 9.3 million positions, roughly 17 minutes an epoch. On the clean test split the network predicts the master's exact move 33.0% of the time, 41.2% when illegal moves are masked out, and has it in its top three 65.8% of the time ({{f:accuracy}}).
-- **PPO**, a reinforcement-learning algorithm, was trained for about 500,000 steps per run, from scratch and starting from the imitation network, using MaskablePPO so that only legal moves can be chosen.
+- **PPO**, a reinforcement-learning algorithm, was trained by self-play for about 250,000 steps per run, from scratch and starting from the imitation network, using MaskablePPO so that only legal moves can be chosen.
 - **MCTS v2** follows the AlphaZero recipe: the agent plays itself with 100 simulations a move, and the network learns to predict search's choices and the game outcomes; it is warm-started from the imitation network.
 - **Distillation** trains the same network on Pikafish's moves instead of human ones, once at the standard size and once with four times the capacity (128 channels, 15 blocks).
 
